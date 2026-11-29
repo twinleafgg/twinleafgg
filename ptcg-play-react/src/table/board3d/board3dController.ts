@@ -9,12 +9,25 @@ import {
   PCFSoftShadowMap,
   ACESFilmicToneMapping,
   Vector3,
+  Quaternion,
   Group,
   DoubleSide,
   Object3D,
   Clock,
   Texture,
 } from 'three';
+import {
+  flyCardHomeFromAnnounce,
+  flyCardToWorldPose,
+  snapshotCardTransform,
+  type AnnounceCardFlightSnapshot,
+} from '../announce/announceCardFlight';
+import {
+  ANNOUNCE_BAR_START_AFTER_CARD_FRAC,
+  ANNOUNCE_CARD_FLY_IN_SEC,
+  Board3dAnnounceBar,
+  type AnnounceBarPlayParams,
+} from './board-3d-announce-bar';
 import { updateBoard3dHoloTime } from './board-3d-holo-material';
 import { Subscription } from 'rxjs';
 import gsap from 'gsap';
@@ -299,7 +312,9 @@ export class Board3dController {
       return undefined;
     }
     const server = this.bottomPlayer?.playableCardIds;
-    const extra = extraPlayableEvolutionCardIds(this.bottomPlayer);
+    const extra = extraPlayableEvolutionCardIds(this.bottomPlayer, {
+      mutantEvolution: this.gameState?.state?.rules?.mutantEvolution === true,
+    });
     if ((!server || server.length === 0) && extra.length === 0) {
       return server;
     }
@@ -481,6 +496,7 @@ export class Board3dController {
     this.adminSpectatorReveal = p.adminSpectatorReveal;
     this.onKoSequenceActiveChange = p.onKoSequenceActiveChange;
     this.interactionService.setHandPlayZoneGameSettings(p.gameState.state.gameSettings);
+    this.interactionService.setMutantEvolution(p.gameState.state.rules?.mutantEvolution === true);
     this.interactionService.setBottomHandCards(p.bottomPlayerHand?.cards ?? []);
     this.interactionService.setPlayableCardIds(this.getHandPlayableCardIdsForDisplay());
     this.interactionService.setPlayableHandAbilityCardIds(
@@ -809,6 +825,8 @@ export class Board3dController {
           deckLimboByPlayer: this.deckLimboByPlayer,
           showCardsRevealIds: showCards.ids,
           showCardsDestinationHint: showCards.destinationHint,
+          // Live games use socket entrance events; replays only have snapshot diffs.
+          animatePokemonEntrances: !!props.gameState.replay,
         });
         koGhostPlan.showCardsById = showCards.byId;
         koGhostPlan.showCardsSourcePlayerById = showCards.sourcePlayerById;
@@ -891,6 +909,12 @@ export class Board3dController {
   private stepsWithoutHandOrigins(steps: TransitionStep[]): TransitionStep[] {
     return steps.flatMap((step): TransitionStep[] => {
       if (step.kind === 'handToDeck' || (step.kind === 'trainerToPlayZone' && !step.preFlown)) {
+        return [];
+      }
+      if (step.kind === 'pokemonToBoard' && step.source === 'hand') {
+        return [];
+      }
+      if (step.kind === 'energyAttach' && step.source === 'hand') {
         return [];
       }
       if (step.kind === 'toPile') {
@@ -1065,6 +1089,7 @@ export class Board3dController {
       animationService: this.animationService,
       assetLoader: this.assetLoader,
       cardsAdapter: this.cardsAdapter,
+      scene: () => this.scene,
       bottomPlayer: () => this.bottomPlayer,
       topPlayer: () => this.topPlayer,
       bottomHand: () => this.bottomPlayerHand,
@@ -1086,6 +1111,17 @@ export class Board3dController {
       render: () => this.renderDisplay(),
       setKoActive: (active) => this.onKoSequenceActiveChange?.(active),
       markDirty: () => this.markDirty(),
+      hideBoardEntrance: (meshId) => {
+        this.pendingEntranceMeshIds.add(meshId);
+        this.stateSync.hideBoardCardForHandFlight(meshId);
+      },
+      showBoardEntrance: (meshId) => {
+        this.pendingEntranceMeshIds.delete(meshId);
+        const boardCard = this.stateSync.getCardById(meshId);
+        if (boardCard) {
+          boardCard.getGroup().visible = true;
+        }
+      },
       consumePendingAttackDamage: (defenderId) =>
         this.boardInteractionService.consumePendingAttackDamageForDefender(defenderId),
     };
@@ -1238,11 +1274,147 @@ export class Board3dController {
     };
   }
 
+  /** True while a board transition or residual card animation is still in flight. */
+  isBusy(): boolean {
+    return (
+      this.transitionQueue.isBusy() ||
+      this.animationService.hasActiveAnimations() ||
+      this.outstandingDeckEntrances > 0
+    );
+  }
+
+  private announceFlightSnap: AnnounceCardFlightSnapshot | null = null;
+  private announceFlightCard: Object3D | null = null;
+  private readonly announceBar = new Board3dAnnounceBar();
+  private readonly announcePosePos = new Vector3();
+  private readonly announcePoseQuat = new Quaternion();
+
+  isAnnouncePlaying(): boolean {
+    return this.announceBar.isPlaying() || !!this.announceFlightCard;
+  }
+
+  /**
+   * In-scene Twinleaf announce: board card (Active or bench) flies to a world
+   * anchor on the bar, bar opens mid-flight, then card returns and bar closes.
+   */
+  async playAttackAbilityAnnounce(
+    playerId: number,
+    params: AnnounceBarPlayParams & {
+      /** Defaults to Active. Pass `{ benchIndex }` for a benched Pokémon. */
+      slot?: 'active' | { benchIndex: number };
+    },
+  ): Promise<void> {
+    if (!this.scene || !this.camera) {
+      return;
+    }
+    if (this.announceFlightCard) {
+      await this.returnAnnounceCardFlight();
+    }
+
+    const boardCard = this.resolveAnnounceBoardCard(playerId, params.slot);
+    const group = boardCard?.getGroup();
+    if (!group) {
+      return;
+    }
+
+    this.announceBar.attach(this.scene);
+    this.announceBar.syncToCamera(this.camera);
+    const { scale: targetScale } = this.announceBar.getCardAnchorPose(
+      this.camera,
+      this.announcePosePos,
+      this.announcePoseQuat,
+    );
+
+    // Snapshot immediately so interrupt / return works mid-flight.
+    this.announceFlightSnap = snapshotCardTransform(group);
+    this.announceFlightCard = group;
+
+    const flyIn = flyCardToWorldPose(
+      group,
+      this.scene,
+      {
+        position: this.announcePosePos.clone(),
+        quaternion: this.announcePoseQuat.clone(),
+        scale: targetScale,
+      },
+      () => this.markDirty(),
+    ).then((snap) => {
+      this.announceFlightSnap = snap;
+      this.markDirty();
+      return snap;
+    });
+
+    const barDelayMs = ANNOUNCE_CARD_FLY_IN_SEC * ANNOUNCE_BAR_START_AFTER_CARD_FRAC * 1000;
+    await new Promise<void>((r) => window.setTimeout(r, barDelayMs));
+
+    try {
+      await this.announceBar.play(this.camera, params, {
+        onDirty: () => this.markDirty(),
+        onAfterClose: async () => {
+          await flyIn;
+          await this.returnAnnounceCardFlight();
+        },
+      });
+    } catch (err) {
+      await flyIn.catch(() => undefined);
+      await this.returnAnnounceCardFlight();
+      throw err;
+    } finally {
+      this.markDirty();
+    }
+  }
+
+  /** Return a card previously moved into the announce bay. */
+  async returnAnnounceCardFlight(): Promise<void> {
+    const card = this.announceFlightCard;
+    const snap = this.announceFlightSnap;
+    this.announceFlightCard = null;
+    this.announceFlightSnap = null;
+    if (!card || !snap) {
+      return;
+    }
+    await flyCardHomeFromAnnounce(card, snap, () => this.markDirty());
+    this.markDirty();
+  }
+
+  /**
+   * Resolves when the transition queue and residual GSAP / deck-entrance work are idle.
+   * Used by replay playback so the next state waits for the current animation to finish.
+   */
+  async whenIdle(): Promise<void> {
+    for (;;) {
+      await this.transitionQueue.whenIdle();
+      if (this.outstandingDeckEntrances > 0) {
+        await this.whenDeckEntrancesIdle();
+        continue;
+      }
+      if (this.animationService.hasActiveAnimations()) {
+        await new Promise<void>((resolve) => {
+          const id = window.setInterval(() => {
+            if (!this.animationService.hasActiveAnimations()) {
+              window.clearInterval(id);
+              resolve();
+            }
+          }, 40);
+        });
+        continue;
+      }
+      // Post-commit hooks may schedule work on the next frame.
+      await new Promise<void>((r) => requestAnimationFrame(() => r()));
+      if (!this.isBusy()) {
+        return;
+      }
+    }
+  }
+
   destroy(): void {
     // Stop animation loop
     if (this.animationFrameId) {
       cancelAnimationFrame(this.animationFrameId);
     }
+
+    void this.returnAnnounceCardFlight();
+    this.announceBar.dispose();
 
     this.transitionQueue.reset();
     this.deckToBenchGeneration++;
@@ -2129,6 +2301,13 @@ export class Board3dController {
   }
 
   private resolveActiveBoardCard(playerId: number): Board3dCard | undefined {
+    return this.resolveAnnounceBoardCard(playerId, 'active');
+  }
+
+  private resolveAnnounceBoardCard(
+    playerId: number,
+    slot: 'active' | { benchIndex: number } = 'active',
+  ): Board3dCard | undefined {
     const seat =
       this.bottomPlayer?.id === playerId
         ? 'bottomPlayer'
@@ -2137,6 +2316,9 @@ export class Board3dController {
           : null;
     if (!seat) {
       return undefined;
+    }
+    if (slot !== 'active' && typeof slot === 'object') {
+      return this.stateSync.getCardById(`${seat}_${playerId}_bench_${slot.benchIndex}`);
     }
     return this.stateSync.getCardById(`${seat}_${playerId}_active`);
   }

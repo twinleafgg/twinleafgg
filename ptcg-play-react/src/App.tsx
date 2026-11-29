@@ -23,6 +23,7 @@ import { SpectatePage } from './pages/SpectatePage';
 import { ReplaysPage } from './pages/ReplaysPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { MyGamesPage } from './pages/MyGamesPage';
+import { SnapshotPage } from './pages/SnapshotPage';
 import { ParentPage } from './pages/ParentPage';
 import { AdminHubPage } from './pages/admin/AdminHubPage';
 import { AdminBattlePassListPage } from './pages/admin/AdminBattlePassListPage';
@@ -35,7 +36,11 @@ import { UiShowcasePage } from './pages/ui-showcase/UiShowcasePage';
 import { AbilityLockPage } from './pages/ability-lock/AbilityLockPage';
 import { EffectlessCardsPage } from './pages/effectless-cards/EffectlessCardsPage';
 import { DeckBoxPreviewPage } from './pages/deck-box-preview/DeckBoxPreviewPage';
+import { AttackAbilityAnnouncePage } from './pages/attack-ability-announce/AttackAbilityAnnouncePage';
 import { DeckCustomizePage } from './pages/deck-customize/DeckCustomizePage';
+import { CubeListPage } from './cube/CubeListPage';
+import { CubeEditorPage } from './cube/CubeEditorPage';
+import { CubeDraftRoomPage } from './cube/CubeDraftRoomPage';
 
 function ProfileMeRedirect() {
   const { user } = useAuth();
@@ -62,6 +67,7 @@ export default function App() {
             <Route path="/ability-lock" element={<AbilityLockPage />} />
             <Route path="/effectless-cards" element={<EffectlessCardsPage />} />
             <Route path="/deck-box-preview" element={<DeckBoxPreviewPage />} />
+            <Route path="/attack-ability-announce" element={<AttackAbilityAnnouncePage />} />
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
@@ -77,6 +83,7 @@ export default function App() {
                 <Route path="/deck/:deckId" element={<DeckEditPage />} />
                 <Route path="/ranking" element={<RankingPage />} />
                 <Route path="/replays" element={<ReplaysPage />} />
+                <Route path="/snapshot/:code" element={<SnapshotPage />} />
                 <Route path="/friends" element={<FriendsPage />} />
                 <Route path="/message" element={<MessagesPage />} />
                 <Route path="/message/:userId" element={<MessagesPage />} />
@@ -86,6 +93,9 @@ export default function App() {
                 <Route path="/profile/:userId" element={<ProfilePageRoute />} />
                 <Route path="/parent" element={<ParentPage />} />
                 <Route element={<AdminRoute />}>
+                  <Route path="/cube" element={<CubeListPage />} />
+                  <Route path="/cube/:cubeId" element={<CubeEditorPage />} />
+                  <Route path="/draft/:roomCode" element={<CubeDraftRoomPage />} />
                   <Route path="/admin" element={<AdminHubPage />} />
                   <Route path="/admin/battle-pass" element={<AdminBattlePassListPage />} />
                   <Route path="/admin/battle-pass/:seasonId" element={<AdminBattlePassEditorPage />} />
