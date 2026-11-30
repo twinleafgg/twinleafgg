@@ -1,41 +1,50 @@
 .backdrop {
+  /* Sit in the Live shell body between HubHeader and LiveDock (see LivePageShell --live-chrome-*). */
   position: fixed;
-  inset: 0;
+  top: var(--live-chrome-top, 84px);
+  right: 0;
+  bottom: var(--live-chrome-bottom, 82px);
+  left: 0;
   z-index: 10000;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(4, 8, 22, 0.55);
   display: flex;
   align-items: stretch;
-  justify-content: stretch;
-  padding: 0;
+  justify-content: center;
+  padding: 12px 20px;
   box-sizing: border-box;
   animation: inviteBackdropEnter 180ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-/* Full-screen panel: the dialog takes over the whole viewport. */
 .panel {
   background: #f8f9fa;
   color: #111;
-  border-radius: 0;
-  width: 100vw;
-  max-width: none;
+  border-radius: var(--tl-radius, 4px 22px 4px 22px);
+  width: 100%;
+  max-width: 1100px;
   height: 100%;
-  max-height: none;
+  max-height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  box-shadow: none;
-  border: none;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   transform-origin: center center;
   animation: invitePanelEnter 180ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-/* Center the content column so the full-screen form stays readable on wide screens. */
 .panel > * {
   width: 100%;
-  max-width: 1100px;
-  margin-left: auto;
-  margin-right: auto;
   box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+  .backdrop {
+    padding: 8px 12px;
+  }
 }
 
 @keyframes inviteBackdropEnter {

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Canvas } from '@react-three/fiber';
 import type { Archetype } from 'ptcg-server';
 import { ApiError } from '../../api/apiError';
@@ -7,6 +8,7 @@ import { getDeck, saveDeck } from '../../api/deckApi';
 import { listCoins, type PlayerCoinItem } from '../../api/coinApi';
 import { listDeckBoxes, type PlayerDeckBoxItem } from '../../api/deckBoxApi';
 import { listSleeves, type PlayerSleeveItem } from '../../api/sleeveApi';
+import { LiveTabList, LiveTabPill } from '../../components/ui/LiveTabPill';
 import { ShellButton } from '../../components/ui/ShellButton';
 import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useAuth } from '../../context/AuthContext';
@@ -48,6 +50,10 @@ function templateUrl(template: string | undefined, imagePath: string, fallback: 
 function cycleIndex(length: number, current: number, delta: number): number {
   if (length <= 0) return 0;
   return (current + delta + length) % length;
+}
+
+function archetypeLabel(value: Archetype): string {
+  return value.toString().toLowerCase().replace(/_/g, ' ');
 }
 
 function sortItems<T extends SortableItem>(items: T[], mode: SortMode): T[] {
@@ -107,6 +113,7 @@ function IconArchetype({ className }: { className?: string }) {
 }
 
 export function DeckCustomizePage() {
+  const { t } = useTranslation();
   const { deckId: deckIdParam } = useParams();
   const deckId = Number(deckIdParam);
   const navigate = useNavigate();
@@ -150,7 +157,7 @@ export function DeckCustomizePage() {
 
   const load = useCallback(async () => {
     if (!Number.isFinite(deckId)) {
-      setError('Invalid deck');
+      setError(t('DECK_CUSTOMIZE_INVALID'));
       setLoading(false);
       return;
     }
@@ -187,11 +194,11 @@ export function DeckCustomizePage() {
         if (def) setCoinIdentifier(def.identifier);
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Failed to load deck customization');
+      setError(e instanceof ApiError ? e.message : t('DECK_CUSTOMIZE_LOAD_ERROR'));
     } finally {
       setLoading(false);
     }
-  }, [deckId]);
+  }, [deckId, t]);
 
   useEffect(() => {
     void load();
@@ -321,27 +328,27 @@ export function DeckCustomizePage() {
     const json = layoutToClipboardJson(layout);
     try {
       await navigator.clipboard.writeText(json);
-      showSnackbar('Layout JSON copied — paste it in chat to apply');
+      showSnackbar(t('DECK_CUSTOMIZE_LAYOUT_COPIED'));
     } catch {
       setPasteDraft(json);
-      showSnackbar('Could not access clipboard — JSON shown in editor panel', { variant: 'error' });
+      showSnackbar(t('DECK_CUSTOMIZE_LAYOUT_CLIPBOARD_ERROR'), { variant: 'error' });
     }
-  }, [layout, showSnackbar]);
+  }, [layout, showSnackbar, t]);
 
   const applyPastedLayout = useCallback(() => {
     const parsed = parseLayoutJson(pasteDraft);
     if (!parsed) {
-      showSnackbar('Invalid layout JSON', { variant: 'error' });
+      showSnackbar(t('DECK_CUSTOMIZE_LAYOUT_INVALID'), { variant: 'error' });
       return;
     }
     setLayout(parsed);
-    showSnackbar('Layout applied from JSON');
-  }, [pasteDraft, showSnackbar]);
+    showSnackbar(t('DECK_CUSTOMIZE_LAYOUT_APPLIED'));
+  }, [pasteDraft, showSnackbar, t]);
 
   const resetLayout = useCallback(() => {
     setLayout(DEFAULT_CUSTOMIZE_PREVIEW_LAYOUT);
-    showSnackbar('Layout reset to defaults');
-  }, [showSnackbar]);
+    showSnackbar(t('DECK_CUSTOMIZE_LAYOUT_RESET'));
+  }, [showSnackbar, t]);
 
   useEffect(() => {
     if (!editLayout) return;
@@ -374,10 +381,12 @@ export function DeckCustomizePage() {
         coverCard,
         coverCrop,
       );
-      showSnackbar('Customization saved');
+      showSnackbar(t('DECK_CUSTOMIZE_SAVE_SUCCESS'));
       navigate(`/deck/${deckId}`);
     } catch (e) {
-      showSnackbar(e instanceof ApiError ? e.message : 'Save failed', { variant: 'error' });
+      showSnackbar(e instanceof ApiError ? e.message : t('DECK_CUSTOMIZE_SAVE_ERROR'), {
+        variant: 'error',
+      });
     } finally {
       setSaving(false);
     }
@@ -385,19 +394,19 @@ export function DeckCustomizePage() {
 
   if (loading) {
     return (
-      <div className={styles.page}>
-        <p className={styles.muted}>Loading customization…</p>
+      <div className={`${styles.page} ${styles.bootState}`}>
+        <p className={styles.muted}>{t('DECK_CUSTOMIZE_LOADING')}</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className={styles.page}>
-        <p className={styles.error}>{error}</p>
-        <ShellButton variant="secondary" onClick={() => navigate(`/deck/${deckId}`)}>
-          Back to editor
-        </ShellButton>
+      <div className={`${styles.page} ${styles.bootState}`}>
+        <p className={`tl-alert ${styles.error}`}>{error}</p>
+        <TwinleafCtaButton variant="muted" onClick={() => navigate(`/deck/${deckId}`)}>
+          {t('DECK_CUSTOMIZE_BACK')}
+        </TwinleafCtaButton>
       </div>
     );
   }
@@ -405,11 +414,11 @@ export function DeckCustomizePage() {
   return (
     <div className={styles.page}>
       <div className={styles.previewPane}>
-        <Link to={`/deck/${deckId}`} className={styles.backBtn} aria-label="Back to deck editor">
-          ‹
+        <Link to={`/deck/${deckId}`} className={styles.backBtn} aria-label={t('DECK_CUSTOMIZE_BACK')}>
+          ‹ {t('DECK_CUSTOMIZE_BACK_SHORT')}
         </Link>
 
-        <div className={styles.modeToggle} role="group" aria-label="Preview mode">
+        <div className={styles.modeToggle} role="group" aria-label={t('DECK_CUSTOMIZE_PREVIEW_MODE')}>
           <button
             type="button"
             className={`${styles.modeBtn}${previewMode === 'all' ? ` ${styles.modeBtnActive}` : ''}`}
@@ -417,7 +426,7 @@ export function DeckCustomizePage() {
             aria-pressed={previewMode === 'all'}
             disabled={editLayout}
           >
-            Preview All
+            {t('DECK_CUSTOMIZE_PREVIEW_ALL')}
           </button>
           <button
             type="button"
@@ -426,7 +435,7 @@ export function DeckCustomizePage() {
             aria-pressed={previewMode === 'focused'}
             disabled={editLayout}
           >
-            Focused
+            {t('DECK_CUSTOMIZE_PREVIEW_FOCUSED')}
           </button>
         </div>
 
@@ -446,7 +455,7 @@ export function DeckCustomizePage() {
           }}
           aria-pressed={editLayout}
         >
-          {editLayout ? 'Done editing' : 'Edit layout'}
+          {editLayout ? t('DECK_CUSTOMIZE_LAYOUT_DONE') : t('DECK_CUSTOMIZE_LAYOUT_EDIT')}
         </button>
 
         <div className={styles.previewStage}>
@@ -456,7 +465,7 @@ export function DeckCustomizePage() {
                 type="button"
                 className={`${styles.cycleBtn} ${styles.cycleBtnLeft}`}
                 onClick={() => cycleActive(-1)}
-                aria-label="Previous item"
+                aria-label={t('DECK_CUSTOMIZE_PREV')}
               >
                 ‹
               </button>
@@ -464,7 +473,7 @@ export function DeckCustomizePage() {
                 type="button"
                 className={`${styles.cycleBtn} ${styles.cycleBtnRight}`}
                 onClick={() => cycleActive(1)}
-                aria-label="Next item"
+                aria-label={t('DECK_CUSTOMIZE_NEXT')}
               >
                 ›
               </button>
@@ -478,22 +487,22 @@ export function DeckCustomizePage() {
                 className={styles.layoutEditorShow}
                 onClick={() => setLayoutEditorCollapsed(false)}
               >
-                Show layout controls
+                {t('DECK_CUSTOMIZE_LAYOUT_SHOW')}
               </button>
             ) : (
               <div className={styles.layoutEditor}>
                 <div className={styles.layoutEditorTop}>
-                  <span className={styles.layoutEditorTitle}>Layout</span>
+                  <span className={styles.layoutEditorTitle}>{t('DECK_CUSTOMIZE_LAYOUT')}</span>
                   <button
                     type="button"
                     className={styles.layoutEditorHide}
                     onClick={() => setLayoutEditorCollapsed(true)}
                   >
-                    Hide
+                    {t('DECK_CUSTOMIZE_LAYOUT_HIDE')}
                   </button>
                 </div>
                 <div className={styles.layoutEditorRow}>
-                  <span className={styles.layoutEditorLabel}>Select</span>
+                  <span className={styles.layoutEditorLabel}>{t('DECK_CUSTOMIZE_LAYOUT_SELECT')}</span>
                   {(['box', 'sleeve', 'coin'] as LayoutPropId[]).map((id) => (
                     <button
                       key={id}
@@ -506,12 +515,12 @@ export function DeckCustomizePage() {
                   ))}
                 </div>
                 <div className={styles.layoutEditorRow}>
-                  <span className={styles.layoutEditorLabel}>Gizmo</span>
+                  <span className={styles.layoutEditorLabel}>{t('DECK_CUSTOMIZE_LAYOUT_GIZMO')}</span>
                   {(
                     [
-                      ['translate', 'Move'],
-                      ['rotate', 'Rotate'],
-                      ['scale', 'Scale'],
+                      ['translate', t('DECK_CUSTOMIZE_LAYOUT_MOVE')],
+                      ['rotate', t('DECK_CUSTOMIZE_LAYOUT_ROTATE')],
+                      ['scale', t('DECK_CUSTOMIZE_LAYOUT_SCALE')],
                     ] as const
                   ).map(([mode, label]) => (
                     <button
@@ -524,31 +533,30 @@ export function DeckCustomizePage() {
                     </button>
                   ))}
                 </div>
-                <p className={styles.layoutHint}>
-                  Hide this panel to free the view. Keys: W/E/R gizmo, 1/2/3 select. Copy JSON and
-                  paste in chat to lock in.
-                </p>
+                <p className={styles.layoutHint}>{t('DECK_CUSTOMIZE_LAYOUT_HINT')}</p>
                 <div className={styles.layoutEditorActions}>
-                  <ShellButton onClick={() => void copyLayout()}>Copy JSON</ShellButton>
-                  <ShellButton variant="secondary" onClick={resetLayout}>
-                    Reset
+                  <ShellButton variant="ghost" onClick={() => void copyLayout()}>
+                    {t('DECK_CUSTOMIZE_LAYOUT_COPY')}
+                  </ShellButton>
+                  <ShellButton variant="ghost" onClick={resetLayout}>
+                    {t('DECK_CUSTOMIZE_LAYOUT_RESET_BTN')}
                   </ShellButton>
                 </div>
                 <pre className={styles.layoutLive}>{layoutToClipboardJson(layout)}</pre>
                 <label className={styles.layoutEditorLabel} htmlFor="layout-paste">
-                  Paste JSON to apply
+                  {t('DECK_CUSTOMIZE_LAYOUT_PASTE_LABEL')}
                 </label>
                 <textarea
                   id="layout-paste"
                   className={styles.layoutPaste}
                   value={pasteDraft}
                   onChange={(e) => setPasteDraft(e.target.value)}
-                  placeholder="Paste layout JSON here…"
+                  placeholder={t('DECK_CUSTOMIZE_LAYOUT_PASTE_PLACEHOLDER')}
                   spellCheck={false}
-                  aria-label="Paste layout JSON"
+                  aria-label={t('DECK_CUSTOMIZE_LAYOUT_PASTE_LABEL')}
                 />
-                <ShellButton variant="secondary" onClick={applyPastedLayout}>
-                  Apply pasted JSON
+                <ShellButton variant="ghost" onClick={applyPastedLayout}>
+                  {t('DECK_CUSTOMIZE_LAYOUT_APPLY_PASTE')}
                 </ShellButton>
               </div>
             )
@@ -584,83 +592,76 @@ export function DeckCustomizePage() {
               />
             </Canvas>
           ) : (
-            <p className={styles.muted}>No customization items available.</p>
+            <p className={styles.muted}>{t('DECK_CUSTOMIZE_EMPTY')}</p>
           )}
 
           <div className={styles.currentlyShowing}>
-            <h2 className={styles.currentlyLabel}>Currently showing</h2>
-            <p>Card Sleeves: {selectedSleeve?.name ?? 'Default cardback'}</p>
-            <p>Deck Box: {selectedBox?.name ?? 'None'}</p>
-            <p>Coin: {selectedCoin?.name ?? 'Twinleaf'}</p>
+            <h2 className={styles.currentlyLabel}>{t('DECK_CUSTOMIZE_SHOWING')}</h2>
+            <p>
+              {t('DECK_CUSTOMIZE_TAB_SLEEVES')}:{' '}
+              <strong>{selectedSleeve?.name ?? t('DECK_CUSTOMIZE_DEFAULT_CARDBACK')}</strong>
+            </p>
+            <p>
+              {t('DECK_CUSTOMIZE_TAB_BOXES')}:{' '}
+              <strong>{selectedBox?.name ?? t('DECK_CUSTOMIZE_NONE')}</strong>
+            </p>
+            <p>
+              {t('DECK_CUSTOMIZE_TAB_COINS')}:{' '}
+              <strong>{selectedCoin?.name ?? 'Twinleaf'}</strong>
+            </p>
           </div>
         </div>
       </div>
 
       <aside className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
-          <h2 className={styles.sidebarTitle}>Deck Customization</h2>
+          <h2 className={styles.sidebarTitle}>{t('DECK_CUSTOMIZE_TITLE')}</h2>
           {tab !== 'archetypes' ? (
             <div className={styles.sortWrap}>
               <select
                 className={styles.sortSelect}
                 value={sortMode}
                 onChange={(e) => setSortMode(e.target.value as SortMode)}
-                aria-label="Sort order"
+                aria-label={t('DECK_CUSTOMIZE_SORT')}
               >
-                <option value="default">Sort Order</option>
-                <option value="name_asc">Name A–Z</option>
-                <option value="name_desc">Name Z–A</option>
+                <option value="default">{t('DECK_CUSTOMIZE_SORT_DEFAULT')}</option>
+                <option value="name_asc">{t('DECK_CUSTOMIZE_SORT_ASC')}</option>
+                <option value="name_desc">{t('DECK_CUSTOMIZE_SORT_DESC')}</option>
               </select>
             </div>
           ) : null}
         </div>
 
-        <div className={styles.tabs} role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'deck_boxes'}
-            className={`${styles.tab}${tab === 'deck_boxes' ? ` ${styles.tabActive}` : ''}`}
-            onClick={() => setTab('deck_boxes')}
-          >
-            <IconDeckBox className={styles.tabIcon} />
-            Deck Boxes
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'sleeves'}
-            className={`${styles.tab}${tab === 'sleeves' ? ` ${styles.tabActive}` : ''}`}
-            onClick={() => setTab('sleeves')}
-          >
-            <IconSleeve className={styles.tabIcon} />
-            Card Sleeves
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'coins'}
-            className={`${styles.tab}${tab === 'coins' ? ` ${styles.tabActive}` : ''}`}
-            onClick={() => setTab('coins')}
-          >
-            <IconCoin className={styles.tabIcon} />
-            Coins
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'archetypes'}
-            className={`${styles.tab}${tab === 'archetypes' ? ` ${styles.tabActive}` : ''}`}
-            onClick={() => setTab('archetypes')}
-          >
-            <IconArchetype className={styles.tabIcon} />
-            Archetypes
-          </button>
-        </div>
+        <LiveTabList className={styles.tabs} aria-label={t('DECK_CUSTOMIZE_TITLE')}>
+          <LiveTabPill active={tab === 'deck_boxes'} onClick={() => setTab('deck_boxes')}>
+            <span className={styles.tabLabel}>
+              <IconDeckBox className={styles.tabIcon} />
+              {t('DECK_CUSTOMIZE_TAB_BOXES')}
+            </span>
+          </LiveTabPill>
+          <LiveTabPill active={tab === 'sleeves'} onClick={() => setTab('sleeves')}>
+            <span className={styles.tabLabel}>
+              <IconSleeve className={styles.tabIcon} />
+              {t('DECK_CUSTOMIZE_TAB_SLEEVES')}
+            </span>
+          </LiveTabPill>
+          <LiveTabPill active={tab === 'coins'} onClick={() => setTab('coins')}>
+            <span className={styles.tabLabel}>
+              <IconCoin className={styles.tabIcon} />
+              {t('DECK_CUSTOMIZE_TAB_COINS')}
+            </span>
+          </LiveTabPill>
+          <LiveTabPill active={tab === 'archetypes'} onClick={() => setTab('archetypes')}>
+            <span className={styles.tabLabel}>
+              <IconArchetype className={styles.tabIcon} />
+              {t('DECK_CUSTOMIZE_TAB_ARCHETYPES')}
+            </span>
+          </LiveTabPill>
+        </LiveTabList>
 
         {tab === 'deck_boxes' ? (
           <ul className={styles.grid}>
-            {sortedBoxes.map((box) => {
+            {sortedBoxes.map((box, i) => {
               const active = box.identifier === (deckBoxIdentifier ?? selectedBox?.identifier);
               const atlas = templateUrl(deckBoxesUrl, box.imagePath, '/deck-boxes/{path}');
               const thumb = boxThumbs[box.identifier] ?? atlas;
@@ -669,12 +670,14 @@ export function DeckCustomizePage() {
                   <button
                     type="button"
                     className={`${styles.gridItem}${active ? ` ${styles.gridItemActive}` : ''}`}
+                    style={{ '--tile-delay': `${40 + i * 28}ms` } as CSSProperties}
                     onClick={() => setDeckBoxIdentifier(box.identifier)}
                     aria-pressed={active}
                     aria-label={box.name}
                     title={box.name}
                   >
                     <img src={thumb} alt="" className={styles.gridThumb} />
+                    <p className={styles.gridName}>{box.name}</p>
                   </button>
                 </li>
               );
@@ -686,15 +689,17 @@ export function DeckCustomizePage() {
               <button
                 type="button"
                 className={`${styles.gridItem}${!sleeveIdentifier ? ` ${styles.gridItemActive}` : ''}`}
+                style={{ '--tile-delay': '40ms' } as CSSProperties}
                 onClick={() => setSleeveIdentifier(undefined)}
                 aria-pressed={!sleeveIdentifier}
-                aria-label="Default cardback"
-                title="Default"
+                aria-label={t('DECK_CUSTOMIZE_DEFAULT_CARDBACK')}
+                title={t('DECK_CUSTOMIZE_DEFAULT')}
               >
                 <img src={publicAssetUrl('assets/cardback.png')} alt="" className={styles.gridThumb} />
+                <p className={styles.gridName}>{t('DECK_CUSTOMIZE_DEFAULT')}</p>
               </button>
             </li>
-            {sortedSleeves.map((sleeve) => {
+            {sortedSleeves.map((sleeve, i) => {
               const active = sleeve.identifier === sleeveIdentifier;
               const thumb = templateUrl(sleevesUrl, sleeve.imagePath, '/sleeves/{path}');
               return (
@@ -702,12 +707,14 @@ export function DeckCustomizePage() {
                   <button
                     type="button"
                     className={`${styles.gridItem}${active ? ` ${styles.gridItemActive}` : ''}`}
+                    style={{ '--tile-delay': `${68 + i * 28}ms` } as CSSProperties}
                     onClick={() => setSleeveIdentifier(sleeve.identifier)}
                     aria-pressed={active}
                     aria-label={sleeve.name}
                     title={sleeve.name}
                   >
                     <img src={thumb} alt="" className={styles.gridThumb} />
+                    <p className={styles.gridName}>{sleeve.name}</p>
                   </button>
                 </li>
               );
@@ -715,7 +722,7 @@ export function DeckCustomizePage() {
           </ul>
         ) : tab === 'coins' ? (
           <ul className={styles.grid}>
-            {sortedCoins.map((coin) => {
+            {sortedCoins.map((coin, i) => {
               const active = coin.identifier === (coinIdentifier ?? selectedCoin?.identifier);
               const thumb = templateUrl(coinsUrl, coin.imagePath, '/coins/{path}');
               return (
@@ -723,12 +730,14 @@ export function DeckCustomizePage() {
                   <button
                     type="button"
                     className={`${styles.gridItem}${active ? ` ${styles.gridItemActive}` : ''}`}
+                    style={{ '--tile-delay': `${40 + i * 28}ms` } as CSSProperties}
                     onClick={() => setCoinIdentifier(coin.identifier)}
                     aria-pressed={active}
                     aria-label={coin.name}
                     title={coin.name}
                   >
                     <img src={thumb} alt="" className={styles.gridThumb} />
+                    <p className={styles.gridName}>{coin.name}</p>
                   </button>
                 </li>
               );
@@ -736,29 +745,61 @@ export function DeckCustomizePage() {
           </ul>
         ) : (
           <div className={styles.archetypePanel}>
-            <p className={styles.archetypeHint}>
-              Choose which archetype icons appear for this deck on the Decks list and in lobbies.
-            </p>
-            <div className={styles.archetypePreview}>
-              <ArchetypeIcon archetypes={displayArchetypes.length ? displayArchetypes : undefined} scale={2.4} />
+            <p className={styles.archetypeHint}>{t('DECK_CUSTOMIZE_ARCHETYPE_HINT')}</p>
+            <div className={styles.archetypeSlots}>
+              <div
+                className={`${styles.archetypeSlot}${manualArchetype1 ? ` ${styles.archetypeSlotFilled}` : ''}`}
+              >
+                <p className={styles.archetypeSlotLabel}>{t('REACT_ARCHETYPE_SELECT_PRIMARY')}</p>
+                <div className={styles.archetypeSlotIcon}>
+                  {manualArchetype1 ? (
+                    <ArchetypeIcon archetypes={manualArchetype1} scale={2.2} />
+                  ) : (
+                    <span className={styles.archetypeSlotEmpty}>{t('REACT_ARCHETYPE_SELECT_NONE')}</span>
+                  )}
+                </div>
+                {manualArchetype1 ? (
+                  <p className={styles.archetypeSlotName}>{archetypeLabel(manualArchetype1)}</p>
+                ) : null}
+              </div>
+              <div
+                className={`${styles.archetypeSlot}${manualArchetype2 ? ` ${styles.archetypeSlotFilled}` : ''}`}
+              >
+                <p className={styles.archetypeSlotLabel}>{t('REACT_ARCHETYPE_SELECT_SECONDARY')}</p>
+                <div className={styles.archetypeSlotIcon}>
+                  {manualArchetype2 ? (
+                    <ArchetypeIcon archetypes={manualArchetype2} scale={2.2} />
+                  ) : (
+                    <span className={styles.archetypeSlotEmpty}>{t('REACT_ARCHETYPE_SELECT_NONE')}</span>
+                  )}
+                </div>
+                {manualArchetype2 ? (
+                  <p className={styles.archetypeSlotName}>{archetypeLabel(manualArchetype2)}</p>
+                ) : null}
+              </div>
             </div>
-            <p className={styles.archetypeLabels}>
+            <p className={styles.archetypeStatus}>
               {manualArchetype1 || manualArchetype2
-                ? [manualArchetype1, manualArchetype2].filter(Boolean).join(' / ')
-                : 'Auto (from deck list)'}
+                ? displayArchetypes.map(archetypeLabel).join(' / ')
+                : t('DECK_CUSTOMIZE_ARCHETYPE_AUTO')}
             </p>
-            <ShellButton type="button" onClick={() => setArchetypeDialogOpen(true)}>
-              Change archetypes
-            </ShellButton>
+            <TwinleafCtaButton
+              className={styles.archetypeCta}
+              type="button"
+              fullWidth
+              onClick={() => setArchetypeDialogOpen(true)}
+            >
+              {t('DECK_CUSTOMIZE_ARCHETYPE_CHANGE')}
+            </TwinleafCtaButton>
           </div>
         )}
 
         <div className={styles.sidebarActions}>
           <TwinleafCtaButton fullWidth disabled={saving} onClick={() => void onSave()}>
-            {saving ? 'Saving…' : 'Apply'}
+            {saving ? t('DECK_CUSTOMIZE_SAVING') : t('DECK_CUSTOMIZE_APPLY')}
           </TwinleafCtaButton>
           <TwinleafCtaButton fullWidth variant="muted" onClick={() => navigate(`/deck/${deckId}`)}>
-            Cancel
+            {t('DECK_CUSTOMIZE_CANCEL')}
           </TwinleafCtaButton>
         </div>
       </aside>

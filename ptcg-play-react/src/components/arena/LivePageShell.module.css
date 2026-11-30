@@ -1,8 +1,19 @@
 .page {
+  /* Insets for full-bleed overlays (create/self-play dialogs) so HubHeader + LiveDock stay clear. */
+  --live-chrome-top: 84px;
+  --live-chrome-bottom: 82px;
+
   background:
     radial-gradient(ellipse 90% 55% at 50% 18%, rgba(28, 62, 105, 0.32) 0%, transparent 55%),
     radial-gradient(ellipse 70% 45% at 70% 80%, rgba(22, 48, 78, 0.22) 0%, transparent 50%),
     linear-gradient(180deg, #050c16 0%, #0a1524 48%, #0d1a2c 100%);
+}
+
+@media (max-width: 980px) {
+  .page {
+    --live-chrome-top: 72px;
+    --live-chrome-bottom: 78px;
+  }
 }
 
 .atmosphere {

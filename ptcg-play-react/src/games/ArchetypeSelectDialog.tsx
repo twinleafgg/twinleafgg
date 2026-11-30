@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { Archetype } from 'ptcg-server';
-import { ShellButton } from '../components/ui/ShellButton';
 import { Modal } from '../components/ui/Modal';
 import { TextField } from '../components/ui/TextField';
+import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
 import { ArchetypeIcon } from './ArchetypeIcon';
 import { ARCHETYPE_SELECT_OPTIONS } from './archetypeSelectOptions';
 import styles from './ArchetypeSelectDialog.module.css';
@@ -73,11 +74,11 @@ export function ArchetypeSelectDialog({
     onClose();
   }, [onSave, onClose, selected1, selected2]);
 
-  if (!open) {
+  if (!open || typeof document === 'undefined') {
     return null;
   }
 
-  return (
+  return createPortal(
     <div
       className={styles.backdrop}
       role="presentation"
@@ -88,9 +89,22 @@ export function ArchetypeSelectDialog({
         aria-labelledby="archetype-select-title"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <h2 id="archetype-select-title" className={styles.title}>
-          {t('REACT_ARCHETYPE_SELECT_TITLE')}
-        </h2>
+        <div className={styles.header}>
+          <h2 id="archetype-select-title" className={styles.title}>
+            {t('REACT_ARCHETYPE_SELECT_TITLE')}
+          </h2>
+          <button
+            type="button"
+            className={styles.close}
+            aria-label={t('BUTTON_CANCEL')}
+            onClick={onClose}
+          >
+            <svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+            </svg>
+          </button>
+        </div>
+
         <div className={styles.content}>
           <div className={styles.searchField}>
             <TextField
@@ -114,7 +128,9 @@ export function ArchetypeSelectDialog({
                 className={`${styles.option} ${styles.optionQuick} ${slotSelected(selected1, 'none') ? styles.optionSelected : ''}`}
                 onClick={() => setSelected1(undefined)}
               >
-                <span className={styles.optionLabel}>{t('REACT_ARCHETYPE_SELECT_NONE')}</span>
+                <span className={styles.optionInner}>
+                  <span className={styles.optionLabel}>{t('REACT_ARCHETYPE_SELECT_NONE')}</span>
+                </span>
               </button>
             </div>
             {!searchTrimmed ? (
@@ -154,7 +170,9 @@ export function ArchetypeSelectDialog({
                 className={`${styles.option} ${styles.optionQuick} ${slotSelected(selected2, 'none') ? styles.optionSelected : ''}`}
                 onClick={() => setSelected2(undefined)}
               >
-                <span className={styles.optionLabel}>{t('REACT_ARCHETYPE_SELECT_NONE')}</span>
+                <span className={styles.optionInner}>
+                  <span className={styles.optionLabel}>{t('REACT_ARCHETYPE_SELECT_NONE')}</span>
+                </span>
               </button>
             </div>
             {!searchTrimmed ? (
@@ -184,15 +202,17 @@ export function ArchetypeSelectDialog({
             )}
           </section>
         </div>
+
         <div className={styles.footer}>
-          <ShellButton type="button" variant="plain" onClick={onClose}>
+          <TwinleafCtaButton fullWidth variant="muted" type="button" onClick={onClose}>
             {t('BUTTON_CANCEL')}
-          </ShellButton>
-          <ShellButton type="button" variant="plain" onClick={onConfirm}>
+          </TwinleafCtaButton>
+          <TwinleafCtaButton fullWidth type="button" onClick={onConfirm}>
             {t('BUTTON_SAVE')}
-          </ShellButton>
+          </TwinleafCtaButton>
         </div>
       </Modal>
-    </div>
+    </div>,
+    document.body,
   );
 }
