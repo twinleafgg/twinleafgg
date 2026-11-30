@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Format } from 'ptcg-server';
+import { CardManager, Format, type Card } from 'ptcg-server';
 import {
   createDeck,
   deleteDeck,
@@ -14,8 +14,11 @@ import {
 } from '../api/deckApi';
 import type { DeckListEntry } from '../types/responses';
 import { ApiError } from '../api/apiError';
+import { useAuth } from '../context/AuthContext';
+import { useCardImageMaps, useDeckCardScanUrl } from '../context/CardImagesContext';
 import { useSettings } from '../context/SettingsContext';
 import { useSnackbar } from '../context/SnackbarContext';
+import { resolveScanUrlRaw } from '../deck-editor/resolveScanUrl';
 import { appConfig } from '../env/config';
 import { LivePageShell } from '../components/arena';
 import { FormAlert } from '../components/ui/FormAlert';
@@ -23,16 +26,13 @@ import { DropdownMenu } from '../components/ui/DropdownMenu';
 import { LiveTabList, LiveTabPill } from '../components/ui/LiveTabPill';
 import { Modal } from '../components/ui/Modal';
 import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
-import { CheckboxField } from '../components/ui/CheckboxField';
-import { ArchetypeIcon } from '../games/ArchetypeIcon';
-import { deckArchetypeForDisplay } from '../games/deckArchetypeDisplay';
+import { coverCropToCssVars, parseCoverCrop } from '../deck-editor/deckCoverCrop';
 import { deckListExportText } from '../deck-editor/deckListExportText';
 import { playSfx } from '../sfx';
 import styles from './DeckListPage.module.css';
 
 const LS_DEFAULT_DECK_ID = 'defaultDeckId';
 const LS_FORMAT_DEFAULTS = 'formatDefaultDecks';
-const LS_SHOW_THEME = 'showThemeDecksInAllTab';
 
 const WASH_CLASSES = [
   styles.wash0,
@@ -117,18 +117,6 @@ function readFormatDefaults(): Record<string, number> {
   }
 }
 
-function readShowThemeDecks(): boolean {
-  try {
-    const raw = localStorage.getItem(LS_SHOW_THEME);
-    if (raw === null) {
-      return false;
-    }
-    return JSON.parse(raw) as boolean;
-  } catch {
-    return false;
-  }
-}
-
 function isFormatTabHidden(tab: string, hiddenFormats: Format[]): boolean {
   if (tab === 'all') {
     return false;
@@ -144,18 +132,11 @@ function hasVisibleMoreFormats(hiddenFormats: Format[]): boolean {
   return MORE_TAB_KEYS.some((k) => !isFormatTabHidden(k, hiddenFormats));
 }
 
-function filterDecks(
-  decks: DeckListEntry[],
-  selectedFormat: TabKey,
-  showThemeDecksInAll: boolean,
-): DeckListEntry[] {
+function filterDecks(decks: DeckListEntry[], selectedFormat: TabKey): DeckListEntry[] {
   if (selectedFormat === 'theme') {
     return decks.filter((d) => Array.isArray(d.format) && d.format.includes(Format.THEME));
   }
   if (selectedFormat === 'all') {
-    if (showThemeDecksInAll) {
-      return decks;
-    }
     return decks.filter((d) => !Array.isArray(d.format) || !d.format.includes(Format.THEME));
   }
   const fmt = TAB_TO_FORMAT[selectedFormat];
@@ -187,22 +168,52 @@ function promptName(
   return trimmed;
 }
 
-function padIndex(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
 export function DeckListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { hiddenFormats } = useSettings();
   const { showSnackbar } = useSnackbar();
+  const { cardsInfo, serverConfig } = useAuth();
+  const getScanUrl = useDeckCardScanUrl(serverConfig?.scansUrl);
+  const cardImageMaps = useCardImageMaps();
+
+  const cardsByFullName = useMemo(() => {
+    const m = new Map<string, Card>();
+    for (const c of cardsInfo?.cards ?? []) {
+      m.set(c.fullName, c);
+    }
+    return m;
+  }, [cardsInfo?.cards]);
+
+  const resolveCoverSrc = useCallback(
+    (coverFullName: string | undefined): string | null => {
+      if (!coverFullName) {
+        return null;
+      }
+      const card =
+        cardsByFullName.get(coverFullName) ??
+        (CardManager.getInstance().getCardByName(coverFullName) as Card | undefined);
+      if (!card) {
+        return null;
+      }
+      const raw = resolveScanUrlRaw(card, cardImageMaps, serverConfig?.scansUrl, appConfig.apiUrl);
+      if (raw.trim()) {
+        return raw;
+      }
+      const fallback = getScanUrl(card);
+      return fallback.trim() || null;
+    },
+    [cardsByFullName, cardImageMaps, serverConfig?.scansUrl, getScanUrl],
+  );
 
   const [decks, setDecks] = useState<DeckListEntry[]>([]);
+  const [failedCoverIds, setFailedCoverIds] = useState<Set<number>>(() => new Set());
   /** loading → enter (grid mounts with reveal) → ready (reveal cleared). */
   const [uiPhase, setUiPhase] = useState<'loading' | 'enter' | 'ready'>('loading');
+  /** Bumped on format changes so the stagger reveal remounts/replays. */
+  const [revealKey, setRevealKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [selectedFormat, setSelectedFormat] = useState<TabKey>('all');
-  const [showThemeDecksInAllTab, setShowThemeDecksInAllTab] = useState(readShowThemeDecks);
   const [defaultDeckId, setDefaultDeckId] = useState<number | null>(readDefaultDeckId);
   const [formatDefaultDecks, setFormatDefaultDecks] = useState<Record<string, number>>(readFormatDefaults);
   const [openMenuDeckId, setOpenMenuDeckId] = useState<number | null>(null);
@@ -222,6 +233,7 @@ export function DeckListPage() {
     try {
       const allDecks = await fetchAllDecks({ summary: true });
       setDecks(allDecks);
+      setFailedCoverIds(new Set());
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('REACT_ERROR_LOAD_DECKS'));
     } finally {
@@ -241,7 +253,7 @@ export function DeckListPage() {
     playSfx('uiMenuslideLanding');
     const id = window.setTimeout(() => setUiPhase('ready'), 900);
     return () => window.clearTimeout(id);
-  }, [uiPhase]);
+  }, [uiPhase, revealKey]);
 
   useEffect(() => {
     if (selectedFormat !== 'all' && isFormatTabHidden(selectedFormat, hiddenFormats)) {
@@ -269,8 +281,8 @@ export function DeckListPage() {
   );
 
   const filteredDecks = useMemo(
-    () => filterDecks(decks, selectedFormat, showThemeDecksInAllTab),
-    [decks, selectedFormat, showThemeDecksInAllTab],
+    () => filterDecks(decks, selectedFormat),
+    [decks, selectedFormat],
   );
 
   const maxPage = Math.max(0, Math.ceil(filteredDecks.length / pageSize) - 1);
@@ -317,14 +329,13 @@ export function DeckListPage() {
 
   function selectFormatTab(tab: TabKey) {
     playSfx('uiButton');
+    if (tab === selectedFormat) {
+      return;
+    }
     setSelectedFormat(tab);
     setPageIndex(0);
-  }
-
-  function onShowThemeToggle(checked: boolean) {
-    setShowThemeDecksInAllTab(checked);
-    localStorage.setItem(LS_SHOW_THEME, JSON.stringify(checked));
-    setPageIndex(0);
+    setRevealKey((k) => k + 1);
+    setUiPhase('enter');
   }
 
   async function onCreate() {
@@ -504,17 +515,6 @@ export function DeckListPage() {
                 />
               </div>
             </LiveTabList>
-            {selectedFormat !== 'theme' ? (
-              <div className={styles.themeToggle}>
-                <CheckboxField
-                  id="show-theme-decks"
-                  checked={showThemeDecksInAllTab}
-                  onChange={(e) => onShowThemeToggle(e.target.checked)}
-                >
-                  {t('SHOW_THEME_DECKS')}
-                </CheckboxField>
-              </div>
-            ) : null}
           </div>
 
           {error ? (
@@ -527,7 +527,7 @@ export function DeckListPage() {
             <div className={styles.loading}>{t('DECK_LIST_LOADING')}</div>
           ) : (
             <>
-              <div className={styles.grid}>
+              <div key={revealKey} className={styles.grid}>
                 {showBuildCard ? (
                   <button
                     type="button"
@@ -546,16 +546,21 @@ export function DeckListPage() {
                 ) : null}
 
                 {paginatedDecks.map((d, i) => {
-                  const displayIndex = safePageIndex * pageSize + i + 1;
                   const isDefault = isFormatDefaultDeck(d.id);
                   const wash = WASH_CLASSES[i % WASH_CLASSES.length];
                   const delayMs = (showBuildCard ? 1 : 0) * 55 + i * 55;
+                  const coverSrc = !failedCoverIds.has(d.id) ? resolveCoverSrc(d.coverCard) : null;
+                  const coverCrop = parseCoverCrop(d.coverCrop);
+                  const coverStyle = {
+                    '--deck-delay': `${delayMs}ms`,
+                    ...(coverSrc ? coverCropToCssVars(coverCrop) : {}),
+                  } as CSSProperties;
 
                   return (
                     <article
                       key={d.id}
-                      className={`${styles.deckCard}${isDefault ? ` ${styles.deckCardDefault}` : ''}`}
-                      style={{ '--deck-delay': `${delayMs}ms` } as CSSProperties}
+                      className={`${styles.deckCard}${isDefault ? ` ${styles.deckCardDefault}` : ''}${coverSrc ? ` ${styles.deckCardHasCover}` : ''}`}
+                      style={coverStyle}
                       role="button"
                       tabIndex={0}
                       aria-label={`${t('BUTTON_EDIT')}: ${d.name}`}
@@ -578,10 +583,31 @@ export function DeckListPage() {
                         navigate(`/deck/${d.id}`);
                       }}
                     >
-                      <span className={styles.deckIndex} aria-hidden>
-                        {padIndex(displayIndex)}
-                      </span>
-                      {isDefault ? <span className={styles.bookmark} title={t('DEFAULT')} aria-hidden /> : null}
+                      {coverSrc ? (
+                        <>
+                          <div className={styles.deckCoverStage}>
+                            <img
+                              className={styles.deckCover}
+                              src={coverSrc}
+                              alt=""
+                              loading="lazy"
+                              onError={() => {
+                                setFailedCoverIds((prev) => {
+                                  if (prev.has(d.id)) {
+                                    return prev;
+                                  }
+                                  const next = new Set(prev);
+                                  next.add(d.id);
+                                  return next;
+                                });
+                              }}
+                            />
+                          </div>
+                          <div className={styles.deckCoverScrim} aria-hidden />
+                        </>
+                      ) : (
+                        <div className={`${styles.deckWash} ${wash}`} aria-hidden />
+                      )}
                       <span
                         className={`${styles.validity} ${d.isValid ? styles.validityValid : styles.validityInvalid}`}
                         title={d.isValid ? t('DECK_VALID') : t('DECK_INVALID')}
@@ -590,28 +616,7 @@ export function DeckListPage() {
                         {d.isValid ? t('DECK_VALID') : t('DECK_INVALID')}
                       </span>
 
-                      <div className={styles.deckHero}>
-                        <div className={`${styles.deckWash} ${wash}`} aria-hidden />
-                        <div className={styles.deckArchetype}>
-                          <ArchetypeIcon archetypes={deckArchetypeForDisplay(d)} scale={3.2} />
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.eyeBtn}
-                          data-no-deck-nav
-                          aria-label={t('REACT_DECK_STATS_ARIA')}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            playSfx('uiButton');
-                            navigate(`/deck/${d.id}/stats`);
-                          }}
-                        >
-                          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden fill="currentColor">
-                            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
-                          </svg>
-                        </button>
-                      </div>
+                      <div className={styles.deckHero} />
 
                       <div className={styles.deckPlate}>
                         <div className={styles.deckName}>{d.name}</div>

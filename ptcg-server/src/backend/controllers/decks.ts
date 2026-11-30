@@ -5,7 +5,9 @@ import { CardManager, DeckAnalyser, GameWinner, getPrimaryCardType } from '../..
 import { Controller, Get, Post } from './controller';
 import { DeckSaveRequest } from '../interfaces';
 import { ApiErrorEnum } from '../common/errors';
-import { User, Deck, Match, Sleeve, DeckBox, Coin } from '../../storage';
+import { User, Deck, ThemeDeckCover, Match, Sleeve, DeckBox, Coin } from '../../storage';
+
+const ADMIN_ROLE_ID = 4;
 import { THEME_DECKS } from '../../game/store/prefabs/theme-decks';
 import { Format, CardTag, EnergyType, SuperType } from '../../game/store/card/card-types';
 import { ANY_PRINTING_ALLOWED } from '../../game/store/card/any-printing-allowed';
@@ -83,6 +85,11 @@ export class Decks extends Controller {
         ...(deckBoxImagePath ? { deckBoxImagePath } : {}),
         ...(deck.coinIdentifier ? { coinIdentifier: deck.coinIdentifier } : {}),
         ...(coinImagePath ? { coinImagePath } : {}),
+        ...(deck.coverCard ? { coverCard: deck.coverCard } : {}),
+        ...(() => {
+          const coverCrop = parseCoverCropField(deck.coverCrop);
+          return coverCrop ? { coverCrop } : {};
+        })(),
       };
 
       if (!summary) {
@@ -93,13 +100,20 @@ export class Decks extends Controller {
       return base;
     });
 
-    // Inject theme decks (with negative IDs)
-    const themeDecks = THEME_DECKS.map((deck) => ({
-      ...deck,
-      // Ensure the structure matches user decks
-      cardTypes: [],
-      deckItems: [],
-    }));
+    // Inject theme decks (with negative IDs) + global cover art
+    const themeCovers = await ThemeDeckCover.find();
+    const themeCoverById = new Map(themeCovers.map((c) => [c.themeDeckId, c]));
+    const themeDecks = THEME_DECKS.map((deck) => {
+      const cover = themeCoverById.get(deck.id);
+      const coverCrop = cover ? parseCoverCropField(cover.coverCrop) : undefined;
+      return {
+        ...deck,
+        cardTypes: [],
+        deckItems: [],
+        ...(cover?.coverCard ? { coverCard: cover.coverCard } : {}),
+        ...(coverCrop ? { coverCrop } : {}),
+      };
+    });
 
     res.send({ ok: true, decks: [...decks, ...themeDecks], total });
   }
@@ -113,7 +127,16 @@ export class Decks extends Controller {
     // Check if this is a theme deck
     const themeDeck = THEME_DECKS.find((d) => d.id === deckId);
     if (themeDeck) {
-      res.send({ ok: true, deck: themeDeck });
+      const cover = await ThemeDeckCover.findOne({ where: { themeDeckId: deckId } });
+      const coverCrop = cover ? parseCoverCropField(cover.coverCrop) : undefined;
+      res.send({
+        ok: true,
+        deck: {
+          ...themeDeck,
+          ...(cover?.coverCard ? { coverCard: cover.coverCard } : {}),
+          ...(coverCrop ? { coverCrop } : {}),
+        },
+      });
       return;
     }
     const entity = await Deck.findOne(deckId, { relations: ['user'] });
@@ -146,6 +169,11 @@ export class Decks extends Controller {
       ...(deckBoxImagePath ? { deckBoxImagePath } : {}),
       ...(entity.coinIdentifier ? { coinIdentifier: entity.coinIdentifier } : {}),
       ...(coinImagePath ? { coinImagePath } : {}),
+      ...(entity.coverCard ? { coverCard: entity.coverCard } : {}),
+      ...(() => {
+        const coverCrop = parseCoverCropField(entity.coverCrop);
+        return coverCrop ? { coverCrop } : {};
+      })(),
     };
 
     res.send({ ok: true, deck });
@@ -216,6 +244,15 @@ export class Decks extends Controller {
     deck.sleeveIdentifier = body.sleeveIdentifier || '';
     deck.deckBoxIdentifier = body.deckBoxIdentifier || '';
     deck.coinIdentifier = body.coinIdentifier || '';
+    if (body.coverCard !== undefined) {
+      const coverResolved = body.coverCard
+        ? (cardManager.getCardByName(body.coverCard)?.fullName ?? body.coverCard)
+        : '';
+      deck.coverCard = coverResolved;
+    }
+    if (body.coverCrop !== undefined) {
+      deck.coverCrop = serializeCoverCropField(body.coverCrop);
+    }
     deck.formats = JSON.stringify(getValidFormatsForCardList(resolvedCards));
     try {
       deck = await deck.save();
@@ -248,6 +285,106 @@ export class Decks extends Controller {
         ...(savedDeckBoxImagePath ? { deckBoxImagePath: savedDeckBoxImagePath } : {}),
         ...(body.coinIdentifier ? { coinIdentifier: body.coinIdentifier } : {}),
         ...(savedCoinImagePath ? { coinImagePath: savedCoinImagePath } : {}),
+        ...(deck.coverCard ? { coverCard: deck.coverCard } : {}),
+        ...(() => {
+          const coverCrop = parseCoverCropField(deck.coverCrop);
+          return coverCrop ? { coverCrop } : {};
+        })(),
+      },
+    });
+  }
+
+  // --- POST /set-cover ---
+  @Post('/set-cover')
+  @AuthToken()
+  @Validate({
+    id: check().isNumber(),
+    coverCard: check().isString().minLength(1).maxLength(255),
+  })
+  public async onSetCover(req: Request, res: Response) {
+    const body: { id: number; coverCard: string; coverCrop?: { scale: number; x: number; y: number } | string } =
+      req.body;
+    const userId: number = req.body.userId;
+    const user = await User.findOne(userId);
+
+    if (user === undefined) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.PROFILE_INVALID });
+      return;
+    }
+
+    const cardManager = CardManager.getInstance();
+    const coverResolved =
+      cardManager.getCardByName(body.coverCard)?.fullName ?? body.coverCard.trim();
+    const cropSerialized =
+      body.coverCrop !== undefined ? serializeCoverCropField(body.coverCrop) : undefined;
+
+    // Theme decks: admins set a global cover that applies to every player.
+    const themeDeck = THEME_DECKS.find((d) => d.id === body.id);
+    if (themeDeck) {
+      if (user.roleId !== ADMIN_ROLE_ID) {
+        res.status(403);
+        res.send({ error: ApiErrorEnum.DECK_INVALID });
+        return;
+      }
+      let cover = await ThemeDeckCover.findOne({ where: { themeDeckId: body.id } });
+      if (!cover) {
+        cover = new ThemeDeckCover();
+        cover.themeDeckId = body.id;
+      }
+      cover.coverCard = coverResolved;
+      if (cropSerialized !== undefined) {
+        cover.coverCrop = cropSerialized;
+      }
+      try {
+        cover = await cover.save();
+      } catch (error) {
+        res.status(400);
+        res.send({ error: ApiErrorEnum.DECK_INVALID });
+        return;
+      }
+      const savedCrop = parseCoverCropField(cover.coverCrop);
+      res.send({
+        ok: true,
+        deck: {
+          id: themeDeck.id,
+          name: themeDeck.name,
+          coverCard: cover.coverCard,
+          ...(savedCrop ? { coverCrop: savedCrop } : {}),
+        },
+      });
+      return;
+    }
+
+    let deck = await Deck.findOne(body.id, { relations: ['user'] });
+
+    if (deck === undefined || deck.user.id !== user.id) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.DECK_INVALID });
+      return;
+    }
+
+    deck.coverCard = coverResolved;
+    if (cropSerialized !== undefined) {
+      deck.coverCrop = cropSerialized;
+    }
+
+    try {
+      deck = await deck.save();
+    } catch (error) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.DECK_INVALID });
+      return;
+    }
+
+    const savedCrop = parseCoverCropField(deck.coverCrop);
+    res.send({
+      ok: true,
+      deck: {
+        id: deck.id,
+        name: deck.name,
+        coverCard: deck.coverCard,
+        ...(savedCrop ? { coverCrop: savedCrop } : {}),
       },
     });
   }
@@ -364,6 +501,8 @@ export class Decks extends Controller {
     body.sleeveIdentifier = deck.sleeveIdentifier || '';
     body.deckBoxIdentifier = deck.deckBoxIdentifier || '';
     body.coinIdentifier = deck.coinIdentifier || '';
+    body.coverCard = deck.coverCard || '';
+    body.coverCrop = parseCoverCropField(deck.coverCrop);
     body.manualArchetype1 = deck.manualArchetype1 || '';
     body.manualArchetype2 = deck.manualArchetype2 || '';
     return this.onSave(req, res);
@@ -593,6 +732,48 @@ export class Decks extends Controller {
 
     return true;
   }
+}
+
+function parseCoverCropField(
+  raw: string | { scale: number; x: number; y: number } | null | undefined,
+): { scale: number; x: number; y: number } | undefined {
+  if (raw == null || raw === '') {
+    return undefined;
+  }
+  let value: any = raw;
+  if (typeof raw === 'string') {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!value || typeof value !== 'object') {
+    return undefined;
+  }
+  const scaleRaw = Number(value.scale);
+  const xRaw = Number(value.x);
+  const yRaw = Number(value.y);
+  if (!Number.isFinite(scaleRaw) || !Number.isFinite(xRaw) || !Number.isFinite(yRaw)) {
+    return undefined;
+  }
+  const scale = Math.min(3, Math.max(1, scaleRaw));
+  // Match client: portrait card in 618×384 tile — pan range grows with zoom.
+  const heightRatio = (7 / 5) * (618 / 384) * scale;
+  const maxX = Math.max(0, ((scale - 1) / 2) * 100) + 5;
+  const maxY = Math.max(0, ((heightRatio - 1) / 2) * 100) + 5;
+  return {
+    scale,
+    x: Math.min(maxX, Math.max(-maxX, xRaw)),
+    y: Math.min(maxY, Math.max(-maxY, yRaw)),
+  };
+}
+
+function serializeCoverCropField(
+  raw: string | { scale: number; x: number; y: number } | null | undefined,
+): string {
+  const parsed = parseCoverCropField(raw);
+  return parsed ? JSON.stringify(parsed) : '';
 }
 
 // ========== Format Validation Data ==========

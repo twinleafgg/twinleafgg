@@ -10,6 +10,8 @@ export interface DeckSaveRequest {
   deckBoxImagePath?: string;
   coinIdentifier?: string;
   coinImagePath?: string;
+  coverCard?: string;
+  coverCrop?: { scale: number; x: number; y: number } | string;
 }
 
 export interface Deck {
@@ -26,4 +28,6 @@ export interface Deck {
   deckBoxImagePath?: string;
   coinIdentifier?: string;
   coinImagePath?: string;
+  coverCard?: string;
+  coverCrop?: { scale: number; x: number; y: number };
 }

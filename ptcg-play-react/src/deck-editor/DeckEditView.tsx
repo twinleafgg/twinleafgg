@@ -12,10 +12,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { Archetype, Card } from 'ptcg-server';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
+import { useSnackbar } from '../context/SnackbarContext';
 import { ApiError } from '../api/apiError';
-import { deleteDeck, getDeck, saveDeck } from '../api/deckApi';
+import { deleteDeck, getDeck, saveDeck, setDeckCover } from '../api/deckApi';
 import { useDeckCardScanUrl } from '../context/CardImagesContext';
 import { DeckBuildPane } from './DeckBuildPane';
+import { DeckCoverCropDialog } from './DeckCoverCropDialog';
+import { DEFAULT_COVER_CROP, parseCoverCrop, type DeckCoverCrop } from './deckCoverCrop';
 import { DeckEditToolbar } from './DeckEditToolbar';
 import { DeckLibraryPane } from './DeckLibraryPane';
 import { DeckQuantityDialog } from './DeckQuantityDialog';
@@ -97,6 +100,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
   const clipboardFromNavConsumed = useRef(false);
   const { cardsInfo, serverConfig, user } = useAuth();
   const { hiddenFormats } = useSettings();
+  const { showSnackbar } = useSnackbar();
   const isNarrow = useNarrowLayout(899);
   const [mobileTab, setMobileTab] = useState<'library' | 'deck'>('deck');
   const [libraryHidden, setLibraryHidden] = useState(false);
@@ -110,6 +114,9 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
   const [deckArtworks, setDeckArtworks] = useState<{ code: string; artworkId?: number }[] | undefined>(undefined);
   const [sleeveIdentifier, setSleeveIdentifier] = useState<string | undefined>(undefined);
   const [deckBoxIdentifier, setDeckBoxIdentifier] = useState<string | undefined>(undefined);
+  const [coverCard, setCoverCard] = useState<string | undefined>(undefined);
+  const [coverCrop, setCoverCrop] = useState<DeckCoverCrop | undefined>(undefined);
+  const [coverCropTarget, setCoverCropTarget] = useState<Card | null>(null);
   const [importUnknown, setImportUnknown] = useState<string[]>([]);
   const [filter, setFilter] = useState<DeckEditToolbarFilter>(() => defaultToolbarFilter());
   const [loading, setLoading] = useState(true);
@@ -121,8 +128,10 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
   const [quantityEditCard, setQuantityEditCard] = useState<Card | null>(null);
 
   const isThemeDeck = deckId < 0;
-  const disabled = isThemeDeck || loading;
   const isAdmin = user?.roleId === 4;
+  const disabled = isThemeDeck || loading;
+  /** Admins can set a global cover on theme decks; everyone can on their own decks. */
+  const coverEditable = !loading && (!isThemeDeck || isAdmin);
 
   const allCards = useMemo(
     () => sortLibraryCatalog(cardsInfo?.cards ?? []),
@@ -157,9 +166,22 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         deckArtworks,
         sleeveIdentifier,
         deckBoxIdentifier,
+        undefined,
+        coverCard,
+        coverCrop,
       );
     },
-    [deckId, deckName, manualArchetype1, manualArchetype2, deckArtworks, sleeveIdentifier, deckBoxIdentifier],
+    [
+      deckId,
+      deckName,
+      manualArchetype1,
+      manualArchetype2,
+      deckArtworks,
+      sleeveIdentifier,
+      deckBoxIdentifier,
+      coverCard,
+      coverCrop,
+    ],
   );
 
   useEffect(() => {
@@ -176,6 +198,9 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
     setDeckArtworks(undefined);
     setSleeveIdentifier(undefined);
     setDeckBoxIdentifier(undefined);
+    setCoverCard(undefined);
+    setCoverCrop(undefined);
+    setCoverCropTarget(null);
     void (async () => {
       setLoading(true);
       setError(null);
@@ -190,6 +215,8 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         setDeckArtworks(d.artworks);
         setSleeveIdentifier(d.sleeveIdentifier);
         setDeckBoxIdentifier(d.deckBoxIdentifier);
+        setCoverCard(d.coverCard || undefined);
+        setCoverCrop(parseCoverCrop(d.coverCrop));
       } catch (e) {
         setError(e instanceof ApiError ? e.message : t('REACT_ERROR_LOAD_SINGLE_DECK'));
         setDeckLinesFromServer(null);
@@ -200,6 +227,8 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         setDeckArtworks(undefined);
         setSleeveIdentifier(undefined);
         setDeckBoxIdentifier(undefined);
+        setCoverCard(undefined);
+        setCoverCrop(undefined);
       } finally {
         setLoading(false);
       }
@@ -358,6 +387,47 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
     }
   }, [slots, saveDeckWithFlatCards, t]);
 
+  const onSetCover = useCallback(
+    (fullName: string) => {
+      if (!coverEditable) {
+        return;
+      }
+      const card = byFullName.get(fullName);
+      if (!card) {
+        return;
+      }
+      setCoverCropTarget(card);
+    },
+    [coverEditable, byFullName],
+  );
+
+  const onConfirmCoverCrop = useCallback(
+    async (crop: DeckCoverCrop) => {
+      const card = coverCropTarget;
+      if (!card || !coverEditable) {
+        return;
+      }
+      const previousCard = coverCard;
+      const previousCrop = coverCrop;
+      setCoverCard(card.fullName);
+      setCoverCrop(crop);
+      setCoverCropTarget(null);
+      try {
+        const res = await setDeckCover(deckId, card.fullName, crop);
+        setCoverCard(res.deck?.coverCard || card.fullName);
+        setCoverCrop(parseCoverCrop(res.deck?.coverCrop) ?? crop);
+        showSnackbar(
+          isThemeDeck ? t('DECK_EDIT_THEME_COVER_SAVED') : t('DECK_EDIT_COVER_SAVED'),
+        );
+      } catch (e) {
+        setCoverCard(previousCard);
+        setCoverCrop(previousCrop);
+        setError(e instanceof ApiError ? e.message : t('REACT_ERROR_SAVE_DECK'));
+      }
+    },
+    [coverCropTarget, coverEditable, coverCard, coverCrop, deckId, isThemeDeck, showSnackbar, t],
+  );
+
   const onDeleteDeck = useCallback(async () => {
     if (!window.confirm(t('DECK_DELETE_SELECTED'))) {
       return;
@@ -474,6 +544,9 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
       onRemoveCopy={(fullName) => setSlots((prev) => removeOneCopy(prev, fullName))}
       onEditQuantity={openQuantityEdit}
       onOpenCardInfo={(c) => setCardInfoCard(c)}
+      coverCard={coverCard}
+      onSetCover={coverEditable ? onSetCover : undefined}
+      coverDisabled={!coverEditable}
     />
   );
 
@@ -566,6 +639,17 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
           maxValue={quantityEditMax}
           onClose={() => setQuantityEditCard(null)}
           onConfirm={onQuantityConfirm}
+        />
+        <DeckCoverCropDialog
+          open={coverCropTarget !== null}
+          imageSrc={coverCropTarget ? getScanUrl(coverCropTarget) : ''}
+          initialCrop={
+            coverCropTarget && coverCard === coverCropTarget.fullName
+              ? coverCrop ?? DEFAULT_COVER_CROP
+              : DEFAULT_COVER_CROP
+          }
+          onClose={() => setCoverCropTarget(null)}
+          onConfirm={(crop) => void onConfirmCoverCrop(crop)}
         />
       </DndContext>
     </div>

@@ -1,6 +1,7 @@
 export * from './avatar';
 export * from './conversation';
 export * from './deck';
+export * from './theme-deck-cover';
 export * from './disconnected-session';
 export * from './friend';
 export * from './friend-request';

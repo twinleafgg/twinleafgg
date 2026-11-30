@@ -121,6 +121,19 @@
   cursor: not-allowed;
 }
 
+.circleBtnCover {
+  top: calc(var(--deck-slot-w, 118px) * 0.06);
+  right: calc(var(--deck-slot-w, 118px) * 0.03);
+  bottom: auto;
+}
+
+.circleBtnCoverActive {
+  opacity: 1;
+  background: rgba(84, 140, 92, 0.55);
+  border-color: rgba(143, 212, 152, 0.75);
+  color: rgba(232, 245, 234, 0.98);
+}
+
 .circleBtnRemove {
   right: calc(var(--deck-slot-w, 118px) * 0.7);
 }

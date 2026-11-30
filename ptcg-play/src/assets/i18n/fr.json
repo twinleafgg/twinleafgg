@@ -818,6 +818,8 @@
   "DECK_EDIT_QUANTITY_ARIA": "Quantité {{count}}",
   "DECK_EDIT_REMOVE_ONE": "Retirer un exemplaire",
   "DECK_EDIT_ADD_ONE": "Ajouter un exemplaire",
+  "DECK_EDIT_SET_COVER": "Définir comme couverture du deck",
+  "DECK_EDIT_COVER_ACTIVE": "Couverture actuelle du deck",
   "DECK_EDIT_LEGAL_FOR_CARD": "Autorisé pour la liste de cartes actuelle",
   "TAG_POKEMON_ex": "Pokémon-ex",
   "TAG_POKEMON_TERA": "Pokémon Tera",

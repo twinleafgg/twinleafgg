@@ -11,6 +11,11 @@ import { ShellButton } from '../../components/ui/ShellButton';
 import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useAuth } from '../../context/AuthContext';
 import { useSnackbar } from '../../context/SnackbarContext';
+import { ArchetypeIcon } from '../../games/ArchetypeIcon';
+import {
+  ArchetypeSelectDialog,
+  type ArchetypeSlotValue,
+} from '../../games/ArchetypeSelectDialog';
 import { resolveAssetUrl } from '../../utils/assetUrl';
 import { publicAssetUrl } from '../../utils/publicAssetUrl';
 import {
@@ -30,7 +35,7 @@ import {
 import { renderDeckBoxThumbnail } from './renderDeckBoxThumbnail';
 import styles from './DeckCustomizePage.module.css';
 
-type CustomizeTab = FocusTarget;
+type CustomizeTab = FocusTarget | 'archetypes';
 type SortMode = 'default' | 'name_asc' | 'name_desc';
 
 type SortableItem = { name: string; sortOrder: number };
@@ -90,6 +95,17 @@ function IconCoin({ className }: { className?: string }) {
   );
 }
 
+function IconArchetype({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 2.5 14.6 9H22l-6 4.4L18.2 21 12 16.7 5.8 21 8 13.4 2 9h7.4L12 2.5Z"
+      />
+    </svg>
+  );
+}
+
 export function DeckCustomizePage() {
   const { deckId: deckIdParam } = useParams();
   const deckId = Number(deckIdParam);
@@ -118,6 +134,9 @@ export function DeckCustomizePage() {
   const [sleeveIdentifier, setSleeveIdentifier] = useState<string | undefined>();
   const [deckBoxIdentifier, setDeckBoxIdentifier] = useState<string | undefined>();
   const [coinIdentifier, setCoinIdentifier] = useState<string | undefined>();
+  const [coverCard, setCoverCard] = useState<string | undefined>();
+  const [coverCrop, setCoverCrop] = useState<{ scale: number; x: number; y: number } | undefined>();
+  const [archetypeDialogOpen, setArchetypeDialogOpen] = useState(false);
   const [sleeves, setSleeves] = useState<PlayerSleeveItem[]>([]);
   const [deckBoxes, setDeckBoxes] = useState<PlayerDeckBoxItem[]>([]);
   const [coins, setCoins] = useState<PlayerCoinItem[]>([]);
@@ -153,6 +172,8 @@ export function DeckCustomizePage() {
       setSleeveIdentifier(d.sleeveIdentifier);
       setDeckBoxIdentifier(d.deckBoxIdentifier);
       setCoinIdentifier(d.coinIdentifier);
+      setCoverCard(d.coverCard);
+      setCoverCrop(d.coverCrop);
       setSleeves(sleeveRes.sleeves);
       setDeckBoxes(boxRes.deckBoxes);
       setCoins(coinRes.coins);
@@ -232,8 +253,18 @@ export function DeckCustomizePage() {
     };
   }, [deckBoxes, deckBoxesUrl]);
 
+  const previewFocus: FocusTarget = tab === 'archetypes' ? 'deck_boxes' : tab;
+
+  const displayArchetypes = useMemo(() => {
+    const list: Archetype[] = [];
+    if (manualArchetype1) list.push(manualArchetype1);
+    if (manualArchetype2) list.push(manualArchetype2);
+    return list;
+  }, [manualArchetype1, manualArchetype2]);
+
   const cycleActive = useCallback(
     (delta: number) => {
+      if (tab === 'archetypes') return;
       if (tab === 'deck_boxes') {
         if (sortedBoxes.length === 0) return;
         const currentId = deckBoxIdentifier ?? selectedBox?.identifier;
@@ -272,6 +303,11 @@ export function DeckCustomizePage() {
       selectedCoin,
     ],
   );
+
+  const onArchetypeSave = useCallback((a1: ArchetypeSlotValue, a2: ArchetypeSlotValue) => {
+    setManualArchetype1(a1);
+    setManualArchetype2(a2);
+  }, []);
 
   const onPropTransform = useCallback((id: LayoutPropId, next: PropTransform) => {
     setLayout((prev) => ({ ...prev, [id]: next }));
@@ -335,6 +371,8 @@ export function DeckCustomizePage() {
         sleeveIdentifier,
         deckBoxIdentifier,
         coinIdentifier,
+        coverCard,
+        coverCrop,
       );
       showSnackbar('Customization saved');
       navigate(`/deck/${deckId}`);
@@ -412,7 +450,7 @@ export function DeckCustomizePage() {
         </button>
 
         <div className={styles.previewStage}>
-          {!editLayout ? (
+          {!editLayout && tab !== 'archetypes' ? (
             <>
               <button
                 type="button"
@@ -530,7 +568,7 @@ export function DeckCustomizePage() {
               <color attach="background" args={['#0a1628']} />
               <CustomizePreviewScene
                 mode={previewMode}
-                focus={tab}
+                focus={previewFocus}
                 boxTextureUrl={boxTextureUrl}
                 sleeveTextureUrl={sleevePreviewUrl}
                 coinTextureUrl={coinPreviewUrl}
@@ -561,18 +599,20 @@ export function DeckCustomizePage() {
       <aside className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
           <h2 className={styles.sidebarTitle}>Deck Customization</h2>
-          <div className={styles.sortWrap}>
-            <select
-              className={styles.sortSelect}
-              value={sortMode}
-              onChange={(e) => setSortMode(e.target.value as SortMode)}
-              aria-label="Sort order"
-            >
-              <option value="default">Sort Order</option>
-              <option value="name_asc">Name A–Z</option>
-              <option value="name_desc">Name Z–A</option>
-            </select>
-          </div>
+          {tab !== 'archetypes' ? (
+            <div className={styles.sortWrap}>
+              <select
+                className={styles.sortSelect}
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value as SortMode)}
+                aria-label="Sort order"
+              >
+                <option value="default">Sort Order</option>
+                <option value="name_asc">Name A–Z</option>
+                <option value="name_desc">Name Z–A</option>
+              </select>
+            </div>
+          ) : null}
         </div>
 
         <div className={styles.tabs} role="tablist">
@@ -605,6 +645,16 @@ export function DeckCustomizePage() {
           >
             <IconCoin className={styles.tabIcon} />
             Coins
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'archetypes'}
+            className={`${styles.tab}${tab === 'archetypes' ? ` ${styles.tabActive}` : ''}`}
+            onClick={() => setTab('archetypes')}
+          >
+            <IconArchetype className={styles.tabIcon} />
+            Archetypes
           </button>
         </div>
 
@@ -663,7 +713,7 @@ export function DeckCustomizePage() {
               );
             })}
           </ul>
-        ) : (
+        ) : tab === 'coins' ? (
           <ul className={styles.grid}>
             {sortedCoins.map((coin) => {
               const active = coin.identifier === (coinIdentifier ?? selectedCoin?.identifier);
@@ -684,6 +734,23 @@ export function DeckCustomizePage() {
               );
             })}
           </ul>
+        ) : (
+          <div className={styles.archetypePanel}>
+            <p className={styles.archetypeHint}>
+              Choose which archetype icons appear for this deck on the Decks list and in lobbies.
+            </p>
+            <div className={styles.archetypePreview}>
+              <ArchetypeIcon archetypes={displayArchetypes.length ? displayArchetypes : undefined} scale={2.4} />
+            </div>
+            <p className={styles.archetypeLabels}>
+              {manualArchetype1 || manualArchetype2
+                ? [manualArchetype1, manualArchetype2].filter(Boolean).join(' / ')
+                : 'Auto (from deck list)'}
+            </p>
+            <ShellButton type="button" onClick={() => setArchetypeDialogOpen(true)}>
+              Change archetypes
+            </ShellButton>
+          </div>
         )}
 
         <div className={styles.sidebarActions}>
@@ -695,6 +762,14 @@ export function DeckCustomizePage() {
           </TwinleafCtaButton>
         </div>
       </aside>
+
+      <ArchetypeSelectDialog
+        open={archetypeDialogOpen}
+        onClose={() => setArchetypeDialogOpen(false)}
+        initialArchetype1={manualArchetype1}
+        initialArchetype2={manualArchetype2}
+        onSave={onArchetypeSave}
+      />
     </div>
   );
 }

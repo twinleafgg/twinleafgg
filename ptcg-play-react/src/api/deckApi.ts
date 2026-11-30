@@ -72,7 +72,9 @@ export function saveDeck(
   artworks?: { code: string; artworkId?: number }[],
   sleeveIdentifier?: string,
   deckBoxIdentifier?: string,
-  coinIdentifier?: string
+  coinIdentifier?: string,
+  coverCard?: string,
+  coverCrop?: { scale: number; x: number; y: number }
 ): Promise<DeckResponse> {
   return apiPost<DeckResponse>('/v1/decks/save', {
     id: deckId,
@@ -84,6 +86,28 @@ export function saveDeck(
     ...(sleeveIdentifier ? { sleeveIdentifier } : {}),
     ...(deckBoxIdentifier ? { deckBoxIdentifier } : {}),
     ...(coinIdentifier ? { coinIdentifier } : {}),
+    ...(coverCard !== undefined ? { coverCard } : {}),
+    ...(coverCrop !== undefined ? { coverCrop } : {}),
+  });
+}
+
+export function setDeckCover(
+  deckId: number,
+  coverCard: string,
+  coverCrop?: { scale: number; x: number; y: number }
+): Promise<
+  OkResponse & {
+    deck?: { id: number; name: string; coverCard?: string; coverCrop?: { scale: number; x: number; y: number } };
+  }
+> {
+  return apiPost<
+    OkResponse & {
+      deck?: { id: number; name: string; coverCard?: string; coverCrop?: { scale: number; x: number; y: number } };
+    }
+  >('/v1/decks/set-cover', {
+    id: deckId,
+    coverCard,
+    ...(coverCrop !== undefined ? { coverCrop } : {}),
   });
 }
 

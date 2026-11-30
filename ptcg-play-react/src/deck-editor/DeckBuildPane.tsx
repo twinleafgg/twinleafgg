@@ -22,20 +22,26 @@ function SortableDeckCard({
   scanUrl,
   disabled,
   canAddMore,
+  isCover,
+  coverDisabled,
   onAddCopy,
   onRemoveCopy,
   onEditQuantity,
   onOpenInfo,
+  onSetCover,
 }: {
   slot: DeckSlot;
   scanUrl: string;
   disabled: boolean;
   /** When false, the add-copy button is disabled (cube singletons). */
   canAddMore: boolean;
+  isCover: boolean;
+  coverDisabled: boolean;
   onAddCopy: () => void;
   onRemoveCopy: () => void;
   onEditQuantity: () => void;
   onOpenInfo: () => void;
+  onSetCover?: () => void;
 }) {
   const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -71,6 +77,25 @@ function SortableDeckCard({
               aria-label={t('DECK_EDIT_QUANTITY_ARIA', { count: slot.count })}
             >
               {slot.count}
+            </button>
+          ) : null}
+          {onSetCover ? (
+            <button
+              type="button"
+              className={`${styles.circleBtn} ${styles.circleBtnCover}${isCover ? ` ${styles.circleBtnCoverActive}` : ''}`}
+              disabled={coverDisabled}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSetCover();
+              }}
+              aria-label={isCover ? t('DECK_EDIT_COVER_ACTIVE') : t('DECK_EDIT_SET_COVER')}
+              aria-pressed={isCover}
+            >
+              <svg className={styles.circleBtnIcon} viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75">
+                <rect x="5" y="3" width="10" height="14" rx="1.5" />
+                <rect x="9" y="5" width="10" height="14" rx="1.5" opacity="0.55" />
+              </svg>
             </button>
           ) : null}
           {slot.count > 0 ? (
@@ -124,6 +149,11 @@ export type DeckBuildPaneProps = {
   onRemoveCopy: (fullName: string) => void;
   onEditQuantity: (card: Card) => void;
   onOpenCardInfo: (card: Card) => void;
+  /** Card fullName currently used as Decks list cover art. */
+  coverCard?: string;
+  onSetCover?: (fullName: string) => void;
+  /** When true, the cover button is disabled (defaults to `disabled`). */
+  coverDisabled?: boolean;
   /** Override the pane header title (defaults to the deck copy). */
   title?: string;
   /** Override the empty drop-zone hint. */
@@ -144,6 +174,9 @@ export function DeckBuildPane({
   onRemoveCopy,
   onEditQuantity,
   onOpenCardInfo,
+  coverCard,
+  onSetCover,
+  coverDisabled,
   emptyHint,
   canAddCopy,
 }: DeckBuildPaneProps) {
@@ -216,10 +249,13 @@ export function DeckBuildPane({
                   scanUrl={getScanUrl(slot.card)}
                   disabled={disabled}
                   canAddMore={canAddCopy ? canAddCopy(slot.card) : true}
+                  isCover={coverCard === slot.card.fullName}
+                  coverDisabled={coverDisabled ?? disabled}
                   onAddCopy={() => onAddCopy(slot.card.fullName)}
                   onRemoveCopy={() => onRemoveCopy(slot.card.fullName)}
                   onEditQuantity={() => onEditQuantity(slot.card)}
                   onOpenInfo={() => onOpenCardInfo(slot.card)}
+                  onSetCover={onSetCover ? () => onSetCover(slot.card.fullName) : undefined}
                 />
               ))}
             </div>

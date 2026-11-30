@@ -125,6 +125,8 @@
   "DECK_EDIT_LOADING_ERROR": "Error al cargar el mazo",
   "DECK_EDIT_QUANTITY_ARIA": "Cantidad {{count}}",
   "DECK_EDIT_REMOVE_ONE": "Quitar una copia",
+  "DECK_EDIT_SET_COVER": "Usar como portada del mazo",
+  "DECK_EDIT_COVER_ACTIVE": "Portada actual del mazo",
   "DECK_EDIT_RESET_FILTERS": "Restablecer filtros",
   "DECK_EDIT_RETREAT_COST": "Coste de retirada",
   "DECK_EDIT_SAVED": "Mazo guardado.",

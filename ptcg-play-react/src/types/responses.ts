@@ -82,6 +82,8 @@ export interface DeckListEntry {
   deckBoxImagePath?: string;
   coinIdentifier?: string;
   coinImagePath?: string;
+  coverCard?: string;
+  coverCrop?: { scale: number; x: number; y: number };
 }
 
 export interface DeckListResponse extends OkResponse {
@@ -106,6 +108,8 @@ export interface Deck {
   deckBoxImagePath?: string;
   coinIdentifier?: string;
   coinImagePath?: string;
+  coverCard?: string;
+  coverCrop?: { scale: number; x: number; y: number };
 }
 
 export interface DeckResponse extends OkResponse {

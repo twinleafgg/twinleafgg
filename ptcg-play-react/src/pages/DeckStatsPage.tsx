@@ -75,6 +75,10 @@ export function DeckStatsPage() {
           archetype2,
           deck.artworks,
           deck.sleeveIdentifier,
+          deck.deckBoxIdentifier,
+          deck.coinIdentifier,
+          deck.coverCard,
+          deck.coverCrop,
         );
         setDeck(res.deck);
         setToast(t('DECK_EDIT_SAVED'));
