@@ -1107,5 +1107,19 @@
   "AFTER_ATTACK": "Tras el ataque",
   "CHOOSE_PRIZES": "Elegir premios",
   "BETWEEN_TURNS": "Entre turnos",
-  "FINISHED": "Terminado"
+  "FINISHED": "Terminado",
+  "ADDONS_PAGE_SUB": "Instala extras que personalizan tu Sim, como packs de arte de cartas.",
+  "ADDONS_TYPE_CARD_IMAGES": "Imágenes de cartas",
+  "ADDONS_TYPE_NIGHTLY_IMAGES": "Imágenes nightly",
+  "ADDONS_INSTALL": "Instalar",
+  "ADDONS_UNINSTALL": "Desinstalar",
+  "ADDONS_WORKING": "Trabajando…",
+  "ADDONS_LOADING": "Cargando add-ons…",
+  "ADDONS_EMPTY": "Aún no hay add-ons disponibles.",
+  "ADDONS_LOAD_ERROR": "Error al cargar add-ons",
+  "ADDONS_INSTALL_SUCCESS": "Add-on instalado",
+  "ADDONS_INSTALL_ERROR": "Error al instalar add-on",
+  "ADDONS_UNINSTALL_SUCCESS": "Add-on desinstalado",
+  "ADDONS_UNINSTALL_ERROR": "Error al desinstalar add-on",
+  "ADDONS_INSTALLED": "Instalado"
 }

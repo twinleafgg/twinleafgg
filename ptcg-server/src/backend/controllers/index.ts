@@ -17,5 +17,7 @@ export * from './deck-boxes';
 export * from './coins';
 export * from './battlepass';
 export * from './admin-battlepass';
+export * from './admin-addons';
+export * from './addons';
 export * from './images';
 export * from './memory-health.controller';

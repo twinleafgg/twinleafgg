@@ -31,6 +31,8 @@ import { AdminAvatarsPage } from './pages/admin/AdminAvatarsPage';
 import { AdminSleevesPage } from './pages/admin/AdminSleevesPage';
 import { AdminDeckBoxesPage } from './pages/admin/AdminDeckBoxesPage';
 import { AdminCoinsPage } from './pages/admin/AdminCoinsPage';
+import { AdminAddonsPage } from './pages/admin/AdminAddonsPage';
+import { AddonsPage } from './pages/AddonsPage';
 import { UiShowcasePage } from './pages/ui-showcase/UiShowcasePage';
 import { AbilityLockPage } from './pages/ability-lock/AbilityLockPage';
 import { EffectlessCardsPage } from './pages/effectless-cards/EffectlessCardsPage';
@@ -100,6 +102,7 @@ export default function App() {
                 <Route path="/message/:userId" element={<MessagesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/battle-pass" element={<BattlePassPage />} />
+                <Route path="/addons" element={<AddonsPage />} />
                 <Route path="/profile" element={<ProfileMeRedirect />} />
                 <Route path="/profile/:userId" element={<ProfilePageRoute />} />
                 <Route path="/parent" element={<ParentPage />} />
@@ -114,6 +117,7 @@ export default function App() {
                   <Route path="/admin/sleeves" element={<AdminSleevesPage />} />
                   <Route path="/admin/deck-boxes" element={<AdminDeckBoxesPage />} />
                   <Route path="/admin/coins" element={<AdminCoinsPage />} />
+                  <Route path="/admin/addons" element={<AdminAddonsPage />} />
                 </Route>
               </Route>
             </Route>

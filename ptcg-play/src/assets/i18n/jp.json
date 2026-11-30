@@ -736,5 +736,19 @@
   "AFTER_ATTACK": "攻撃後",
   "CHOOSE_PRIZES": "サイド選択",
   "BETWEEN_TURNS": "ターン間",
-  "FINISHED": "終了"
+  "FINISHED": "終了",
+  "ADDONS_PAGE_SUB": "カードアートパックなど、シミュレーターをカスタマイズするアドオンをインストールできます。",
+  "ADDONS_TYPE_CARD_IMAGES": "カード画像",
+  "ADDONS_TYPE_NIGHTLY_IMAGES": "Nightly画像",
+  "ADDONS_INSTALL": "インストール",
+  "ADDONS_UNINSTALL": "アンインストール",
+  "ADDONS_WORKING": "処理中…",
+  "ADDONS_LOADING": "アドオンを読み込み中…",
+  "ADDONS_EMPTY": "利用可能なアドオンはまだありません。",
+  "ADDONS_LOAD_ERROR": "アドオンの読み込みに失敗しました",
+  "ADDONS_INSTALL_SUCCESS": "アドオンをインストールしました",
+  "ADDONS_INSTALL_ERROR": "アドオンのインストールに失敗しました",
+  "ADDONS_UNINSTALL_SUCCESS": "アドオンをアンインストールしました",
+  "ADDONS_UNINSTALL_ERROR": "アドオンのアンインストールに失敗しました",
+  "ADDONS_INSTALLED": "インストール済み"
 }

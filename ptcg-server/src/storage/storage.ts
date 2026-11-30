@@ -3,7 +3,8 @@ import { Connection, createConnection, EntityManager, getConnectionManager } fro
 import {
   Avatar, Conversation, Deck, DisconnectedSession, Match, Message, Replay, GameSnapshot, User,
   BattlePassSeason, BattlePassReward, AvatarCatalog, UserBattlePass, UserUnlockedItem,
-  Friend, FriendRequest, CardArtwork, UserFavoriteCard, Sleeve, DeckBox, Coin, MatchXpAward
+  Friend, FriendRequest, CardArtwork, UserFavoriteCard, Sleeve, DeckBox, Coin, MatchXpAward,
+  Addon, UserAddonInstall
 } from './';
 
 export class Storage {
@@ -44,7 +45,9 @@ export class Storage {
       Sleeve,
       DeckBox,
       Coin,
-      MatchXpAward
+      MatchXpAward,
+      Addon,
+      UserAddonInstall,
     ];
 
     const openConnection = (name?: string, synchronize = true) => createConnection({

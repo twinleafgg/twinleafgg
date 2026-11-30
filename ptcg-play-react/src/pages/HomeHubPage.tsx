@@ -111,10 +111,10 @@ const TILES = [
     art: spectateArt,
   },
   {
-    to: '/battle-pass',
+    to: '/addons',
     kind: 'addons' as const,
     nameKey: 'MAIN_ADD_ONS' as const,
-    desc: 'Battle Pass and extras',
+    desc: 'Install extras for your Sim',
     wash: styles.washAddons,
     wide: true,
   },

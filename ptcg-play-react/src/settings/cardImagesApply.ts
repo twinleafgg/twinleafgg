@@ -34,3 +34,17 @@ export async function applyNightlyCardImagesUrl(jsonUrl: string): Promise<void> 
   const json = await fetchJsonRecord(jsonUrl);
   persistNightlyImages(json);
 }
+
+/** Apply nightly JSON locally without the admin global setNightlyImagesUrl API. */
+export async function applyNightlyCardImagesLocally(jsonUrl: string): Promise<void> {
+  const json = await fetchJsonRecord(jsonUrl);
+  persistNightlyImages(json);
+}
+
+export function clearCustomCardImages(): void {
+  persistCustomImages({});
+}
+
+export function clearNightlyCardImages(): void {
+  persistNightlyImages({});
+}

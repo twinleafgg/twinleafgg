@@ -14,6 +14,8 @@ export const config = {
     deckBoxesUrl: '/deck-boxes/{path}',
     coinsDir: 'coins',
     coinsUrl: '/coins/{path}',
+    addonsDir: 'addons',
+    addonsUrl: '/addon-assets/{path}',
     avatarFileSize: 3 * 1024 * 1024,
     avatarMinSize: 64,
     avatarMaxSize: 512,

@@ -13,3 +13,5 @@ export * from './deck-box';
 export * from './coin';
 export * from './user';
 export * from './user-favorite-card';
+export * from './addon';
+export * from './user-addon-install';

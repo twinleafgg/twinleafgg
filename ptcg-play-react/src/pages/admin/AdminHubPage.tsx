@@ -6,7 +6,7 @@ export function AdminHubPage() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Admin</h1>
-      <p className={styles.sub}>Manage Battle Pass seasons and cosmetic catalogs.</p>
+      <p className={styles.sub}>Manage Battle Pass seasons, cosmetic catalogs, and Add-Ons.</p>
       <div className={styles.hubGrid}>
         <Link to="/admin/battle-pass" className={styles.hubCard}>
           <h2>Battle Pass Seasons</h2>
@@ -27,6 +27,10 @@ export function AdminHubPage() {
         <Link to="/admin/coins" className={styles.hubCard}>
           <h2>Coins</h2>
           <p>Upload and manage coin fronts for flips and Battle Pass rewards.</p>
+        </Link>
+        <Link to="/admin/addons" className={styles.hubCard}>
+          <h2>Add-Ons</h2>
+          <p>Create installable add-ons that replace card or nightly image JSON URLs.</p>
         </Link>
       </div>
       <div className={styles.toolbar} style={{ marginTop: 20 }}>

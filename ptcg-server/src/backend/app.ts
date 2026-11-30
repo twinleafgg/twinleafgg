@@ -35,6 +35,8 @@ import {
   AdminSleeves,
   AdminDeckBoxes,
   AdminCoins,
+  AdminAddons,
+  Addons,
 } from './controllers';
 import { ApiErrorEnum } from './common/errors';
 
@@ -104,6 +106,7 @@ export class App {
     app.use('/sleeves', express.static(config.backend.sleevesDir));
     app.use('/deck-boxes', express.static(config.backend.deckBoxesDir));
     app.use('/coins', express.static(config.backend.coinsDir));
+    app.use('/addon-assets', express.static(config.backend.addonsDir));
 
     // API routes
     define('/v1/avatars', Avatars);
@@ -124,11 +127,13 @@ export class App {
     define('/v1/sleeves', Sleeves);
     define('/v1/deck-boxes', DeckBoxes);
     define('/v1/coins', Coins);
+    define('/v1/addons', Addons);
     define('/v1/admin/battlepass', AdminBattlePass);
     define('/v1/admin/avatars', AdminAvatars);
     define('/v1/admin/sleeves', AdminSleeves);
     define('/v1/admin/deck-boxes', AdminDeckBoxes);
     define('/v1/admin/coins', AdminCoins);
+    define('/v1/admin/addons', AdminAddons);
     define('/v1/memory', MemoryHealthController);
 
     app.use((err: any, req: any, res: any, next: any) => {
