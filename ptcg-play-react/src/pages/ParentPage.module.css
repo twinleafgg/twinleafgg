@@ -123,27 +123,8 @@
   color: #c8e6c9;
 }
 
-.search {
+.searchField {
   min-width: 220px;
-  padding: 8px 12px;
-  border: 1px solid rgba(62, 199, 201, 0.22);
-  border-radius: 10px;
-  background: var(--tl-input-bg, #0a1424);
-  color: #fff;
-  font: inherit;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.search::placeholder {
-  color: rgba(160, 161, 165, 0.8);
-}
-
-.search:focus {
-  outline: none;
-  border-color: var(--tl-green, #548c5c);
-  box-shadow: 0 0 0 2px rgba(69, 144, 88, 0.35);
 }
 
 .meta {

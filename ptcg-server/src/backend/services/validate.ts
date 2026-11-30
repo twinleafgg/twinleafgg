@@ -43,7 +43,7 @@ export class Validator {
   private isOptional = false;
 
   public validate(value: any): boolean {
-    if (this.isOptional && value === undefined) {
+    if (this.isOptional && (value === undefined || value === null || value === '')) {
       return true;
     }
     for (let i = 0; i < this.validators.length; i++) {

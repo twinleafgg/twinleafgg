@@ -20,10 +20,20 @@ export async function fetchLoginInfo(): Promise<ServerConfig> {
 export async function registerRequest(
   name: string,
   password: string,
-  email: string,
+  email?: string,
   serverPassword?: string
 ): Promise<void> {
-  await apiPost('/v1/login/register', { name, password, email, serverPassword }, { skipAuth: true });
+  const trimmedEmail = email?.trim() ?? '';
+  await apiPost(
+    '/v1/login/register',
+    {
+      name,
+      password,
+      ...(trimmedEmail ? { email: trimmedEmail } : {}),
+      ...(serverPassword != null && serverPassword !== '' ? { serverPassword } : {}),
+    },
+    { skipAuth: true },
+  );
 }
 
 export async function refreshTokenRequest(): Promise<LoginResponseBody> {

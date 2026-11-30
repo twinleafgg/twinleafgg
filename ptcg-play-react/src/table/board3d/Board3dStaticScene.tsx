@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import {
+  CanvasTexture,
   DoubleSide,
   LinearFilter,
   LinearMipmapLinearFilter,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NoColorSpace,
   Path,
   PlaneGeometry,
+  RepeatWrapping,
   SRGBColorSpace,
   Shape,
   ShapeGeometry,
@@ -26,6 +29,7 @@ import {
 import { BOARD_3D_CENTER_EMBLEM_SIZE, BOARD_3D_CENTER_EMBLEM_Y } from './board3d-constants';
 import { getBenchPositions } from './board-3d-zone-positions';
 import { publicAssetUrl } from '../../utils/publicAssetUrl';
+import boardNoiseUrl from './board-noise.png';
 
 const BOARD_W = 70;
 const BOARD_H = 50;
@@ -107,7 +111,7 @@ export function Board3dStaticScene({
   topBenchSize = 5,
 }: Board3dStaticSceneProps) {
   const emblemPath = publicAssetUrl('assets/twinleaf-board-center.png');
-  const centerTex = useLoader(TextureLoader, emblemPath);
+  const [centerTex, boardNoiseTex] = useLoader(TextureLoader, [emblemPath, boardNoiseUrl]);
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
   const aspect = size.width / Math.max(size.height, 1);
@@ -125,10 +129,56 @@ export function Board3dStaticScene({
     centerTex.needsUpdate = true;
   }, [centerTex, gl]);
 
+  const quietBoardNoise = useMemo(() => {
+    const source = boardNoiseTex.image as CanvasImageSource | undefined;
+    if (!source || typeof document === 'undefined') {
+      return boardNoiseTex;
+    }
+    const width = 'width' in source ? Number(source.width) : 128;
+    const height = 'height' in source ? Number(source.height) : 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return boardNoiseTex;
+    }
+    ctx.drawImage(source, 0, 0, width, height);
+    const pixels = ctx.getImageData(0, 0, width, height);
+    // Compress full-range grain into a narrow band so multiply stays subtle on the board color.
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const n = pixels.data[i]! / 255;
+      const quiet = Math.round((0.93 + n * 0.07) * 255);
+      pixels.data[i] = quiet;
+      pixels.data[i + 1] = quiet;
+      pixels.data[i + 2] = quiet;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    const tex = new CanvasTexture(canvas);
+    tex.colorSpace = NoColorSpace;
+    tex.wrapS = RepeatWrapping;
+    tex.wrapT = RepeatWrapping;
+    tex.repeat.set(16, 12);
+    tex.generateMipmaps = true;
+    tex.minFilter = LinearMipmapLinearFilter;
+    tex.magFilter = LinearFilter;
+    return tex;
+  }, [boardNoiseTex]);
+
+  useLayoutEffect(() => {
+    quietBoardNoise.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    quietBoardNoise.needsUpdate = true;
+  }, [gl, quietBoardNoise]);
+
   const materials = useMemo(() => {
     return {
       trim: new MeshStandardMaterial({ color: 0x080f19, roughness: 0.4, metalness: 0.12 }),
-      board: new MeshStandardMaterial({ color: 0x15253b, roughness: 0.94, metalness: 0.01 }),
+      board: new MeshStandardMaterial({
+        color: 0x15253b,
+        map: quietBoardNoise,
+        roughness: 0.94,
+        metalness: 0.01,
+      }),
       slotFrame: new MeshBasicMaterial({
         color: 0xf3e4ce,
         transparent: true,
@@ -157,7 +207,7 @@ export function Board3dStaticScene({
         toneMapped: false,
       }),
     };
-  }, [centerTex]);
+  }, [centerTex, quietBoardNoise]);
 
   const geometries = useMemo(() => ({
     outer: new RoundedBoxGeometry(BOARD_W + 1.2, 0.82, BOARD_H + 1.2, 6, 0.38),
@@ -179,7 +229,10 @@ export function Board3dStaticScene({
   useEffect(() => () => {
     Object.values(geometries).forEach((geometry) => geometry.dispose());
     Object.values(materials).forEach((material) => material.dispose());
-  }, [geometries, materials]);
+    if (quietBoardNoise !== boardNoiseTex) {
+      quietBoardNoise.dispose();
+    }
+  }, [boardNoiseTex, geometries, materials, quietBoardNoise]);
 
   const home = zonePositions.bottomPlayer;
   const away = zonePositions.topPlayer;

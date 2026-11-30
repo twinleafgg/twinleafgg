@@ -1,6 +1,47 @@
+.page {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 18%, rgba(28, 62, 105, 0.32) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 45% at 70% 80%, rgba(22, 48, 78, 0.22) 0%, transparent 50%),
+    linear-gradient(180deg, #050c16 0%, #0a1524 48%, #0d1a2c 100%);
+}
+
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.stadiumGlow {
+  position: absolute;
+  left: 50%;
+  top: -8%;
+  width: 120%;
+  height: 55%;
+  translate: -50% 0;
+  background: radial-gradient(ellipse at center, rgba(70, 120, 170, 0.14) 0%, transparent 68%);
+  filter: blur(8px);
+}
+
+.floorFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 18, 32, 0.28) 55%, rgba(10, 22, 38, 0.45) 100%);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
+}
+
 .spinner {
   position: relative;
   z-index: 1;
   margin: 0;
-  color: var(--auth-cyan);
+  color: #8fd498;
 }

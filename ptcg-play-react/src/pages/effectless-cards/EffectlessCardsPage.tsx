@@ -5,6 +5,7 @@ import { getCardsAll } from '../../api/cardsApi';
 import { CardFace } from '../../components/cards/CardFace';
 import { CheckboxField } from '../../components/ui/CheckboxField';
 import { SelectField } from '../../components/ui/SelectField';
+import { TextField } from '../../components/ui/TextField';
 import { CardInfoPopup } from '../../card-info/CardInfoPopup';
 import { useAuth } from '../../context/AuthContext';
 import { useDeckCardScanUrl } from '../../context/CardImagesContext';
@@ -156,8 +157,9 @@ export function EffectlessCardsPage() {
       </header>
 
       <div className={styles.toolbar}>
-        <input
-          className={styles.search}
+        <TextField
+          id="effectless-search"
+          rootClassName={styles.searchField}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

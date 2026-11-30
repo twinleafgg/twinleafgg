@@ -10,7 +10,7 @@ export function AdminRoute() {
   }
 
   if (!isAuthenticated || user?.roleId !== 4) {
-    return <Navigate to="/games" replace />;
+    return <Navigate to="/home" replace />;
   }
 
   return <Outlet />;

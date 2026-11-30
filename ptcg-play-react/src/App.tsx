@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CardImagesProvider } from './context/CardImagesContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -9,19 +9,18 @@ import { ProtectedRoute } from './routes/ProtectedRoute';
 import { AdminRoute } from './routes/AdminRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { HomeHubPage } from './pages/HomeHubPage';
 import { GamesPage } from './pages/GamesPage';
 import { DeckListPage } from './pages/DeckListPage';
 import { DeckStatsPage } from './pages/DeckStatsPage';
 import { DeckEditPage } from './pages/DeckEditPage';
 import { RankingPage } from './pages/RankingPage';
 import { MessagesPage } from './pages/MessagesPage';
-import { BattlePassPage } from './pages/BattlePassPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { TablePage } from './pages/TablePage';
 import { SpectatePage } from './pages/SpectatePage';
 import { ReplaysPage } from './pages/ReplaysPage';
-import { FriendsPage } from './pages/FriendsPage';
 import { MyGamesPage } from './pages/MyGamesPage';
 import { SnapshotPage } from './pages/SnapshotPage';
 import { ParentPage } from './pages/ParentPage';
@@ -38,6 +37,7 @@ import { EffectlessCardsPage } from './pages/effectless-cards/EffectlessCardsPag
 import { DeckBoxPreviewPage } from './pages/deck-box-preview/DeckBoxPreviewPage';
 import { AttackAbilityAnnouncePage } from './pages/attack-ability-announce/AttackAbilityAnnouncePage';
 import { DeckCustomizePage } from './pages/deck-customize/DeckCustomizePage';
+import { BattlePassPage } from './pages/BattlePassPage';
 import { CubeListPage } from './cube/CubeListPage';
 import { CubeEditorPage } from './cube/CubeEditorPage';
 import { CubeDraftRoomPage } from './cube/CubeDraftRoomPage';
@@ -50,6 +50,11 @@ function ProfileMeRedirect() {
 function ProfilePageRoute() {
   const { userId } = useParams();
   return <ProfilePage key={userId} />;
+}
+
+function MyGamesToChallengesRedirect() {
+  const location = useLocation();
+  return <Navigate to={{ pathname: '/challenges', search: location.search }} replace />;
 }
 
 export default function App() {
@@ -71,8 +76,10 @@ export default function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
+                <Route path="/home" element={<HomeHubPage />} />
                 <Route path="/games" element={<GamesPage />} />
-                <Route path="/my-games" element={<MyGamesPage />} />
+                <Route path="/challenges" element={<MyGamesPage />} />
+                <Route path="/my-games" element={<MyGamesToChallengesRedirect />} />
                 <Route path="/spectate" element={<SpectatePage />} />
                 <Route path="/table/replay/:matchId" element={<TablePage />} />
                 <Route path="/table/saved-replay/:replayId" element={<TablePage />} />
@@ -81,14 +88,18 @@ export default function App() {
                 <Route path="/deck/:deckId/stats" element={<DeckStatsPage />} />
                 <Route path="/deck/:deckId/customize" element={<DeckCustomizePage />} />
                 <Route path="/deck/:deckId" element={<DeckEditPage />} />
-                <Route path="/ranking" element={<RankingPage />} />
+                <Route path="/leaderboard" element={<RankingPage />} />
+                <Route path="/ranking" element={<Navigate to="/leaderboard" replace />} />
                 <Route path="/replays" element={<ReplaysPage />} />
                 <Route path="/snapshot/:code" element={<SnapshotPage />} />
-                <Route path="/friends" element={<FriendsPage />} />
+                <Route
+                  path="/friends"
+                  element={<Navigate to="/challenges?tab=friends" replace />}
+                />
                 <Route path="/message" element={<MessagesPage />} />
                 <Route path="/message/:userId" element={<MessagesPage />} />
-                <Route path="/battle-pass" element={<BattlePassPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/battle-pass" element={<BattlePassPage />} />
                 <Route path="/profile" element={<ProfileMeRedirect />} />
                 <Route path="/profile/:userId" element={<ProfilePageRoute />} />
                 <Route path="/parent" element={<ParentPage />} />
@@ -106,8 +117,8 @@ export default function App() {
                 </Route>
               </Route>
             </Route>
-            <Route path="/" element={<Navigate to="/games" replace />} />
-            <Route path="*" element={<Navigate to="/games" replace />} />
+            <Route path="/" element={<Navigate to="/home" replace />} />
+            <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </CardImagesProvider>
         </SettingsProvider>

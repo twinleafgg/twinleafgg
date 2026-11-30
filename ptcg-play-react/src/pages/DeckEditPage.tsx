@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { LivePageShell } from '../components/arena';
 import { DeckEditView } from '../deck-editor/DeckEditView';
+import styles from './DeckEditPage.module.css';
 
 export function DeckEditPage() {
   const { t } = useTranslation();
@@ -12,8 +14,8 @@ export function DeckEditPage() {
   }
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+    <LivePageShell bodyClassName={styles.body}>
       <DeckEditView deckId={deckId} />
-    </div>
+    </LivePageShell>
   );
 }

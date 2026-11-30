@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Archetype } from 'ptcg-server';
 import { ShellButton } from '../components/ui/ShellButton';
 import { Modal } from '../components/ui/Modal';
+import { TextField } from '../components/ui/TextField';
 import { ArchetypeIcon } from './ArchetypeIcon';
 import { ARCHETYPE_SELECT_OPTIONS } from './archetypeSelectOptions';
 import styles from './ArchetypeSelectDialog.module.css';
@@ -92,12 +93,9 @@ export function ArchetypeSelectDialog({
         </h2>
         <div className={styles.content}>
           <div className={styles.searchField}>
-            <label className={styles.searchLabel} htmlFor="archetype-select-search">
-              {t('REACT_ARCHETYPE_SELECT_SEARCH_LABEL')}
-            </label>
-            <input
+            <TextField
               id="archetype-select-search"
-              className={styles.searchInput}
+              label={t('REACT_ARCHETYPE_SELECT_SEARCH_LABEL')}
               type="search"
               autoComplete="off"
               placeholder={t('REACT_ARCHETYPE_SELECT_SEARCH_PLACEHOLDER')}

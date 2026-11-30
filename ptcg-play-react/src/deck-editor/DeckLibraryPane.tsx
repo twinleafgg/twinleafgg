@@ -6,7 +6,6 @@ import type { Card, PokemonCard } from 'ptcg-server';
 import { CardType, getPrimaryCardType, SuperType } from 'ptcg-server';
 import { CardFace } from '../components/cards';
 import { DECK_CARD_AR, DECK_CARD_GAP_PX } from './deckCardLayout';
-import headerStyles from './DeckPaneHeader.module.css';
 import styles from './DeckLibraryPane.module.css';
 
 const NEAR_END_PX = 400;
@@ -227,12 +226,7 @@ export function DeckLibraryPane({
 
   return (
     <div className={styles.wrap}>
-      <div className={headerStyles.header}>
-        <span className={headerStyles.title}>{t('LIBRARY_TITLE_WITH_COUNT', { count: cards.length })}</span>
-        <div className={headerStyles.aside}>
-          {!scanComplete ? <span className={headerStyles.status}>{t('PROTECTED_LOADING')}</span> : null}
-        </div>
-      </div>
+      {!scanComplete ? <span className={styles.loadingHint}>{t('PROTECTED_LOADING')}</span> : null}
       <div ref={scrollRef} className={styles.scroll} onScroll={onScroll}>
         {cards.length === 0 ? (
           <div className={styles.empty}>{t('LIBRARY_NO_MATCH_FILTERS')}</div>

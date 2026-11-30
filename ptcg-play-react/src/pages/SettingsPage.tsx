@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Format } from 'ptcg-server';
+import { LivePageShell } from '../components/arena';
+import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
 import { useSettings } from '../context/SettingsContext';
 import {
   BOARD3D_GRAPHICS_TIER_OPTIONS,
   type Board3dGraphicsTier,
 } from '../settings/settingsStorage';
 import { DECK_FORMAT_OPTIONS } from '../deck-editor/deckFormatOptions';
-import { CheckboxField } from '../components/ui/CheckboxField';
 import { playSfx } from '../sfx';
 import { SettingsCardImagesPanel } from './SettingsCardImagesPanel';
 import styles from './SettingsPage.module.css';
@@ -35,6 +36,41 @@ const GRAPHICS_ROWS: { key: GraphicsTierKey; label: string; hintHighest?: string
     label: 'Textures',
   },
 ];
+
+function ToggleRow({
+  label,
+  checked,
+  onChange,
+  last = false,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  last?: boolean;
+}) {
+  return (
+    <div className={`${styles.toggleRow} ${last ? styles.toggleRowLast : ''}`}>
+      <span className={styles.toggleLabel}>{label}</span>
+      <button
+        type="button"
+        className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`}
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => {
+          playSfx('uiButton');
+          onChange(!checked);
+        }}
+      >
+        <span className={styles.toggleKnob} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+function Panel({ children }: { children: ReactNode }) {
+  return <div className={styles.panel}>{children}</div>;
+}
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -99,251 +135,222 @@ export function SettingsPage() {
   const sfxPercent = Math.round(s.sfxVolume * 100);
   const showSaveActions = activeTab === 'general' || activeTab === 'graphics';
 
-  return (
-    <div className={styles.page}>
-      <div className={styles.cornerTL} aria-hidden />
-      <div className={styles.cornerBR} aria-hidden />
-      <div className={styles.dots} aria-hidden />
+  const tabs: { id: SettingsTabId; label: string }[] = [
+    { id: 'general', label: 'General' },
+    { id: 'graphics', label: 'Graphics' },
+    { id: 'images', label: t('PROFILE_CHANGE_CARD_IMAGES') },
+  ];
 
+  return (
+    <LivePageShell bodyClassName={styles.body}>
       <div className={styles.scroll}>
         <div className={styles.contentWrap}>
-      <h1 className={styles.title}>Settings</h1>
+          <header className={styles.hero}>
+            <p className={styles.eyebrow}>Preferences</p>
+            <h1 className={styles.title}>Settings</h1>
+          </header>
 
-      <nav className={styles.tabNavContainer} aria-label="Settings">
-        <div className={styles.tabNav} role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'general'}
-            className={`${styles.tabButton} ${activeTab === 'general' ? styles.tabButtonActive : ''}`}
-            onClick={() => {
-              playSfx('uiButton');
-              setActiveTab('general');
-            }}
-          >
-            General
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'graphics'}
-            className={`${styles.tabButton} ${activeTab === 'graphics' ? styles.tabButtonActive : ''}`}
-            onClick={() => {
-              playSfx('uiButton');
-              setActiveTab('graphics');
-            }}
-          >
-            Graphics
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'images'}
-            className={`${styles.tabButton} ${activeTab === 'images' ? styles.tabButtonActive : ''}`}
-            onClick={() => {
-              playSfx('uiButton');
-              setActiveTab('images');
-            }}
-          >
-            {t('PROFILE_CHANGE_CARD_IMAGES')}
-          </button>
-        </div>
-      </nav>
+          <nav className={styles.tabNav} aria-label="Settings">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                className={`${styles.tabPill} ${activeTab === tab.id ? styles.tabPillActive : ''}`}
+                onClick={() => {
+                  playSfx('uiButton');
+                  setActiveTab(tab.id);
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
 
-      {activeTab === 'general' ? (
-        <div className={styles.content} role="tabpanel">
-          <CheckboxField
-            plain
-            className={styles.row}
-            checked={draft.holoEnabled}
-            onChange={(e) => setDraft((d) => ({ ...d, holoEnabled: e.target.checked }))}
-          >
-            Enable Holo Effects
-          </CheckboxField>
-          <CheckboxField
-            plain
-            className={styles.row}
-            checked={draft.showCardName}
-            onChange={(e) => setDraft((d) => ({ ...d, showCardName: e.target.checked }))}
-          >
-            Show Card Names
-          </CheckboxField>
-          <CheckboxField
-            plain
-            className={styles.row}
-            checked={draft.showTags}
-            onChange={(e) => setDraft((d) => ({ ...d, showTags: e.target.checked }))}
-          >
-            Show Tags
-          </CheckboxField>
-          <CheckboxField
-            plain
-            className={styles.row}
-            checked={draft.debugMarkersEnabled}
-            onChange={(e) => setDraft((d) => ({ ...d, debugMarkersEnabled: e.target.checked }))}
-          >
-            Debug Markers Turned On
-          </CheckboxField>
-          <CheckboxField
-            plain
-            className={styles.row}
-            checked={!draft.use3dBoardDefault}
-            onChange={(e) => setDraft((d) => ({ ...d, use3dBoardDefault: !e.target.checked }))}
-          >
-            Use 2D Game Board
-          </CheckboxField>
-          <CheckboxField
-            plain
-            className={styles.row}
-            checked={draft.board2dPerspectiveEnabled}
-            onChange={(e) =>
-              setDraft((d) => ({ ...d, board2dPerspectiveEnabled: e.target.checked }))
-            }
-          >
-            2D Board Perspective
-          </CheckboxField>
+          {activeTab === 'general' ? (
+            <div className={styles.stack} role="tabpanel">
+              <Panel>
+                <ToggleRow
+                  label="Enable holo effects"
+                  checked={draft.holoEnabled}
+                  onChange={(next) => setDraft((d) => ({ ...d, holoEnabled: next }))}
+                />
+                <ToggleRow
+                  label="Show card names"
+                  checked={draft.showCardName}
+                  onChange={(next) => setDraft((d) => ({ ...d, showCardName: next }))}
+                />
+                <ToggleRow
+                  label="Show tags"
+                  checked={draft.showTags}
+                  onChange={(next) => setDraft((d) => ({ ...d, showTags: next }))}
+                />
+                <ToggleRow
+                  label="Debug markers"
+                  checked={draft.debugMarkersEnabled}
+                  onChange={(next) => setDraft((d) => ({ ...d, debugMarkersEnabled: next }))}
+                />
+                <ToggleRow
+                  label="Use 2D game board"
+                  checked={!draft.use3dBoardDefault}
+                  onChange={(next) => setDraft((d) => ({ ...d, use3dBoardDefault: !next }))}
+                />
+                <ToggleRow
+                  label="2D board perspective"
+                  checked={draft.board2dPerspectiveEnabled}
+                  onChange={(next) => setDraft((d) => ({ ...d, board2dPerspectiveEnabled: next }))}
+                />
+                <ToggleRow
+                  label="Sound effects"
+                  checked={draft.sfxEnabled}
+                  onChange={(next) => setDraft((d) => ({ ...d, sfxEnabled: next }))}
+                  last
+                />
+              </Panel>
 
-          <div className={styles.sliderBlock}>
-            <label htmlFor="settings-card-size">Card Size</label>
-            <input
-              id="settings-card-size"
-              type="range"
-              min={50}
-              max={200}
-              step={10}
-              value={s.cardSize}
-              onChange={(e) => s.setCardSize(parseInt(e.target.value, 10))}
-            />
-            <span className={styles.sliderValue}>{s.cardSize}%</span>
-          </div>
+              <Panel>
+                <div className={styles.sliderBlock}>
+                  <div className={styles.sliderHeader}>
+                    <label htmlFor="settings-card-size">Card size</label>
+                    <span className={styles.sliderValue}>{s.cardSize}%</span>
+                  </div>
+                  <input
+                    id="settings-card-size"
+                    type="range"
+                    min={50}
+                    max={200}
+                    step={10}
+                    value={s.cardSize}
+                    onChange={(e) => s.setCardSize(parseInt(e.target.value, 10))}
+                  />
+                </div>
+                <div className={styles.sliderBlock}>
+                  <div className={styles.sliderHeader}>
+                    <label htmlFor="settings-kerning">Card text kerning</label>
+                    <span className={styles.sliderValue}>{s.cardTextKerning.toFixed(1)}px</span>
+                  </div>
+                  <input
+                    id="settings-kerning"
+                    type="range"
+                    min={-2}
+                    max={4}
+                    step={0.1}
+                    value={s.cardTextKerning}
+                    onChange={(e) => s.setCardTextKerning(parseFloat(e.target.value))}
+                  />
+                </div>
+                <div className={`${styles.sliderBlock} ${styles.sliderBlockLast}`}>
+                  <div className={styles.sliderHeader}>
+                    <label htmlFor="settings-sfx-vol">Sound effects volume</label>
+                    <span className={styles.sliderValue}>{sfxPercent}%</span>
+                  </div>
+                  <input
+                    id="settings-sfx-vol"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={sfxPercent}
+                    onChange={(e) => s.setSfxVolume(parseInt(e.target.value, 10) / 100)}
+                  />
+                </div>
+              </Panel>
 
-          <div className={styles.sliderBlock}>
-            <label htmlFor="settings-kerning">Card Text Kerning</label>
-            <input
-              id="settings-kerning"
-              type="range"
-              min={-2}
-              max={4}
-              step={0.1}
-              value={s.cardTextKerning}
-              onChange={(e) => s.setCardTextKerning(parseFloat(e.target.value))}
-            />
-            <span className={styles.sliderValue}>{s.cardTextKerning.toFixed(1)}px</span>
-          </div>
-
-          <CheckboxField
-            plain
-            className={styles.row}
-            checked={draft.sfxEnabled}
-            onChange={(e) => setDraft((d) => ({ ...d, sfxEnabled: e.target.checked }))}
-          >
-            Sound Effects
-          </CheckboxField>
-
-          <div className={styles.sliderBlock}>
-            <label htmlFor="settings-sfx-vol">Sound Effects Volume</label>
-            <input
-              id="settings-sfx-vol"
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={sfxPercent}
-              onChange={(e) => s.setSfxVolume(parseInt(e.target.value, 10) / 100)}
-            />
-            <span className={styles.sliderValue}>{sfxPercent}%</span>
-          </div>
-
-          <div className={styles.hiddenFormats}>
-            <span className={styles.sectionLabel}>Hidden Formats</span>
-            <div className={styles.formatList}>
-              {DECK_FORMAT_OPTIONS.map(({ value, labelKey }) => (
-                <CheckboxField
-                  key={value}
-                  plain
-                  checked={isFormatHidden(value)}
-                  onChange={(e) => onHiddenFormatsChange(value, e.target.checked)}
-                >
-                  {t(labelKey)}
-                </CheckboxField>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : activeTab === 'graphics' ? (
-        <div className={styles.content} role="tabpanel">
-          <p className={styles.graphicsIntro}>
-            Adjust each option independently for the 3D game board.
-          </p>
-          {GRAPHICS_ROWS.map((row) => {
-            const value = draft[row.key];
-            return (
-              <div key={row.key} className={styles.graphicsRow}>
-                <span className={styles.graphicsRowLabel} id={`graphics-${row.key}-label`}>
-                  {row.label}
-                </span>
-                <div
-                  className={styles.tierGroup}
-                  role="group"
-                  aria-labelledby={`graphics-${row.key}-label`}
-                >
-                  {BOARD3D_GRAPHICS_TIER_OPTIONS.map((opt) => {
-                    const active = value === opt.value;
+              <Panel>
+                <div className={styles.sectionHead}>
+                  <span className={styles.sectionLabel}>Hidden formats</span>
+                  <span className={styles.sectionHint}>Checked formats stay off matchmaking</span>
+                </div>
+                <div className={styles.formatList}>
+                  {DECK_FORMAT_OPTIONS.map(({ value, labelKey }) => {
+                    const checked = isFormatHidden(value);
                     return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.tierButton}${active ? ` ${styles.tierButtonActive}` : ''}`}
-                        aria-pressed={active}
-                        onClick={() => {
-                          playSfx('uiButton');
-                          setGraphicsTier(row.key, opt.value);
-                        }}
-                      >
-                        {opt.label}
-                      </button>
+                      <label key={value} className={styles.formatRow}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => onHiddenFormatsChange(value, e.target.checked)}
+                        />
+                        <span>{t(labelKey)}</span>
+                      </label>
                     );
                   })}
                 </div>
-                {row.hintHighest && value === 'highest' ? (
-                  <p className={styles.hint}>{row.hintHighest}</p>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div role="tabpanel">
-          <SettingsCardImagesPanel />
-        </div>
-      )}
+              </Panel>
+            </div>
+          ) : activeTab === 'graphics' ? (
+            <div className={styles.stack} role="tabpanel">
+              <p className={styles.graphicsIntro}>
+                Adjust each option independently for the 3D game board.
+              </p>
+              <Panel>
+                {GRAPHICS_ROWS.map((row, index) => {
+                  const value = draft[row.key];
+                  const isLast = index === GRAPHICS_ROWS.length - 1;
+                  return (
+                    <div
+                      key={row.key}
+                      className={`${styles.graphicsRow} ${isLast ? styles.graphicsRowLast : ''}`}
+                    >
+                      <span className={styles.graphicsRowLabel} id={`graphics-${row.key}-label`}>
+                        {row.label}
+                      </span>
+                      <div
+                        className={styles.tierGroup}
+                        role="group"
+                        aria-labelledby={`graphics-${row.key}-label`}
+                      >
+                        {BOARD3D_GRAPHICS_TIER_OPTIONS.map((opt) => {
+                          const active = value === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              className={`${styles.tierButton}${active ? ` ${styles.tierButtonActive}` : ''}`}
+                              aria-pressed={active}
+                              onClick={() => {
+                                playSfx('uiButton');
+                                setGraphicsTier(row.key, opt.value);
+                              }}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {row.hintHighest && value === 'highest' ? (
+                        <p className={styles.hint}>{row.hintHighest}</p>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </Panel>
+            </div>
+          ) : (
+            <div className={styles.stack} role="tabpanel">
+              <Panel>
+                <SettingsCardImagesPanel />
+              </Panel>
+            </div>
+          )}
 
-      {showSaveActions ? (
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.btn}
-            onClick={() => {
-              playSfx('uiButton');
-              navigate(-1);
-            }}
-          >
-            {t('BUTTON_CANCEL')}
-          </button>
-          <button
-            type="button"
-            className={styles.btnPrimary}
-            onClick={() => {
-              playSfx('uiButton');
-              save();
-            }}
-          >
-            {t('BUTTON_SAVE')}
-          </button>
-        </div>
-      ) : null}
+          {showSaveActions ? (
+            <div className={styles.actions}>
+              <TwinleafCtaButton
+                variant="muted"
+                className={styles.actionBtn}
+                onClick={() => navigate(-1)}
+              >
+                {t('BUTTON_CANCEL')}
+              </TwinleafCtaButton>
+              <TwinleafCtaButton className={styles.actionBtn} onClick={() => save()}>
+                {t('BUTTON_SAVE')}
+              </TwinleafCtaButton>
+            </div>
+          ) : null}
         </div>
       </div>
-    </div>
+    </LivePageShell>
   );
 }

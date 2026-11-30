@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Card } from 'ptcg-server';
 import { CardTag, Format, SuperType } from 'ptcg-server';
 import { CheckboxField } from '../components/ui/CheckboxField';
+import { Modal } from '../components/ui/Modal';
 import { SelectField } from '../components/ui/SelectField';
 import { ShellButton } from '../components/ui/ShellButton';
 import { ShellButtonLink } from '../components/ui/ShellButtonLink';
 import { TextField } from '../components/ui/TextField';
+import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
 import { useSettings } from '../context/SettingsContext';
 import { getDeckFilterTagOptions } from './cardTagI18n';
 import { DECK_FORMAT_OPTIONS } from './deckFormatOptions';
@@ -87,12 +89,25 @@ export function DeckEditToolbar({
     onFilterChange({ ...filter, ...p });
   }
 
-  function toggleSuper(t: SuperType) {
-    const has = filter.superTypes.includes(t);
+  function toggleSuper(st: SuperType) {
+    const has = filter.superTypes.includes(st);
     patch({
-      superTypes: has ? filter.superTypes.filter((x) => x !== t) : [...filter.superTypes, t],
+      superTypes: has ? filter.superTypes.filter((x) => x !== st) : [...filter.superTypes, st],
     });
   }
+
+  useEffect(() => {
+    if (!filtersOpen) {
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setFiltersOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [filtersOpen]);
 
   return (
     <header className={styles.toolbar}>
@@ -106,18 +121,17 @@ export function DeckEditToolbar({
             disabled={disabled}
             placeholder={t('DECK_EDIT_SEARCH_PLACEHOLDER')}
             autoComplete="off"
-            rootClassName={styles.searchDesktop}
+            rootClassName={styles.searchField}
             labelClassName={styles.visuallyHidden}
-            inputClassName={styles.plainSearchInput}
           />
           <ShellButton
             type="button"
             variant="ghost"
             className={styles.filterToggle}
-            onClick={() => setFiltersOpen((v) => !v)}
+            onClick={() => setFiltersOpen(true)}
             disabled={disabled}
           >
-            {filtersOpen ? t('DECK_EDIT_HIDE_FILTERS') : t('DECK_EDIT_FILTERS')}
+            {t('DECK_EDIT_FILTERS')}
           </ShellButton>
         </div>
         <div className={styles.titleCenter} title={deckName.trim() || t('DECK_TITLE')}>
@@ -148,127 +162,149 @@ export function DeckEditToolbar({
               {t('BUTTON_DELETE')}
             </ShellButton>
           ) : null}
-          <ShellButton type="button" variant="ghost" onClick={onSave} disabled={disabled || saving}>
+          <TwinleafCtaButton
+            className={styles.saveBtn}
+            onClick={onSave}
+            disabled={disabled || saving}
+            silent
+          >
             {saving ? t('BUTTON_SAVING') : t('BUTTON_SAVE')}
-          </ShellButton>
+          </TwinleafCtaButton>
         </div>
       </div>
-      <div className={`${styles.filtersPanel} ${filtersOpen ? styles.filtersPanelOpen : ''}`}>
-        <div className={styles.filtersInner}>
-          <div className={styles.searchMobile}>
-            <TextField
-              id="deck-edit-search-mobile"
-              label={t('DECK_EDIT_SEARCH_CARDS_LABEL')}
-              value={filter.searchValue}
-              onChange={(e) => patch({ searchValue: e.target.value })}
-              disabled={disabled}
-              placeholder={t('DECK_EDIT_SEARCH_PLACEHOLDER_LONG')}
-              autoComplete="off"
-              rootClassName={styles.searchMobile}
-              labelClassName={styles.plainSearchLabel}
-              inputClassName={styles.plainSearchInput}
-            />
-          </div>
-          <div className={styles.group}>
-            <h3 className={styles.groupTitle}>{t('DECK_EDIT_CARD_TYPE_GROUP')}</h3>
-            <div className={styles.superRow}>
-              {superTypes.map(({ value, label }) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`${styles.superBtn} ${filter.superTypes.includes(value) ? styles.superBtnActive : ''}`}
-                  onClick={() => toggleSuper(value)}
+
+      {filtersOpen ? (
+        <Modal
+          className={styles.filtersBackdrop}
+          aria-labelledby="deck-filters-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setFiltersOpen(false);
+            }
+          }}
+        >
+          <div className={styles.filtersPanel} role="document">
+            <div className={styles.filtersHead}>
+              <h2 id="deck-filters-title" className={styles.filtersTitle}>
+                {t('DECK_EDIT_FILTERS')}
+              </h2>
+              <ShellButton type="button" variant="ghost" onClick={() => setFiltersOpen(false)}>
+                {t('BUTTON_CLOSE')}
+              </ShellButton>
+            </div>
+            <div className={styles.filtersInner}>
+              <div className={styles.group}>
+                <h3 className={styles.groupTitle}>{t('DECK_EDIT_CARD_TYPE_GROUP')}</h3>
+                <div className={styles.superRow}>
+                  {superTypes.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`${styles.superBtn} ${filter.superTypes.includes(value) ? styles.superBtnActive : ''}`}
+                      onClick={() => toggleSuper(value)}
+                      disabled={disabled}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className={styles.group}>
+                <h3 className={styles.groupTitle}>{t('DECK_EDIT_SET_LEGALITY')}</h3>
+                <label className={styles.fieldLabel} htmlFor="deck-filter-set">
+                  {t('DECK_EDIT_SET_LABEL')}
+                </label>
+                <SelectField
+                  id="deck-filter-set"
+                  className={styles.select}
+                  value={filter.selectedSet ?? ''}
+                  onChange={(e) => patch({ selectedSet: e.target.value || null })}
                   disabled={disabled}
                 >
-                  {label}
-                </button>
-              ))}
+                  <option value="">{t('DECK_EDIT_ALL_SETS')}</option>
+                  {sets.map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </SelectField>
+                <label className={styles.fieldLabel} htmlFor="deck-filter-formats">
+                  {t('DECK_EDIT_FORMATS_ANY')}
+                </label>
+                <SelectField
+                  id="deck-filter-formats"
+                  multiple
+                  className={`${styles.select} ${styles.selectMulti}`}
+                  value={filter.formats.map((f) => String(f))}
+                  onChange={(e) => {
+                    const selected = Array.from(e.target.selectedOptions).map(
+                      (o) => Number(o.value) as Format,
+                    );
+                    patch({ formats: selected });
+                  }}
+                  disabled={disabled}
+                >
+                  {formatOptions.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
+              <div className={styles.group}>
+                <h3 className={styles.groupTitle}>{t('DECK_EDIT_TAGS_ANY')}</h3>
+                <SelectField
+                  id="deck-filter-tags"
+                  multiple
+                  className={`${styles.select} ${styles.selectMulti}`}
+                  value={filter.tags.map(String)}
+                  onChange={(e) => {
+                    const selected = Array.from(e.target.selectedOptions).map((o) => o.value as CardTag);
+                    patch({ tags: selected });
+                  }}
+                  disabled={disabled}
+                >
+                  {tagOptions.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </SelectField>
+                {isAdmin ? (
+                  <CheckboxField
+                    id="deck-filter-type-badge"
+                    className={styles.filterCheckbox}
+                    checked={filter.showLibraryCardTypeBadge}
+                    onChange={(e) => patch({ showLibraryCardTypeBadge: e.target.checked })}
+                    disabled={disabled}
+                  >
+                    <span className={styles.adminNote}>{t('DECK_EDIT_SHOW_TYPE_OVERLAY_ADMIN')}</span>
+                  </CheckboxField>
+                ) : null}
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    className={styles.resetBtn}
+                    onClick={() => onFilterChange(defaultToolbarFilter())}
+                    disabled={disabled}
+                  >
+                    {t('DECK_EDIT_RESET_FILTERS')}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+            <div className={styles.filtersFooter}>
+              <TwinleafCtaButton
+                className={styles.filtersDone}
+                onClick={() => setFiltersOpen(false)}
+                silent
+              >
+                {t('BUTTON_OK')}
+              </TwinleafCtaButton>
             </div>
           </div>
-          <div className={styles.group}>
-            <h3 className={styles.groupTitle}>{t('DECK_EDIT_SET_LEGALITY')}</h3>
-            <label className={styles.groupTitle} htmlFor="deck-filter-set" style={{ border: 'none', padding: 0 }}>
-              {t('DECK_EDIT_SET_LABEL')}
-            </label>
-            <SelectField
-              id="deck-filter-set"
-              className={styles.select}
-              value={filter.selectedSet ?? ''}
-              onChange={(e) => patch({ selectedSet: e.target.value || null })}
-              disabled={disabled}
-            >
-              <option value="">{t('DECK_EDIT_ALL_SETS')}</option>
-              {sets.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </SelectField>
-            <label className={styles.groupTitle} htmlFor="deck-filter-formats" style={{ marginTop: 10 }}>
-              {t('DECK_EDIT_FORMATS_ANY')}
-            </label>
-            <SelectField
-              id="deck-filter-formats"
-              multiple
-              className={`${styles.select} ${styles.selectMulti}`}
-              value={filter.formats.map((f) => String(f))}
-              onChange={(e) => {
-                const selected = Array.from(e.target.selectedOptions).map((o) => Number(o.value) as Format);
-                patch({ formats: selected });
-              }}
-              disabled={disabled}
-            >
-              {formatOptions.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </SelectField>
-          </div>
-          <div className={styles.group}>
-            <h3 className={styles.groupTitle}>{t('DECK_EDIT_TAGS_ANY')}</h3>
-            <SelectField
-              id="deck-filter-tags"
-              multiple
-              className={`${styles.select} ${styles.selectMulti}`}
-              value={filter.tags.map(String)}
-              onChange={(e) => {
-                const selected = Array.from(e.target.selectedOptions).map((o) => o.value as CardTag);
-                patch({ tags: selected });
-              }}
-              disabled={disabled}
-            >
-              {tagOptions.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </SelectField>
-            {isAdmin && (
-              <CheckboxField
-                id="deck-filter-type-badge"
-                className={styles.filterCheckbox}
-                checked={filter.showLibraryCardTypeBadge}
-                onChange={(e) => patch({ showLibraryCardTypeBadge: e.target.checked })}
-                disabled={disabled}
-              >
-                <span className={styles.adminNote}>{t('DECK_EDIT_SHOW_TYPE_OVERLAY_ADMIN')}</span>
-              </CheckboxField>
-            )}
-            {isAdmin && (
-              <button
-                type="button"
-                className={styles.superBtn}
-                style={{ marginTop: 8, width: '100%' }}
-                onClick={() => onFilterChange(defaultToolbarFilter())}
-                disabled={disabled}
-              >
-                {t('DECK_EDIT_RESET_FILTERS')}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+        </Modal>
+      ) : null}
     </header>
   );
 }

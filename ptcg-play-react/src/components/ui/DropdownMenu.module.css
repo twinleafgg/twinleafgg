@@ -1,60 +1,78 @@
+/* Tokens live on .panel (and .trigger) so portaled menus still resolve them. */
 .root {
-  --dropdown-bg: rgba(12, 26, 46, 0.96);
-  --dropdown-border: rgba(62, 199, 201, 0.4);
-  --dropdown-text: #fafafa;
-  --dropdown-text-active: #ffffff;
-  --dropdown-active-bg: #1a3a5c;
-  --dropdown-caret: #b6e03a;
-  --dropdown-radius: 12px;
-  --dropdown-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
-  font-family: Urbanist, 'Segoe UI', sans-serif;
+}
+
+.rootFullWidth {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
 }
 
 .trigger {
+  --dropdown-border: rgba(232, 213, 163, 0.22);
+  --dropdown-radius: 4px 14px 4px 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 8px 14px;
   border: 1px solid var(--dropdown-border);
-  border-radius: 10px;
-  background: var(--dropdown-bg);
-  color: var(--dropdown-text);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.01em;
+  border-radius: var(--dropdown-radius);
+  background: rgba(10, 18, 32, 0.92);
+  color: rgba(232, 213, 163, 0.92);
+  font-family: var(--tl-font-display, 'Orbitron', system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 0.68rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease,
-    background 0.15s ease;
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .trigger:hover {
-  border-color: rgba(62, 199, 201, 0.65);
+  border-color: rgba(232, 213, 163, 0.4);
+  color: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .trigger:focus-visible {
-  outline: 2px solid #3ec7c9;
+  outline: 2px solid rgba(232, 213, 163, 0.65);
   outline-offset: 2px;
 }
 
 .triggerOpen {
-  border-color: rgba(62, 199, 201, 0.75);
+  border-color: rgba(232, 213, 163, 0.5);
+  color: #e8d5a3;
 }
 
 .panel {
+  --dropdown-bg: linear-gradient(180deg, rgba(16, 26, 42, 0.98) 0%, rgba(6, 12, 22, 0.98) 100%);
+  --dropdown-border: rgba(232, 213, 163, 0.22);
+  --dropdown-text: rgba(200, 210, 224, 0.78);
+  --dropdown-text-active: #ffffff;
+  --dropdown-text-selected: #e8d5a3;
+  --dropdown-hover-bg: rgba(232, 213, 163, 0.1);
+  --dropdown-selected-bg: rgba(232, 213, 163, 0.14);
+  --dropdown-radius: 4px 14px 4px 14px;
+  --dropdown-item-radius: 3px 10px 3px 10px;
+  --dropdown-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   z-index: 40;
-  min-width: 220px;
+  min-width: 200px;
+  max-width: min(280px, 90vw);
   margin: 0;
-  padding: 0;
+  padding: 8px;
   list-style: none;
   border: 1px solid var(--dropdown-border);
   border-radius: var(--dropdown-radius);
@@ -62,11 +80,13 @@
   box-shadow: var(--dropdown-shadow);
   overflow: hidden;
   backdrop-filter: blur(8px);
+  box-sizing: border-box;
+  font-family: var(--tl-font-display, 'Orbitron', system-ui, sans-serif);
 }
 
 .panelAnchored {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
 }
 
@@ -77,11 +97,15 @@
 
 .panelAnchoredTop {
   top: auto;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 8px);
 }
 
 .panelStandalone {
   position: relative;
+}
+
+.panelPortal {
+  position: fixed;
 }
 
 .item {
@@ -90,15 +114,18 @@
   align-items: center;
   width: 100%;
   margin: 0;
-  padding: 11px 18px;
+  padding: 10px 12px;
   border: 0;
+  border-radius: var(--dropdown-item-radius);
   background: transparent;
   color: var(--dropdown-text);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.98rem;
-  letter-spacing: 0.01em;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.68rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
   line-height: 1.25;
+  text-transform: uppercase;
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
@@ -112,13 +139,41 @@
 }
 
 .item:focus-visible {
-  outline: 2px solid #3ec7c9;
+  outline: 2px solid rgba(232, 213, 163, 0.55);
   outline-offset: -2px;
 }
 
 .itemActive {
-  background: var(--dropdown-active-bg);
+  background: var(--dropdown-hover-bg);
   color: var(--dropdown-text-active);
+}
+
+.itemSelected {
+  background: var(--dropdown-selected-bg);
+  color: var(--dropdown-text-selected);
+}
+
+.itemSelected.itemActive {
+  background: rgba(232, 213, 163, 0.18);
+  color: #fff;
+}
+
+.itemDanger {
+  color: #f87171;
+}
+
+.itemDanger.itemActive {
+  background: rgba(248, 113, 113, 0.12);
+  color: #fecaca;
+}
+
+.itemWarn {
+  color: #fbbf24;
+}
+
+.itemWarn.itemActive {
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
 }
 
 .itemDisabled {

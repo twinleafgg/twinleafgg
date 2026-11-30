@@ -57,7 +57,7 @@ export function InviteAwareness() {
         durationMs: 8000,
         action: {
           label: t('REACT_MY_GAMES_INVITE_TOAST_ACTION'),
-          onClick: () => navigate('/my-games'),
+          onClick: () => navigate('/challenges'),
         },
       });
     }

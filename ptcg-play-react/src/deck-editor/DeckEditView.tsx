@@ -16,7 +16,6 @@ import { ApiError } from '../api/apiError';
 import { deleteDeck, getDeck, saveDeck } from '../api/deckApi';
 import { useDeckCardScanUrl } from '../context/CardImagesContext';
 import { DeckBuildPane } from './DeckBuildPane';
-import { DeckEditInfoValidity } from './DeckEditInfoValidity';
 import { DeckEditToolbar } from './DeckEditToolbar';
 import { DeckLibraryPane } from './DeckLibraryPane';
 import { DeckQuantityDialog } from './DeckQuantityDialog';
@@ -547,7 +546,6 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
               {deckPane}
             </div>
           </div>
-          <DeckEditInfoValidity slots={slots} allCards={allCards} />
         </div>
         {cardInfoCard && (
           <CardInfoPopup

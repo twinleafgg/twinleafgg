@@ -18,6 +18,7 @@ import { appConfig } from '../env/config';
 import { FormAlert } from '../components/ui/FormAlert';
 import { Modal } from '../components/ui/Modal';
 import { ShellButton } from '../components/ui/ShellButton';
+import { TextField } from '../components/ui/TextField';
 import styles from './ReplaysPage.module.css';
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -238,18 +239,16 @@ function ImportReplayDialog({ open, onClose, onImported }: ImportDialogProps) {
             {fileLabel ? <p>{fileLabel}</p> : null}
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="replay-import-name">{t('REPLAY_NAME')}</label>
-            <input
-              id="replay-import-name"
-              type="text"
-              value={name}
-              maxLength={32}
-              disabled={loading}
-              placeholder={t('REPLAY_NAME')}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
+          <TextField
+            id="replay-import-name"
+            label={t('REPLAY_NAME')}
+            type="text"
+            value={name}
+            maxLength={32}
+            disabled={loading}
+            placeholder={t('REPLAY_NAME')}
+            onChange={(e) => setName(e.target.value)}
+          />
 
           {fileError ? <FormAlert>{fileError}</FormAlert> : null}
 
@@ -409,12 +408,14 @@ export function ReplaysPage() {
       <div className={styles.header}>
         <h1 className={styles.title}>{t('REPLAY_TITLE')}</h1>
         <div className={styles.controls}>
-          <input
-            className={styles.search}
+          <TextField
+            id="replays-search"
+            rootClassName={styles.searchField}
             type="search"
             placeholder={t('RANKING_SEARCH_PLACEHOLDER')}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            aria-label={t('RANKING_SEARCH_PLACEHOLDER')}
           />
           <ShellButton type="button" variant="primary" onClick={() => setImportOpen(true)}>
             {t('BUTTON_IMPORT_FROM_FILE')}

@@ -1,22 +1,5 @@
+/* Uses shared Arena tokens from twinleafPageTheme.css (--tl-*). Layout/animations unchanged. */
 .screen {
-  --bp-font-ui: 'Urbanist', system-ui, sans-serif;
-  --bp-font-display: 'Orbitron', system-ui, sans-serif;
-  --bp-cyan: #3ec7c9;
-  --bp-gold: #fbbf24;
-  --bp-green: #548c5c;
-  --bp-green-border: #6db578;
-  --bp-text-muted: #a0a1a5;
-  --bp-border: rgba(62, 199, 201, 0.22);
-  --bp-frame-gradient: linear-gradient(145deg, #e8d5a3, #8a6a2e 40%, #3ec7c9 70%, #a8843a);
-  --bp-halftone:
-    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.04) 1.2px, transparent 1.2px),
-    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.03) 1.2px, transparent 1.2px);
-  --bp-play-shadow:
-    0 0 0 1px rgba(15, 26, 12, 0.35),
-    0 8px 20px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.18);
-
   position: relative;
   flex: 1;
   min-height: 0;
@@ -24,11 +7,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: #fafafa;
+  color: var(--tl-text);
   background:
     radial-gradient(ellipse 70% 55% at 50% 40%, #163556 0%, transparent 60%),
     linear-gradient(160deg, #050b14 0%, #0a1628 45%, #061018 100%);
-  font-family: var(--bp-font-ui);
+  font-family: var(--tl-font-ui);
 }
 
 .cornerTL,
@@ -59,7 +42,7 @@
 .dots {
   position: absolute;
   inset: 0;
-  background-image: var(--bp-halftone);
+  background-image: var(--tl-halftone);
   background-size: 10px 10px, 10px 10px;
   background-position:
     0 0,
@@ -107,17 +90,17 @@
 
 .loaderSpinner {
   margin: 0;
-  color: var(--bp-cyan);
+  color: var(--tl-cyan);
 }
 
 .loaderLabel {
   margin: 0;
-  font-family: var(--bp-font-display);
+  font-family: var(--tl-font-display);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--bp-text-muted);
+  color: var(--tl-text-dim);
 }
 
 .container {
@@ -157,7 +140,7 @@
   width: 32px;
   height: 32px;
   border: 3px solid rgba(62, 199, 201, 0.2);
-  border-top-color: var(--bp-cyan);
+  border-top-color: var(--tl-cyan);
   border-radius: 50%;
   animation: bpSpin 0.8s linear infinite;
 }
@@ -217,12 +200,12 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--bp-cyan);
+  color: var(--tl-cyan);
 }
 
 .logoTitle {
   margin: 0;
-  font-family: var(--bp-font-display);
+  font-family: var(--tl-font-display);
   font-size: clamp(1.35rem, 2.4vw, 1.85rem);
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -247,7 +230,7 @@
 }
 
 .levelNumber {
-  font-family: var(--bp-font-display);
+  font-family: var(--tl-font-display);
   font-size: clamp(2.2rem, 4vw, 3rem);
   font-weight: 800;
   line-height: 1;
@@ -271,7 +254,7 @@
 }
 
 .xpSep {
-  color: var(--bp-text-muted);
+  color: var(--tl-text-dim);
 }
 
 .xpBar {
@@ -287,7 +270,7 @@
   height: 100%;
   width: 0;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--bp-green) 0%, var(--bp-cyan) 100%);
+  background: linear-gradient(90deg, var(--tl-green) 0%, var(--tl-cyan) 100%);
   box-shadow: 0 0 12px rgba(62, 199, 201, 0.35);
   transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -309,20 +292,20 @@
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--bp-gold);
+  color: var(--tl-gold);
 }
 
 .seasonSelect {
   appearance: none;
   padding: 8px 36px 8px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(62, 199, 201, 0.35);
+  border: 1px solid var(--tl-line-strong);
   background:
-    #0a1424
+    var(--tl-input-bg)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%233ec7c9' d='M1 1l5 5 5-5'/%3E%3C/svg%3E")
     no-repeat right 12px center;
-  color: #fafafa;
-  font-family: var(--bp-font-ui);
+  color: var(--tl-text);
+  font-family: var(--tl-font-ui);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -336,7 +319,7 @@
 
 .seasonSelect:hover:not(:disabled),
 .seasonSelect:focus {
-  border-color: var(--bp-cyan);
+  border-color: var(--tl-cyan);
   box-shadow: 0 0 0 2px rgba(62, 199, 201, 0.2);
 }
 
@@ -346,8 +329,8 @@
 }
 
 .seasonSelect option {
-  background: #0a1424;
-  color: #fafafa;
+  background: var(--tl-input-bg);
+  color: var(--tl-text);
 }
 
 .started {
@@ -361,7 +344,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--bp-text-muted);
+  color: var(--tl-text-dim);
 }
 
 .startedValue {
@@ -375,7 +358,7 @@
   border: 1px solid rgba(62, 199, 201, 0.35);
   background: rgba(4, 10, 20, 0.65);
   color: #c8d0dc;
-  font-family: var(--bp-font-display);
+  font-family: var(--tl-font-display);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -417,10 +400,10 @@
   z-index: 3;
   margin: 0 20px 0;
   padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(220, 38, 38, 0.15);
-  border: 1px solid rgba(220, 38, 38, 0.4);
-  color: #fca5a5;
+  border-radius: 10px;
+  background: var(--tl-danger-soft);
+  border: 1px solid var(--tl-danger-border);
+  color: var(--tl-danger-text);
   font-size: 0.85rem;
   max-width: 36rem;
   align-self: center;
@@ -503,7 +486,7 @@
   z-index: 2;
   border-radius: inherit;
   padding: 2px;
-  background: var(--bp-frame-gradient);
+  background: var(--tl-frame-gradient);
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -585,17 +568,17 @@
   margin-top: auto;
   padding: 11px 14px;
   border-radius: 4px 14px 4px 14px;
-  border: 2px solid var(--bp-green-border);
-  background: var(--bp-green);
+  border: 2px solid var(--tl-green-border);
+  background: var(--tl-green);
   color: #fff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  font-family: var(--bp-font-display);
+  font-family: var(--tl-font-display);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: var(--bp-play-shadow);
+  box-shadow: var(--tl-play-shadow);
   transition:
     transform 0.15s ease,
     background 0.15s ease,
@@ -623,8 +606,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--bp-green);
-  border: 1px solid var(--bp-green-border);
+  background: var(--tl-green);
+  border: 1px solid var(--tl-green-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -676,8 +659,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--bp-text-muted);
-  font-family: var(--bp-font-display);
+  color: var(--tl-text-dim);
+  font-family: var(--tl-font-display);
   font-weight: 800;
   font-size: 0.72rem;
 }
@@ -692,7 +675,7 @@
 .lockIcon {
   width: 14px;
   height: 14px;
-  color: var(--bp-text-muted);
+  color: var(--tl-text-dim);
 }
 
 .centeredState {
@@ -736,7 +719,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 2px;
-  background: var(--bp-frame-gradient);
+  background: var(--tl-frame-gradient);
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -752,7 +735,7 @@
 .stateTitle {
   position: relative;
   margin: 0 0 10px;
-  font-family: var(--bp-font-display);
+  font-family: var(--tl-font-display);
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -763,7 +746,7 @@
 .stateBody {
   position: relative;
   margin: 0;
-  color: var(--bp-text-muted);
+  color: var(--tl-text-dim);
   font-size: 0.95rem;
   line-height: 1.45;
 }

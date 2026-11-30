@@ -83,13 +83,18 @@
 .rowButton {
   display: flex;
   align-items: center;
+  width: 100%;
   gap: 10px;
   padding: 8px 14px;
-  width: 100%;
   border: none;
   background: transparent;
   cursor: pointer;
-  font: inherit;
+  font-family: Urbanist, 'Segoe UI', sans-serif;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
   text-align: left;
   box-sizing: border-box;
   color: inherit;
@@ -113,80 +118,6 @@
   flex-shrink: 0;
   font-size: 0.65rem;
   opacity: 0.55;
-}
-
-.playerMenu {
-  position: absolute;
-  right: 6px;
-  top: calc(100% - 4px);
-  min-width: 200px;
-  max-width: min(280px, 85vw);
-  padding: 6px 0;
-  margin: 0;
-  list-style: none;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 10px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
-  z-index: 60;
-}
-
-.playerMenuSandbox {
-  background: #2d2d2d;
-  border-color: #444;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-}
-
-.menuItem {
-  display: block;
-  width: 100%;
-  padding: 10px 14px;
-  border: none;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  color: #0f172a;
-  box-sizing: border-box;
-}
-
-.playerMenuSandbox .menuItem {
-  color: #e8e8e8;
-}
-
-.menuItem:hover:not(:disabled),
-.menuItem:focus-visible:not(:disabled) {
-  background: rgba(11, 87, 208, 0.08);
-}
-
-.playerMenuSandbox .menuItem:hover:not(:disabled),
-.playerMenuSandbox .menuItem:focus-visible:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.menuItem:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.menuItemDanger {
-  color: #b91c1c !important;
-}
-
-.playerMenuSandbox .menuItemDanger {
-  color: #f87171 !important;
-}
-
-.menuItemWarn {
-  color: #92400e !important;
-}
-
-.playerMenuSandbox .menuItemWarn {
-  color: #fbbf24 !important;
-}
-
-.menuItem:focus-visible {
-  outline: none;
 }
 
 .avatarWrap {
@@ -228,6 +159,7 @@
 .meta {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 2px;
   min-width: 0;
 }
@@ -307,7 +239,7 @@
   border-color: #1e1e1e;
 }
 
-/* Arena (My Games): Z-A style glass menu panel */
+/* Arena (Challenges): Live glass roster */
 .asideArena {
   width: 100%;
   flex: 1;
@@ -331,8 +263,10 @@
 .asideArena .columnShell {
   position: relative;
   z-index: 1;
-  padding: 0 0 16px;
-  gap: 10px;
+  padding: 0;
+  gap: 14px;
+  min-height: 0;
+  height: 100%;
 }
 
 .asideArena .sectionFriends,
@@ -340,65 +274,80 @@
   border-bottom: none;
   max-height: none;
   background: transparent;
+  min-height: 0;
 }
 
 .asideArena .sectionFriends {
-  flex: 0 1 auto;
-  max-height: min(36vh, 260px);
+  flex: 0 1 42%;
+  max-height: none;
+}
+
+.asideArena .sectionOnline {
+  flex: 1 1 58%;
 }
 
 .headerArena {
-  padding: 10px 16px 8px;
+  padding: 4px 6px 8px;
   background: transparent;
-  border-bottom: none;
-  font-family: 'Orbitron', system-ui, sans-serif;
-  font-size: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--tl-font-display, 'Orbitron', system-ui, sans-serif);
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  font-style: italic;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #a0a1a5;
+  color: rgba(230, 236, 245, 0.88);
 }
 
 .headerArena .count {
-  color: #3ec7c9;
-  font-weight: 600;
+  color: rgba(143, 212, 152, 0.85);
+  font-weight: 700;
+  font-style: normal;
 }
 
 .asideArena .friendsList,
 .asideArena .list {
-  padding: 0;
-  gap: 2px;
+  padding: 8px 0 0;
+  gap: 6px;
   display: flex;
   flex-direction: column;
   scrollbar-width: thin;
-  scrollbar-color: rgba(62, 199, 201, 0.35) transparent;
+  scrollbar-color: rgba(143, 212, 152, 0.35) transparent;
 }
 
-.asideArena .friendsList>li,
-.asideArena .list>li {
+.asideArena .friendsList > li,
+.asideArena .list > li {
   list-style: none;
   width: 100%;
 }
 
 .asideArena .rowWrap {
   width: 100%;
-  border-radius: 0;
-  background: rgba(8, 14, 24, 0.28);
+  border-radius: 3px 12px 3px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: none;
-  border-left: 4px solid rgba(62, 199, 201, 0.22);
   overflow: visible;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.asideArena .rowWrap:hover {
+  background: rgba(84, 140, 92, 0.12);
+  border-color: rgba(143, 212, 152, 0.28);
 }
 
 .rowButton.rowArena {
   width: 100%;
-  border-radius: 0;
-  padding: 10px 14px 10px 12px;
-  gap: 12px;
+  border-radius: inherit;
+  padding: 8px 10px;
+  gap: 10px;
   box-sizing: border-box;
 }
 
 .rowButton.rowArena:hover {
-  background: rgba(79, 151, 188, 0.12);
+  background: transparent;
 }
 
 .avatarArena {
@@ -406,42 +355,41 @@
 }
 
 .asideArena .avatarWrap {
-  width: 58px;
-  height: 58px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   background: transparent;
-  border: 2.5px solid rgba(62, 199, 201, 0.22);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.asideArena .avatar {
+  border-radius: 999px;
 }
 
 .asideArena .dot {
-  border-color: #040a14;
+  border-color: rgba(8, 14, 24, 0.95);
+  background: #8fd498;
 }
 
 .asideArena .nameSandbox {
   color: #fafafa;
-  font-weight: 600;
+  font-weight: 650;
+  font-size: 0.84rem;
 }
 
 .asideArena .rankSandbox {
-  color: #a0a1a5;
+  color: rgba(160, 170, 185, 0.75);
+  font-size: 0.7rem;
 }
 
 .asideArena .emptySandbox {
-  color: #a0a1a5;
-  padding: 12px 16px;
+  color: rgba(160, 170, 185, 0.7);
+  padding: 10px 6px;
+  font-size: 0.8rem;
 }
 
-.asideArena .playerMenuSandbox {
-  background: rgba(4, 10, 20, 0.98);
-  border-color: rgba(62, 199, 201, 0.28);
-}
-
-.asideArena .playerMenuSandbox .menuItem {
-  color: #e8eef6;
-}
-
-.asideArena .playerMenuSandbox .menuItem:hover:not(:disabled),
-.asideArena .playerMenuSandbox .menuItem:focus-visible:not(:disabled) {
-  background: rgba(62, 199, 201, 0.12);
+.asideArena .rowChevron {
+  color: rgba(143, 212, 152, 0.55);
 }

@@ -16,11 +16,12 @@ export class Login extends Controller {
   @Post('/register')
   @Validate({
     name: check().isName(),
-    email: check().isEmail(),
+    email: check().optional().isEmail(),
     password: check().isPassword()
   })
   public async onRegister(req: Request, res: Response, next: NextFunction) {
     const body: RegisterRequest = req.body;
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
 
     if (config.backend.registrationEnabled === false) {
       res.status(400);
@@ -49,7 +50,7 @@ export class Login extends Controller {
       return;
     }
 
-    if (await User.findOne({ email: body.email })) {
+    if (email && await User.findOne({ email })) {
       res.status(400);
       res.send({ error: ApiErrorEnum.REGISTER_EMAIL_EXISTS });
       return;
@@ -60,7 +61,7 @@ export class Login extends Controller {
 
     const user = new User();
     user.name = body.name;
-    user.email = body.email;
+    user.email = email;
     user.password = Md5.init(body.password);
     user.registered = Date.now();
     await user.save();

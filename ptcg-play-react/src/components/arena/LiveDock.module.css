@@ -1,0 +1,88 @@
+.dock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  flex-shrink: 0;
+  background: transparent;
+  border-top: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 84px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #bec8d6;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.dock .item:link,
+.dock .item:visited {
+  color: #bec8d6;
+}
+
+/* Beat global `.tl-page a:hover` cyan */
+.dock .item:hover,
+.dock .item:hover:link,
+.dock .item:hover:visited {
+  color: #8fd498;
+  background: rgba(84, 140, 92, 0.1);
+}
+
+.dock .itemActive,
+.dock .itemActive:link,
+.dock .itemActive:visited {
+  color: #8fd498;
+  background: rgba(84, 140, 92, 0.18);
+}
+
+.dock .itemActive:hover,
+.dock .itemActive:hover:link,
+.dock .itemActive:hover:visited {
+  color: #8fd498;
+  background: rgba(84, 140, 92, 0.22);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  color: inherit;
+}
+
+.label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+@media (max-width: 980px) {
+  .item {
+    min-width: 0;
+    flex: 1;
+    padding: 8px 4px;
+  }
+
+  .label {
+    font-size: 0.6rem;
+  }
+}

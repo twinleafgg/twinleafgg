@@ -17,9 +17,9 @@ export interface ServerConfig {
 
 export interface RegisterRequest {
   name: string;
-  email: string;
+  email?: string;
   password: string;
-  serverPassword: string;
+  serverPassword?: string;
 }
 
 export interface LoginRequest {

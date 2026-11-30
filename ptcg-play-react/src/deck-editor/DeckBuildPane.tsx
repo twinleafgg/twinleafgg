@@ -1,13 +1,18 @@
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useCallback, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Card } from 'ptcg-server';
 import { CardFace } from '../components/cards';
-import { DECK_CARD_GAP_PX, DECK_DEFAULT_SLOT_W } from './deckCardLayout';
+import {
+  DECK_CARD_GAP_PX,
+  DECK_DEFAULT_SLOT_W,
+  DECK_DROP_ZONE_PAD_TOP,
+  DECK_DROP_ZONE_PAD_X,
+  fitDeckSlotWidth,
+} from './deckCardLayout';
 import type { DeckSlot } from './types';
-import headerStyles from './DeckPaneHeader.module.css';
 import styles from './DeckBuildPane.module.css';
 
 const DECK_GAP_PX = DECK_CARD_GAP_PX;
@@ -131,7 +136,6 @@ export function DeckBuildPane({
   slots,
   getScanUrl,
   disabled,
-  deckCount,
   ruleMessage,
   showLibraryToggle,
   libraryHidden,
@@ -140,46 +144,61 @@ export function DeckBuildPane({
   onRemoveCopy,
   onEditQuantity,
   onOpenCardInfo,
-  title,
   emptyHint,
   canAddCopy,
 }: DeckBuildPaneProps) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({ id: 'deck-drop' });
   const dropElRef = useRef<HTMLDivElement | null>(null);
+  const [slotW, setSlotW] = useState(DECK_DEFAULT_SLOT_W);
+
+  const measureSlot = useCallback(() => {
+    const el = dropElRef.current;
+    if (!el) {
+      return;
+    }
+    const availW = Math.max(0, el.clientWidth - DECK_DROP_ZONE_PAD_X * 2);
+    // Leave room for the floating library toggle / toast strip.
+    const availH = Math.max(0, el.clientHeight - DECK_DROP_ZONE_PAD_TOP - 56);
+    setSlotW(fitDeckSlotWidth(slots.length, availW, availH));
+  }, [slots.length]);
 
   const setDropRef = useCallback(
     (node: HTMLDivElement | null) => {
       dropElRef.current = node;
       setNodeRef(node);
+      if (node) {
+        // Measure after layout attaches the droppable node.
+        requestAnimationFrame(() => measureSlot());
+      }
     },
-    [setNodeRef],
+    [setNodeRef, measureSlot],
   );
 
+  useEffect(() => {
+    measureSlot();
+    const el = dropElRef.current;
+    if (!el) {
+      return;
+    }
+    const ro = new ResizeObserver(() => measureSlot());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measureSlot]);
+
   const ids = slots.map((s) => s.card.fullName);
+  const deckFitsAtDefault = slotW >= DECK_DEFAULT_SLOT_W;
 
   const gridStyle = {
-    '--deck-slot-w': `${DECK_DEFAULT_SLOT_W}px`,
+    '--deck-slot-w': `${slotW}px`,
     '--deck-gap': `${DECK_GAP_PX}px`,
   } as CSSProperties;
 
   return (
     <div className={styles.wrap}>
-      <div className={headerStyles.header}>
-        <span className={headerStyles.title}>
-          {title ?? t('DECK_EDIT_YOUR_DECK_COUNT', { count: deckCount })}
-        </span>
-        <div className={headerStyles.aside}>
-          {showLibraryToggle ? (
-            <button type="button" className={headerStyles.actionBtn} onClick={onToggleLibrary}>
-              {libraryHidden ? t('DECK_EDIT_SHOW_LIBRARY') : t('DECK_EDIT_HIDE_LIBRARY')}
-            </button>
-          ) : null}
-        </div>
-      </div>
       <div
         ref={setDropRef}
-        className={styles.dropZone}
+        className={`${styles.dropZone}${deckFitsAtDefault ? '' : ` ${styles.dropZoneFit}`}`}
         style={{
           outline: isOver ? '2px solid rgba(0, 0, 0, 0.25)' : undefined,
           outlineOffset: -2,
@@ -207,13 +226,18 @@ export function DeckBuildPane({
           </SortableContext>
         )}
       </div>
-      {ruleMessage && (
+      {ruleMessage ? (
         <div className={styles.footer}>
           <div className={styles.footerInner}>
             <div className={styles.toast}>{ruleMessage}</div>
           </div>
         </div>
-      )}
+      ) : null}
+      {showLibraryToggle ? (
+        <button type="button" className={styles.libraryToggle} onClick={onToggleLibrary}>
+          {libraryHidden ? t('DECK_EDIT_SHOW_LIBRARY') : t('DECK_EDIT_HIDE_LIBRARY')}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { json } from 'body-parser';
-import * as express from 'express';
+import express = require('express');
 
 import { config } from '../config';
 import { BotManager } from '../game/bots/bot-manager';
@@ -77,7 +77,7 @@ export class App {
     app.use(cors());
 
     // Health check endpoint - must be first route
-    app.get('/health', async (req, res) => {
+    app.get('/health', async (req: express.Request, res: express.Response) => {
       try {
         // Check database connection
         const dbStatus = await storage.checkConnection();
@@ -195,6 +195,8 @@ export class App {
     await seedDefaultDeckBoxes();
     const { seedDefaultCoins } = await import('../storage/coin-seed');
     await seedDefaultCoins();
+    const { seedDefaultSleeves } = await import('../storage/sleeve-seed');
+    await seedDefaultSleeves();
   }
 
   public configureBotManager(botManager: BotManager): void {

@@ -122,12 +122,25 @@
 .field input,
 .field select,
 .field textarea {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  color: inherit;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--tl-radius-sm, 3px 14px 3px 14px);
+  border: 1px solid rgba(62, 199, 201, 0.22);
+  background-color: var(--tl-input-bg, #0a1424);
+  color: #fff;
+  caret-color: #fff;
   font: inherit;
+  font-size: 0.92rem;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--tl-green, #548c5c);
+  box-shadow: none;
 }
 
 .section {

@@ -13,24 +13,24 @@
 .panel {
   position: relative;
   isolation: isolate;
-  background: radial-gradient(ellipse 80% 70% at 50% 0%, #1a3a5c 0%, #0c1a2e 55%, #06101f 100%);
+  background: linear-gradient(180deg, rgba(16, 26, 42, 0.98) 0%, rgba(6, 12, 22, 0.98) 100%);
   color: var(--tl-text, #fafafa);
   font-family: var(--tl-font-ui, 'Urbanist', system-ui, sans-serif);
-  border-radius: 14px;
+  border-radius: 4px 18px 4px 18px;
   max-width: min(350px, 90vw);
   width: 100%;
   box-shadow:
     0 24px 64px rgba(0, 0, 0, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(62, 199, 201, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .title {
   font-family: var(--tl-font-display, 'Orbitron', system-ui, sans-serif);
   font-size: 1rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-style: italic;
+  letter-spacing: -0.02em;
   color: #fff;
   padding: 16px 20px 8px;
   margin: 0;
@@ -40,22 +40,16 @@
   padding: 8px 20px 16px;
 }
 
-.input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid rgba(62, 199, 201, 0.22);
-  border-radius: 10px;
-  background: var(--tl-input-bg, #0a1424);
-  color: #fff;
-  font: inherit;
-  font-size: 16px;
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--tl-green, #548c5c);
-  box-shadow: 0 0 0 2px rgba(69, 144, 88, 0.35);
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .hint {
@@ -70,7 +64,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 12px 20px 16px;
-  border-top: 1px solid rgba(62, 199, 201, 0.16);
-  background: rgba(6, 12, 24, 0.5);
-  border-radius: 0 0 14px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 12, 24, 0.45);
+  border-radius: 0 0 4px 18px;
 }

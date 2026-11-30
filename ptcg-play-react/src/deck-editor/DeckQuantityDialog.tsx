@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShellButton } from '../components/ui/ShellButton';
 import { Modal } from '../components/ui/Modal';
+import { TextField } from '../components/ui/TextField';
 import styles from './DeckQuantityDialog.module.css';
 
 export type DeckQuantityDialogProps = {
@@ -84,10 +85,12 @@ export function DeckQuantityDialog({
           {t('DECK_EDIT_HOW_MANY_CARDS')}
         </h2>
         <div className={styles.content}>
-          <input
+          <TextField
             ref={inputRef}
+            id="deck-quantity-input"
+            label={t('DECK_EDIT_HOW_MANY_CARDS')}
+            labelClassName={styles.visuallyHidden}
             type="number"
-            className={styles.input}
             value={text}
             min={minValue}
             max={maxValue}

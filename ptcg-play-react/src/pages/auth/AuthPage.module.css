@@ -1,0 +1,166 @@
+.page {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 18%, rgba(28, 62, 105, 0.32) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 45% at 70% 80%, rgba(22, 48, 78, 0.22) 0%, transparent 50%),
+    linear-gradient(180deg, #050c16 0%, #0a1524 48%, #0d1a2c 100%);
+}
+
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.stadiumGlow {
+  position: absolute;
+  left: 50%;
+  top: -8%;
+  width: 120%;
+  height: 55%;
+  translate: -50% 0;
+  background: radial-gradient(ellipse at center, rgba(70, 120, 170, 0.14) 0%, transparent 68%);
+  filter: blur(8px);
+}
+
+.floorFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 18, 32, 0.28) 55%, rgba(10, 22, 38, 0.45) 100%);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  animation: authRise 0.45s ease both;
+}
+
+.logoWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  height: 48px;
+  width: auto;
+  filter: drop-shadow(0 4px 16px rgba(69, 144, 88, 0.4));
+}
+
+.logoWrap :global(.tl-title) {
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metaRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--tl-text-soft);
+  cursor: pointer;
+}
+
+.remember input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--tl-green);
+  flex-shrink: 0;
+}
+
+.link,
+:global(.tl-page) a.link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  text-decoration-color: transparent;
+  white-space: nowrap;
+}
+
+.link:hover,
+:global(.tl-page) a.link:hover {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.footer {
+  margin: 0;
+  text-align: center;
+}
+
+.langRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.langTrigger {
+  width: fit-content;
+  min-width: 132px;
+  justify-content: center;
+  padding: 7px 12px;
+}
+
+.langTriggerValue {
+  color: inherit;
+  text-align: center;
+}
+
+.langPanel {
+  min-width: 132px;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+}
+
+@keyframes authRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 24px 20px;
+  }
+
+  .logo {
+    height: 40px;
+  }
+}

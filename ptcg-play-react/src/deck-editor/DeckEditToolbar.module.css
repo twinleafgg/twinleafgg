@@ -1,9 +1,9 @@
 .toolbar {
   flex: 0 0 auto;
-  background: linear-gradient(180deg, rgba(12, 26, 46, 0.9) 0%, rgba(6, 16, 24, 0.94) 100%);
-  border-bottom: 1px solid rgba(62, 199, 201, 0.22);
+  background: transparent;
+  border-bottom: none;
   color: var(--tl-text, #fafafa);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 
 .row {
@@ -49,19 +49,20 @@
   display: block;
   font-family: var(--tl-font-display, 'Orbitron', system-ui, sans-serif);
   font-weight: 800;
-  font-size: 0.88rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+  text-transform: none;
   color: #fff;
   text-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.45),
-    0 0 16px rgba(62, 199, 201, 0.2);
+    0 2px 0 rgba(0, 0, 0, 0.35),
+    0 8px 20px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.searchDesktop {
+.searchField {
   flex: 1 1 auto;
   min-width: 0;
   max-width: 320px;
@@ -71,51 +72,8 @@
   gap: 0;
 }
 
-.searchDesktop label.visuallyHidden {
+.searchField label.visuallyHidden {
   margin: 0;
-}
-
-.plainSearchLabel {
-  font-weight: 700;
-  font-size: 0.72rem;
-  color: var(--tl-text-dim, #a0a1a5);
-  text-shadow: none;
-  margin-bottom: 6px;
-}
-
-/* Higher specificity than shared TextField so deck toolbar search stays dark & plain */
-.searchDesktop .plainSearchInput,
-.searchMobile .plainSearchInput {
-  width: 100%;
-  background: var(--tl-input-bg, #0a1424);
-  border: 1px solid rgba(62, 199, 201, 0.22);
-  border-radius: 10px;
-  color: #fff;
-  min-height: 38px;
-  padding: 0 12px;
-  line-height: 36px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  box-shadow: none;
-  box-sizing: border-box;
-}
-
-.searchDesktop .plainSearchInput::placeholder,
-.searchMobile .plainSearchInput::placeholder {
-  color: rgba(160, 161, 165, 0.8);
-}
-
-.searchDesktop .plainSearchInput:focus,
-.searchMobile .plainSearchInput:focus {
-  outline: none;
-  border-color: var(--tl-green, #548c5c);
-  box-shadow: 0 0 0 2px rgba(69, 144, 88, 0.35);
-}
-
-.searchDesktop .plainSearchInput:disabled,
-.searchMobile .plainSearchInput:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .actions {
@@ -126,44 +84,113 @@
   align-items: center;
 }
 
+/* Beat global `.tl-page a:hover` cyan on secondary toolbar links */
+.actions a:hover,
+.actions a:hover:visited {
+  color: rgba(143, 212, 152, 0.85);
+}
+
 .filterToggle {
   flex: 0 0 auto;
   flex-shrink: 0;
 }
 
-.filtersPanel {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.28s ease;
-  border-top: 1px solid transparent;
-  background: rgba(6, 16, 32, 0.72);
+.saveBtn {
+  flex-shrink: 0;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 38px;
+  padding: 0 16px !important;
+  font-size: 0.68rem !important;
+  letter-spacing: 0.06em !important;
+  border-radius: 3px 10px 3px 10px !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
 }
 
-.filtersPanelOpen {
-  max-height: 480px;
-  border-top-color: rgba(62, 199, 201, 0.16);
+.filtersBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(4, 8, 22, 0.72);
+}
+
+.filtersPanel {
+  width: min(640px, 100%);
+  max-height: min(80vh, 720px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 4px 18px 4px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(16, 26, 42, 0.98) 0%, rgba(6, 12, 22, 0.98) 100%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.filtersHead {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.filtersTitle {
+  margin: 0;
+  font-family: var(--tl-font-display, 'Orbitron', system-ui, sans-serif);
+  font-size: 1.1rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: #fff;
 }
 
 .filtersInner {
-  padding: 14px 16px 16px;
-  max-height: 440px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding: 16px 18px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(62, 199, 201, 0.4) transparent;
+  scrollbar-color: rgba(143, 212, 152, 0.35) transparent;
 }
 
-@media (max-width: 960px) {
+.filtersFooter {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 18px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.filtersDone {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 40px;
+  padding: 0 18px !important;
+  font-size: 0.68rem !important;
+  letter-spacing: 0.06em !important;
+  border-radius: 3px 10px 3px 10px !important;
+}
+
+@media (max-width: 640px) {
   .filtersInner {
     grid-template-columns: 1fr;
   }
-}
-
-.searchMobile {
-  display: none;
-  grid-column: 1 / -1;
 }
 
 @media (max-width: 768px) {
@@ -186,39 +213,45 @@
     justify-content: flex-end;
   }
 
-  .searchDesktop {
-    display: none;
-  }
-
-  .searchMobile {
-    display: block;
+  .searchField {
+    max-width: none;
   }
 }
 
 .group {
-  border: 1px solid rgba(62, 199, 201, 0.2);
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px 14px 4px 14px;
   padding: 10px 12px;
-  background: rgba(10, 20, 36, 0.6);
+  background: rgba(10, 20, 36, 0.5);
 }
 
 .groupTitle {
   margin: 0 0 8px;
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--tl-cyan, #3ec7c9);
-  border-bottom: 1px solid rgba(62, 199, 201, 0.14);
+  color: rgba(200, 210, 224, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding-bottom: 6px;
+}
+
+.fieldLabel {
+  display: block;
+  margin: 10px 0 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(200, 210, 224, 0.65);
 }
 
 .superRow {
   display: flex;
   flex-wrap: wrap;
-  border-radius: 8px;
+  border-radius: 3px 10px 3px 10px;
   overflow: hidden;
-  border: 1px solid rgba(62, 199, 201, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .superBtn {
@@ -226,14 +259,16 @@
   min-width: 72px;
   padding: 8px 10px;
   border: none;
-  border-right: 1px solid rgba(62, 199, 201, 0.3);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(10, 20, 36, 0.72);
   color: var(--tl-text-soft, #c8d0dc);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .superBtn:last-child {
@@ -241,13 +276,33 @@
 }
 
 .superBtn:hover:not(:disabled) {
-  background: rgba(62, 199, 201, 0.1);
+  background: rgba(84, 140, 92, 0.14);
   color: #fff;
 }
 
 .superBtnActive {
-  background: linear-gradient(135deg, rgba(84, 140, 92, 0.4), rgba(62, 199, 201, 0.16));
+  background: rgba(84, 140, 92, 0.35);
   font-weight: 800;
+  color: #fff;
+}
+
+.resetBtn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px 10px 3px 10px;
+  background: rgba(10, 20, 36, 0.72);
+  color: var(--tl-text-soft, #c8d0dc);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resetBtn:hover:not(:disabled) {
+  background: rgba(84, 140, 92, 0.14);
   color: #fff;
 }
 
@@ -255,9 +310,9 @@
   width: 100%;
   margin-top: 6px;
   padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(62, 199, 201, 0.22);
-  background: var(--tl-input-bg, #0a1424);
+  border-radius: 4px 12px 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(8, 14, 24, 0.72);
   color: #fff;
   font: inherit;
   font-size: 0.85rem;
@@ -270,8 +325,8 @@
 
 .select:focus {
   outline: none;
-  border-color: var(--tl-green, #548c5c);
-  box-shadow: 0 0 0 2px rgba(69, 144, 88, 0.35);
+  border-color: rgba(143, 212, 152, 0.55);
+  box-shadow: 0 0 0 2px rgba(84, 140, 92, 0.22);
 }
 
 .selectMulti {

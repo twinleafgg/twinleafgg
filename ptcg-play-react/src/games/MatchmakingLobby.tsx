@@ -6,7 +6,6 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type MouseEvent,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +17,10 @@ import { getDeck, getDeckList } from '../api/deckApi';
 import type { DeckListEntry } from '../types/responses';
 import { ApiError } from '../api/apiError';
 import { getSocketManager } from '../socket/socketManager';
-import { LoadingSpinner } from '../components/LoadingSpinner';
 import { TwinleafCtaButton, twinleafCtaLabelStyles } from '../components/ui/TwinleafCtaButton';
+import formatArtStandard from '../assets/games/me06.png';
+import formatArtNightly from '../assets/games/m7.png';
+import formatArtExpanded from '../assets/games/expanded.png';
 import { ArchetypeIcon } from './ArchetypeIcon';
 import { archetypeToSlug, gen9SpriteUrl } from './archetypeSlug';
 import { deckArchetypeForDisplay } from './deckArchetypeDisplay';
@@ -28,6 +29,21 @@ import { pickDefaultDeckIdForFormat } from './deckDefaultPreferences';
 import styles from './MatchmakingLobby.module.css';
 
 const SMALL_PAGE_SIZE = 3;
+
+const FORMAT_ART: Partial<Record<Format, string>> = {
+  [Format.STANDARD]: formatArtStandard,
+  [Format.STANDARD_NIGHTLY]: formatArtNightly,
+  [Format.EXPANDED]: formatArtExpanded,
+};
+
+/** Sentence case for lobby format titles — first letter only. */
+function formatTitleDisplay(label: string): string {
+  const trimmed = label.trim();
+  if (!trimmed) {
+    return trimmed;
+  }
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+}
 
 function decksForFormat(all: DeckListEntry[], format: Format): DeckListEntry[] {
   return all.filter((d) => Array.isArray(d.format) && d.format.includes(format));
@@ -103,17 +119,16 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
   const [allDecks, setAllDecks] = useState<DeckListEntry[]>([]);
   const [selectedDeckByFormat, setSelectedDeckByFormat] = useState<Partial<Record<Format, number>>>({});
   const [selectedFormat, setSelectedFormat] = useState<Format | null>(null);
-  const [editingFormat, setEditingFormat] = useState<Format | null>(null);
   const [smallPage, setSmallPage] = useState(0);
   const [formatCounts, setFormatCounts] = useState<Record<number, number>>({});
   const [inQueue, setInQueue] = useState(false);
-  const [ready, setReady] = useState(false);
+  /** Avoid dimming cards mid-entrance before the first deck fetch settles. */
+  const [decksSettled, setDecksSettled] = useState(false);
   const matchActionLockRef = useRef(false);
   const selectedDeckByFormatRef = useRef(selectedDeckByFormat);
   selectedDeckByFormatRef.current = selectedDeckByFormat;
 
   const loadDeckSummaries = useCallback(async () => {
-    setReady(false);
     try {
       const res = await getDeckList({ summary: true });
       const computed = computeDefaultSelections(res.decks, visibleMatchFormats);
@@ -130,11 +145,11 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
       setAllDecks(res.decks);
       setSelectedDeckByFormat(merged);
       setSelectedFormat(initialFormat);
-      await preloadFormatSprites(res.decks, merged, visibleMatchFormats);
+      void preloadFormatSprites(res.decks, merged, visibleMatchFormats);
     } catch (e) {
       onErrorRef.current(e instanceof ApiError ? e.message : t('REACT_ERROR_LOAD_DECKS'));
     } finally {
-      setReady(true);
+      setDecksSettled(true);
     }
   }, [t, visibleMatchFormats]);
 
@@ -184,7 +199,7 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
   }, [connected]);
 
   useEffect(() => {
-    if (!ready || allDecks.length === 0) {
+    if (allDecks.length === 0) {
       return;
     }
     setSelectedFormat((prev) => {
@@ -197,7 +212,7 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
       }
       return visibleMatchFormats.find((f) => decksForFormat(allDecks, f).length > 0) ?? null;
     });
-  }, [allDecks, ready, visibleMatchFormats]);
+  }, [allDecks, visibleMatchFormats]);
 
   const largeFormats = useMemo(() => visibleMatchFormats.slice(0, 2), [visibleMatchFormats]);
   const smallFormatsAll = useMemo(() => visibleMatchFormats.slice(2), [visibleMatchFormats]);
@@ -230,7 +245,6 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
       return;
     }
     setSelectedFormat(f);
-    setEditingFormat(null);
   };
 
   const onCardKeyDown = (f: Format, e: KeyboardEvent) => {
@@ -238,19 +252,6 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
       e.preventDefault();
       pickFormat(f);
     }
-  };
-
-  const toggleDeckPicker = (f: Format, e: MouseEvent) => {
-    e.stopPropagation();
-    if (inQueue) {
-      return;
-    }
-    setEditingFormat((cur) => (cur === f ? null : f));
-  };
-
-  const selectDeckForFormat = (f: Format, deckId: number) => {
-    setSelectedDeckByFormat((prev) => ({ ...prev, [f]: deckId }));
-    setEditingFormat(null);
   };
 
   async function joinQueue() {
@@ -311,30 +312,6 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
       : t('REACT_GAMES_LOBBY_CTA_FIND');
   const playAriaLabel = inQueue ? t('REACT_GAMES_LOBBY_CTA_LEAVE') : playLabelIdle;
 
-  const focusBlurb = useMemo(() => {
-    if (inQueue && selectedFormat != null) {
-      return t('REACT_GAMES_LOBBY_FOOTER_QUEUED', {
-        format: formatOptionLabel(t, selectedFormat),
-      });
-    }
-    if (selectedFormat == null) {
-      return t('REACT_GAMES_LOBBY_FOOTER_PICK');
-    }
-    if (!selectedDeck) {
-      return t('REACT_GAMES_LOBBY_FOOTER_NO_DECK', {
-        format: formatOptionLabel(t, selectedFormat),
-      });
-    }
-    const q = formatCounts[selectedFormat] ?? 0;
-    const queue =
-      q === 1 ? t('REACT_QUEUE_PLAYER', { count: q }) : t('REACT_QUEUE_PLAYERS', { count: q });
-    return t('REACT_GAMES_LOBBY_FOOTER_READY', {
-      format: formatOptionLabel(t, selectedFormat),
-      deck: selectedDeck.name,
-      queue,
-    });
-  }, [formatCounts, inQueue, selectedDeck, selectedFormat, t]);
-
   const canSmallPrev = smallPage > 0 && !inQueue;
   const canSmallNext = smallPage < smallMaxPage && !inQueue;
 
@@ -342,7 +319,7 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
     const deck = getDeckEntry(f);
     const q = formatCounts[f] ?? 0;
     const isSelected = selectedFormat === f;
-    const disabled = !hasValidDeck(f);
+    const disabled = decksSettled && !hasValidDeck(f);
     const dimWhileQueued = inQueue && !isSelected;
     return (
       <div
@@ -356,23 +333,28 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
       >
         {isSelected ? <span className={styles.selectedCaret} aria-hidden /> : null}
         <div className={styles.largeArt}>
+          {FORMAT_ART[f] ? (
+            <img className={styles.largeArtImg} src={FORMAT_ART[f]} alt="" />
+          ) : (
+            <div className={styles.largeArtWash} aria-hidden />
+          )}
+          <div className={styles.largeArtScrim} />
           {q > 0 ? (
             <div className={styles.queueBadge} role="status">
               {queueLabel(q)}
             </div>
           ) : null}
-          {isSelected && !inQueue ? (
-            <button type="button" className={styles.changeDeckBtn} onClick={(e) => toggleDeckPicker(f, e)}>
-              {t('MATCHMAKING_CHANGE_DECK')}
-            </button>
-          ) : null}
-          <div className={styles.largeArtInner}>
-            <ArchetypeIcon archetypes={deck ? deckArchetypeForDisplay(deck) : undefined} scale={4.2} />
-          </div>
         </div>
         <div className={styles.largeMeta}>
-          <div className={styles.largeTitle}>{formatOptionLabel(t, f)}</div>
-          <div className={styles.largeSubtitle}>{deck?.name ?? t('NO_DECK')}</div>
+          <div className={styles.largeTitle}>{formatTitleDisplay(formatOptionLabel(t, f))}</div>
+          <div className={styles.largeDeckRow}>
+            {deck ? (
+              <span className={styles.deckSprites}>
+                <ArchetypeIcon archetypes={deckArchetypeForDisplay(deck)} compact />
+              </span>
+            ) : null}
+            <span className={styles.largeSubtitle}>{deck?.name ?? t('NO_DECK')}</span>
+          </div>
         </div>
       </div>
     );
@@ -382,7 +364,7 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
     const deck = getDeckEntry(f);
     const q = formatCounts[f] ?? 0;
     const isSelected = selectedFormat === f;
-    const disabled = !hasValidDeck(f);
+    const disabled = decksSettled && !hasValidDeck(f);
     const dimWhileQueued = inQueue && !isSelected;
     return (
       <div
@@ -395,41 +377,46 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
         onKeyDown={(e) => onCardKeyDown(f, e)}
       >
         {isSelected ? <span className={styles.selectedCaret} aria-hidden /> : null}
-        <div className={styles.smallCopy}>
-          <div className={styles.smallTitle}>{formatOptionLabel(t, f)}</div>
-          <div className={styles.smallSubtitle}>
-            {deck?.name ?? t('NO_DECK')}
-            {q > 0 ? ` · ${queueLabel(q)}` : ''}
-          </div>
+        <div className={styles.smallArt} aria-hidden>
+          {FORMAT_ART[f] ? (
+            <img className={styles.smallArtImg} src={FORMAT_ART[f]} alt="" />
+          ) : (
+            <div className={styles.smallArtWash} />
+          )}
+          <div className={styles.smallArtScrim} />
         </div>
-        <div className={styles.smallArt}>
-          <ArchetypeIcon archetypes={deck ? deckArchetypeForDisplay(deck) : undefined} scale={1.6} />
+        {q > 0 ? (
+          <div className={styles.queueBadge} role="status">
+            {queueLabel(q)}
+          </div>
+        ) : null}
+        <div className={styles.smallMeta}>
+          <div className={styles.smallTitle}>{formatTitleDisplay(formatOptionLabel(t, f))}</div>
+          <div className={styles.smallDeckRow}>
+            {deck ? (
+              <span className={styles.deckSprites}>
+                <ArchetypeIcon archetypes={deckArchetypeForDisplay(deck)} compact />
+              </span>
+            ) : null}
+            <span className={styles.smallSubtitle}>{deck?.name ?? t('NO_DECK')}</span>
+          </div>
         </div>
       </div>
     );
   };
 
-  if (!ready) {
-    return (
-      <section className={styles.section} aria-busy="true" aria-label={t('DECK_LIST_LOADING')}>
-        <div className={styles.loading}>
-          <LoadingSpinner size={48} className={styles.loadingSpinner} />
-        </div>
-      </section>
-    );
-  }
-
-  const smallRevealStart = largeFormats.length * 70 + 40;
-  const smallRevealStep = 110;
+  // Same stagger language as Home: hero at 0, side items at 80 + i * 90.
+  const smallRevealStart = 80 + largeFormats.length * 90;
+  const smallRevealStep = 90;
   const footerRevealDelay =
     smallRevealStart +
-    (smallFormats.length > 0 ? (smallFormats.length - 1) * smallRevealStep + 120 : 40);
+    (smallFormats.length > 0 ? (smallFormats.length - 1) * smallRevealStep + 100 : 80);
 
   return (
     <section className={`${styles.section} ${styles.reveal}`}>
       <div className={styles.grid}>
         <div className={styles.largeColumn}>
-          {largeFormats.map((f, i) => renderLargeCard(f, i * 70))}
+          {largeFormats.map((f, i) => renderLargeCard(f, i * 90))}
           {largeFormats.length === 0 ? (
             <p className={styles.emptyHint}>{t('REACT_GAMES_LOBBY_NO_FORMATS')}</p>
           ) : null}
@@ -469,38 +456,14 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
         ) : null}
       </div>
 
-      {editingFormat != null && !inQueue ? (
-        <div className={styles.deckPicker}>
-          <div className={styles.deckPickerTitle}>{t('MATCHMAKING_SELECT_DECK')}</div>
-          <div className={styles.deckGrid}>
-            {decksForFormat(allDecks, editingFormat).map((d) => {
-              const picked = selectedDeckByFormat[editingFormat] === d.id;
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  className={`${styles.deckTile} ${picked ? styles.deckTileSelected : ''}`}
-                  onClick={() => selectDeckForFormat(editingFormat, d.id)}
-                >
-                  <div className={styles.tileArt}>
-                    <ArchetypeIcon archetypes={deckArchetypeForDisplay(d)} scale={1.8} />
-                  </div>
-                  <div className={styles.tileName}>{d.name}</div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-
       <footer
         className={styles.footer}
         style={{ '--lp-delay': `${footerRevealDelay}ms` } as CSSProperties}
       >
-        <p className={styles.footerBlurb}>{focusBlurb}</p>
         <TwinleafCtaButton
           type="button"
           variant={inQueue ? 'muted' : 'primary'}
+          className={inQueue ? styles.leaveCta : styles.playCta}
           disabled={!connected || (!inQueue && !canStartMatch)}
           aria-label={playAriaLabel}
           onClick={() => (inQueue ? void leaveQueueFn() : void joinQueue())}

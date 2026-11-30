@@ -21,6 +21,7 @@ import { useCoreSession } from '../context/CoreSessionContext';
 import { useSnackbar } from '../context/SnackbarContext';
 import { ApiError } from '../api/apiError';
 import { Modal } from '../components/ui/Modal';
+import { TextField } from '../components/ui/TextField';
 import { resolveAvatarUrl } from '../utils/avatarUrl';
 import styles from './FriendsPage.module.css';
 
@@ -628,12 +629,9 @@ export function FriendsPage() {
               </button>
             </div>
             <div className={styles.modalBody}>
-              <label className={styles.formLabel} htmlFor="friends-receiver-id">
-                {t('REACT_FRIENDS_USER_ID_LABEL')}
-              </label>
-              <input
+              <TextField
                 id="friends-receiver-id"
-                className={styles.formInput}
+                label={t('REACT_FRIENDS_USER_ID_LABEL')}
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"

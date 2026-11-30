@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '../components/ui/Modal';
 import { ShellButton } from '../components/ui/ShellButton';
+import { TextField } from '../components/ui/TextField';
 import { playSnapshot } from '../api/snapshotApi';
 import { ApiError } from '../api/apiError';
 import styles from './CreateGameInviteDialog.module.css';
@@ -97,17 +98,15 @@ export function PlayFromSnapshotDialog(props: PlayFromSnapshotDialogProps) {
           )}
         </p>
         {error ? <p className={styles.error}>{error}</p> : null}
-        <div className={styles.field}>
-          <label htmlFor="snapshot-code">{t('REACT_SHARE_STATE_CODE', 'Share code')}</label>
-          <input
-            id="snapshot-code"
-            className={styles.select}
-            value={code}
-            disabled={busy}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="ABCD2345"
-          />
-        </div>
+        <TextField
+          id="snapshot-code"
+          label={t('REACT_SHARE_STATE_CODE', 'Share code')}
+          value={code}
+          disabled={busy}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="ABCD2345"
+          autoComplete="off"
+        />
         <div className={styles.field}>
           <label htmlFor="snapshot-file">{t('REACT_SNAPSHOT_IMPORT_FILE', 'Import file')}</label>
           <input

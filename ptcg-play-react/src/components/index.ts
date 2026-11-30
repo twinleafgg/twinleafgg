@@ -33,6 +33,9 @@ export type { DeckValidityBadgeProps } from './DeckValidityBadge';
 export { FormatTabButton } from './FormatTabButton';
 export type { FormatTabButtonProps } from './FormatTabButton';
 
+export { LiveTabList, LiveTabPill } from './ui/LiveTabPill';
+export type { LiveTabListProps, LiveTabPillProps } from './ui/LiveTabPill';
+
 export { ShellButton } from './ui/ShellButton';
 export type { ShellButtonProps, ShellButtonVariant } from './ui/ShellButton';
 
@@ -44,6 +47,9 @@ export type { ShellIconButtonProps } from './ui/ShellIconButton';
 
 export { TextField } from './ui/TextField';
 export type { TextFieldProps } from './ui/TextField';
+
+export { TextArea } from './ui/TextArea';
+export type { TextAreaProps } from './ui/TextArea';
 
 export { CheckboxField } from './ui/CheckboxField';
 export type { CheckboxFieldProps } from './ui/CheckboxField';
@@ -65,6 +71,7 @@ export type {
   DropdownMenuProps,
   DropdownMenuItem,
   DropdownMenuPlacement,
+  DropdownMenuTriggerRenderProps,
 } from './ui/DropdownMenu';
 
 export { CardFace } from './cards/CardFace';

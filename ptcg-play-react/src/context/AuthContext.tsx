@@ -30,7 +30,7 @@ interface AuthState {
 interface AuthContextValue extends AuthState {
   isAuthenticated: boolean;
   login: (name: string, password: string) => Promise<void>;
-  register: (name: string, password: string, email: string, serverPassword?: string) => Promise<void>;
+  register: (name: string, password: string, email?: string, serverPassword?: string) => Promise<void>;
   logout: () => void;
   setApiUrlOverride: (url: string | undefined) => void;
   refreshSession: () => Promise<void>;
@@ -202,7 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (name: string, password: string, email: string, serverPassword?: string) => {
+    async (name: string, password: string, email?: string, serverPassword?: string) => {
       await registerRequest(name, password, email, serverPassword);
     },
     []

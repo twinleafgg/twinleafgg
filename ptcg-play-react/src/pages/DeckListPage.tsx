@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Format } from 'ptcg-server';
 import {
   createDeck,
@@ -16,17 +17,31 @@ import { ApiError } from '../api/apiError';
 import { useSettings } from '../context/SettingsContext';
 import { useSnackbar } from '../context/SnackbarContext';
 import { appConfig } from '../env/config';
+import { LivePageShell } from '../components/arena';
 import { FormAlert } from '../components/ui/FormAlert';
-import { ShellButton } from '../components/ui/ShellButton';
+import { DropdownMenu } from '../components/ui/DropdownMenu';
+import { LiveTabList, LiveTabPill } from '../components/ui/LiveTabPill';
+import { Modal } from '../components/ui/Modal';
+import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
 import { CheckboxField } from '../components/ui/CheckboxField';
 import { ArchetypeIcon } from '../games/ArchetypeIcon';
 import { deckArchetypeForDisplay } from '../games/deckArchetypeDisplay';
 import { deckListExportText } from '../deck-editor/deckListExportText';
+import { playSfx } from '../sfx';
 import styles from './DeckListPage.module.css';
 
 const LS_DEFAULT_DECK_ID = 'defaultDeckId';
 const LS_FORMAT_DEFAULTS = 'formatDefaultDecks';
 const LS_SHOW_THEME = 'showThemeDecksInAllTab';
+
+const WASH_CLASSES = [
+  styles.wash0,
+  styles.wash1,
+  styles.wash2,
+  styles.wash3,
+  styles.wash4,
+  styles.wash5,
+] as const;
 
 const PRIMARY_TAB_KEYS = [
   'all',
@@ -172,6 +187,10 @@ function promptName(
   return trimmed;
 }
 
+function padIndex(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
 export function DeckListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -179,7 +198,8 @@ export function DeckListPage() {
   const { showSnackbar } = useSnackbar();
 
   const [decks, setDecks] = useState<DeckListEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  /** loading → enter (grid mounts with reveal) → ready (reveal cleared). */
+  const [uiPhase, setUiPhase] = useState<'loading' | 'enter' | 'ready'>('loading');
   const [error, setError] = useState<string | null>(null);
   const [selectedFormat, setSelectedFormat] = useState<TabKey>('all');
   const [showThemeDecksInAllTab, setShowThemeDecksInAllTab] = useState(readShowThemeDecks);
@@ -188,11 +208,16 @@ export function DeckListPage() {
   const [openMenuDeckId, setOpenMenuDeckId] = useState<number | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
+  const [buildModalOpen, setBuildModalOpen] = useState(false);
 
   const pageSize = appConfig.defaultPageSize;
+  const decksSettled = uiPhase !== 'loading';
+  const reveal = uiPhase === 'enter';
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  const refresh = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) {
+      setUiPhase((p) => (p === 'ready' || p === 'enter' ? p : 'loading'));
+    }
     setError(null);
     try {
       const allDecks = await fetchAllDecks({ summary: true });
@@ -200,13 +225,23 @@ export function DeckListPage() {
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('REACT_ERROR_LOAD_DECKS'));
     } finally {
-      setLoading(false);
+      // Same paint as first grid mount — reveal is already on, no opaque flash.
+      setUiPhase((p) => (p === 'loading' ? 'enter' : p));
     }
   }, [t]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    if (uiPhase !== 'enter') {
+      return;
+    }
+    playSfx('uiMenuslideLanding');
+    const id = window.setTimeout(() => setUiPhase('ready'), 900);
+    return () => window.clearTimeout(id);
+  }, [uiPhase]);
 
   useEffect(() => {
     if (selectedFormat !== 'all' && isFormatTabHidden(selectedFormat, hiddenFormats)) {
@@ -216,13 +251,17 @@ export function DeckListPage() {
   }, [hiddenFormats, selectedFormat]);
 
   useEffect(() => {
-    function onDocClick() {
-      setOpenMenuDeckId(null);
-      setMoreOpen(false);
+    if (!buildModalOpen) {
+      return;
     }
-    document.addEventListener('click', onDocClick);
-    return () => document.removeEventListener('click', onDocClick);
-  }, []);
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setBuildModalOpen(false);
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [buildModalOpen]);
 
   const existingNamesLower = useMemo(
     () => new Set(decks.map((d) => d.name.trim().toLowerCase()).filter(Boolean)),
@@ -257,6 +296,12 @@ export function DeckListPage() {
   );
 
   const showMoreFormatsBtn = hasVisibleMoreFormats(hiddenFormats);
+  const showBuildCard = safePageIndex === 0;
+  const moreTabActive = (MORE_TAB_KEYS as readonly string[]).includes(selectedFormat);
+
+  function closeBuildModal() {
+    setBuildModalOpen(false);
+  }
 
   function getFormatDisplayName(tab: string): string {
     return t(formatLabelKey(tab));
@@ -271,6 +316,7 @@ export function DeckListPage() {
   }
 
   function selectFormatTab(tab: TabKey) {
+    playSfx('uiButton');
     setSelectedFormat(tab);
     setPageIndex(0);
   }
@@ -289,7 +335,7 @@ export function DeckListPage() {
     }
     try {
       const res = await createDeck(name);
-      await refresh();
+      await refresh({ silent: true });
       navigate(`/deck/${res.deck.id}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('REACT_ERROR_CREATE_DECK'));
@@ -311,7 +357,7 @@ export function DeckListPage() {
     }
     try {
       const res = await createDeck(name);
-      await refresh();
+      await refresh({ silent: true });
       navigate(`/deck/${res.deck.id}`, { state: { importFromClipboard: clipboardText } });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('REACT_ERROR_CREATE_DECK'));
@@ -340,7 +386,7 @@ export function DeckListPage() {
         setFormatDefaultDecks(nextFmt);
         localStorage.setItem(LS_FORMAT_DEFAULTS, JSON.stringify(nextFmt));
       }
-      await refresh();
+      await refresh({ silent: true });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('REACT_ERROR_DELETE_DECK'));
     }
@@ -373,7 +419,7 @@ export function DeckListPage() {
     try {
       await renameDeck(id, name);
       showSnackbar(`${t('BUTTON_RENAME')} — OK`);
-      await refresh();
+      await refresh({ silent: true });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('ERROR_UNKNOWN'));
     }
@@ -387,7 +433,7 @@ export function DeckListPage() {
     try {
       await duplicateDeck(id, name);
       showSnackbar(`${t('DECK_DUPLICATE')} — OK`);
-      await refresh();
+      await refresh({ silent: true });
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('ERROR_UNKNOWN'));
     }
@@ -421,321 +467,352 @@ export function DeckListPage() {
     showSnackbar(t('DECK_SET_AS_FORMAT_DEFAULT', { format: getFormatDisplayName(formatKey) }));
   }
 
-  if (loading) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.loading}>{t('DECK_LIST_LOADING')}</div>
-      </div>
-    );
-  }
-
   return (
-    <div className={styles.page}>
-      <div className={styles.cornerTL} aria-hidden />
-      <div className={styles.cornerBR} aria-hidden />
-      <div className={styles.dots} aria-hidden />
-
+    <LivePageShell bodyClassName={styles.body}>
       <div className={styles.scroll}>
-        <div className={styles.content}>
-      <div className={styles.toolbar}>
-        <h1 className={styles.title}>{t('DECK_TITLE')}</h1>
-        {selectedFormat !== 'theme' && (
-          <div className={styles.themeToggle}>
-            <CheckboxField
-              id="show-theme-decks"
-              checked={showThemeDecksInAllTab}
-              onChange={(e) => onShowThemeToggle(e.target.checked)}
-            >
-              {t('SHOW_THEME_DECKS')}
-            </CheckboxField>
-          </div>
-        )}
-      </div>
-
-      {error ? <FormAlert>{error}</FormAlert> : null}
-
-      <div className={styles.formatRow}>
-        <div className={styles.formatTabs}>
-          {visiblePrimaryTabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              className={`${styles.formatTab} ${selectedFormat === tab ? styles.formatTabActive : ''}`}
-              onClick={() => selectFormatTab(tab)}
-            >
-              {t(formatLabelKey(tab))}
-            </button>
-          ))}
-          <div
-            className={`${styles.moreWrap} ${!showMoreFormatsBtn ? styles.moreHidden : ''}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className={styles.moreSummary}
-              onClick={(e) => {
-                e.stopPropagation();
-                setMoreOpen((v) => !v);
-              }}
-            >
-              {t('MORE_FORMATS')}
-            </button>
-            {moreOpen ? (
-              <div className={styles.moreMenu} role="menu">
-                {MORE_TAB_KEYS.filter((k) => !isFormatTabHidden(k, hiddenFormats)).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="menuitem"
-                    className={`${styles.moreMenuItem} ${selectedFormat === tab ? styles.moreMenuItemActive : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      selectFormatTab(tab);
-                      setMoreOpen(false);
-                    }}
-                  >
+        <div className={`${styles.content}${reveal ? ` ${styles.reveal}` : ''}`}>
+          <div className={styles.tabsRow}>
+            <LiveTabList aria-label={t('DECK_TITLE')}>
+              {visiblePrimaryTabs.map((tab) => {
+                const active = selectedFormat === tab;
+                return (
+                  <LiveTabPill key={tab} active={active} onClick={() => selectFormatTab(tab)}>
                     {t(formatLabelKey(tab))}
-                  </button>
-                ))}
+                  </LiveTabPill>
+                );
+              })}
+              <div
+                className={`${styles.moreWrap} ${!showMoreFormatsBtn ? styles.moreHidden : ''}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <DropdownMenu
+                  open={moreOpen}
+                  onOpenChange={setMoreOpen}
+                  placement="bottom-start"
+                  aria-label={t('MORE_FORMATS')}
+                  renderTrigger={({ ref, ...a11y }) => (
+                    <LiveTabPill ref={ref} active={moreTabActive} role="button" {...a11y}>
+                      {t('MORE_FORMATS')}
+                    </LiveTabPill>
+                  )}
+                  items={MORE_TAB_KEYS.filter((k) => !isFormatTabHidden(k, hiddenFormats)).map((tab) => ({
+                    id: tab,
+                    label: t(formatLabelKey(tab)),
+                    selected: selectedFormat === tab,
+                    onSelect: () => selectFormatTab(tab),
+                  }))}
+                />
+              </div>
+            </LiveTabList>
+            {selectedFormat !== 'theme' ? (
+              <div className={styles.themeToggle}>
+                <CheckboxField
+                  id="show-theme-decks"
+                  checked={showThemeDecksInAllTab}
+                  onChange={(e) => onShowThemeToggle(e.target.checked)}
+                >
+                  {t('SHOW_THEME_DECKS')}
+                </CheckboxField>
               </div>
             ) : null}
           </div>
-        </div>
-        <div className={styles.actions}>
-          <ShellButton variant="ghost" onClick={() => void onCreate()}>
-            {t('DECK_CREATE')}
-          </ShellButton>
-          <ShellButton variant="ghost" onClick={() => void onCreateFromClipboard()}>
-            {t('DECK_CREATE_FROM_CLIPBOARD')}
-          </ShellButton>
+
+          {error ? (
+            <div className={styles.alert}>
+              <FormAlert>{error}</FormAlert>
+            </div>
+          ) : null}
+
+          {!decksSettled ? (
+            <div className={styles.loading}>{t('DECK_LIST_LOADING')}</div>
+          ) : (
+            <>
+              <div className={styles.grid}>
+                {showBuildCard ? (
+                  <button
+                    type="button"
+                    className={styles.buildCard}
+                    style={{ '--deck-delay': '0ms' } as CSSProperties}
+                    onClick={() => {
+                      playSfx('uiButton');
+                      setBuildModalOpen(true);
+                    }}
+                  >
+                    <span className={styles.buildPlus} aria-hidden>
+                      +
+                    </span>
+                    <span className={styles.buildLabel}>Build New</span>
+                  </button>
+                ) : null}
+
+                {paginatedDecks.map((d, i) => {
+                  const displayIndex = safePageIndex * pageSize + i + 1;
+                  const isDefault = isFormatDefaultDeck(d.id);
+                  const wash = WASH_CLASSES[i % WASH_CLASSES.length];
+                  const delayMs = (showBuildCard ? 1 : 0) * 55 + i * 55;
+
+                  return (
+                    <article
+                      key={d.id}
+                      className={`${styles.deckCard}${isDefault ? ` ${styles.deckCardDefault}` : ''}`}
+                      style={{ '--deck-delay': `${delayMs}ms` } as CSSProperties}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${t('BUTTON_EDIT')}: ${d.name}`}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest('[data-no-deck-nav]')) {
+                          return;
+                        }
+                        playSfx('uiNavslide');
+                        navigate(`/deck/${d.id}`);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') {
+                          return;
+                        }
+                        e.preventDefault();
+                        if ((e.target as HTMLElement).closest('[data-no-deck-nav]')) {
+                          return;
+                        }
+                        playSfx('uiNavslide');
+                        navigate(`/deck/${d.id}`);
+                      }}
+                    >
+                      <span className={styles.deckIndex} aria-hidden>
+                        {padIndex(displayIndex)}
+                      </span>
+                      {isDefault ? <span className={styles.bookmark} title={t('DEFAULT')} aria-hidden /> : null}
+                      <span
+                        className={`${styles.validity} ${d.isValid ? styles.validityValid : styles.validityInvalid}`}
+                        title={d.isValid ? t('DECK_VALID') : t('DECK_INVALID')}
+                        aria-label={d.isValid ? t('DECK_VALID') : t('DECK_INVALID')}
+                      >
+                        {d.isValid ? t('DECK_VALID') : t('DECK_INVALID')}
+                      </span>
+
+                      <div className={styles.deckHero}>
+                        <div className={`${styles.deckWash} ${wash}`} aria-hidden />
+                        <div className={styles.deckArchetype}>
+                          <ArchetypeIcon archetypes={deckArchetypeForDisplay(d)} scale={3.2} />
+                        </div>
+                        <button
+                          type="button"
+                          className={styles.eyeBtn}
+                          data-no-deck-nav
+                          aria-label={t('REACT_DECK_STATS_ARIA')}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            playSfx('uiButton');
+                            navigate(`/deck/${d.id}/stats`);
+                          }}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+                            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                          </svg>
+                        </button>
+                      </div>
+
+                      <div className={styles.deckPlate}>
+                        <div className={styles.deckName}>{d.name}</div>
+                        <div
+                          className={styles.menuAnchor}
+                          data-no-deck-nav
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                        >
+                          <DropdownMenu
+                            open={openMenuDeckId === d.id}
+                            onOpenChange={(next) => setOpenMenuDeckId(next ? d.id : null)}
+                            placement="top-end"
+                            aria-label={t('REACT_DECK_MENU_ARIA')}
+                            renderTrigger={({ ref, ...a11y }) => (
+                              <button
+                                ref={ref}
+                                type="button"
+                                className={styles.menuBtn}
+                                {...a11y}
+                                aria-label={t('REACT_DECK_MENU_ARIA')}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  a11y.onClick();
+                                }}
+                              >
+                                {'\u22EE'}
+                              </button>
+                            )}
+                            items={[
+                              {
+                                id: 'edit',
+                                label: t('BUTTON_EDIT'),
+                                onSelect: () => navigate(`/deck/${d.id}`),
+                              },
+                              ...(defaultDeckId !== d.id && d.isValid
+                                ? [
+                                    {
+                                      id: 'default',
+                                      label: t('DECK_SET_AS_DEFAULT'),
+                                      onSelect: () => setAsDefault(d.id),
+                                    },
+                                  ]
+                                : []),
+                              ...(selectedFormat !== 'all' && !isFormatDefaultDeck(d.id) && d.isValid
+                                ? [
+                                    {
+                                      id: 'format-default',
+                                      label: t('DECK_SET_AS_FORMAT_DEFAULT', {
+                                        format: getFormatDisplayName(selectedFormat),
+                                      }),
+                                      onSelect: () => setAsFormatDefault(d.id, selectedFormat),
+                                    },
+                                  ]
+                                : []),
+                              {
+                                id: 'export',
+                                label: t('BUTTON_EXPORT_DECKLIST'),
+                                onSelect: () => {
+                                  void onExportDeck(d);
+                                },
+                              },
+                              {
+                                id: 'delete',
+                                label: t('BUTTON_DELETE'),
+                                tone: 'danger' as const,
+                                onSelect: () => {
+                                  void onDeleteDeck(d.id);
+                                },
+                              },
+                              {
+                                id: 'rename',
+                                label: t('BUTTON_RENAME'),
+                                onSelect: () => {
+                                  void onRenameDeck(d.id, d.name);
+                                },
+                              },
+                              {
+                                id: 'duplicate',
+                                label: t('DECK_DUPLICATE'),
+                                onSelect: () => {
+                                  void onDuplicateDeck(d.id);
+                                },
+                              },
+                            ]}
+                          />
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+
+                {filteredDecks.length === 0 && !showBuildCard ? (
+                  <div className={styles.empty}>
+                    {selectedFormat === 'all' ? (
+                      <p>{t('DECK_NO_DECKS')}</p>
+                    ) : (
+                      <p>{t('DECK_NO_DECKS_FORMAT', { format: getFormatDisplayName(selectedFormat) })}</p>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+
+              {filteredDecks.length > pageSize ? (
+                <div className={styles.pagination}>
+                  <button
+                    type="button"
+                    className={styles.paginationBtn}
+                    disabled={safePageIndex <= 0}
+                    onClick={() => {
+                      playSfx('uiButton');
+                      setPageIndex((p) => Math.max(0, p - 1));
+                    }}
+                  >
+                    {t('RANKING_PREV_PAGE')}
+                  </button>
+                  <span className={styles.paginationLabel}>
+                    {t('RANKING_PAGE_OF', { current: safePageIndex + 1, total: pageCount })}
+                    {rangeLabel ? ` · ${rangeLabel}` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.paginationBtn}
+                    disabled={safePageIndex >= maxPage}
+                    onClick={() => {
+                      playSfx('uiButton');
+                      setPageIndex((p) => p + 1);
+                    }}
+                  >
+                    {t('RANKING_NEXT_PAGE')}
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
       </div>
 
-      <div className={styles.gridWrap}>
-        {filteredDecks.length > 0 ? (
-          <>
-          <div className={styles.grid}>
-            {paginatedDecks.map((d) => (
-              <div
-                key={d.id}
-                className={`${styles.tile}${openMenuDeckId === d.id ? ` ${styles.tileMenuOpen}` : ''}`}
+      {buildModalOpen
+        ? createPortal(
+            <div
+              className={styles.modalOverlay}
+              role="presentation"
+              onMouseDown={(e) => {
+                if (e.target === e.currentTarget) {
+                  closeBuildModal();
+                }
+              }}
+            >
+              <Modal
+                className={styles.modalBox}
+                aria-labelledby="deck-build-modal-title"
+                onMouseDown={(e) => e.stopPropagation()}
               >
-                <div
-                  className={styles.card}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${t('BUTTON_EDIT')}: ${d.name}`}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest('[data-no-deck-nav]')) {
-                      return;
-                    }
-                    navigate(`/deck/${d.id}`);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'Enter' && e.key !== ' ') {
-                      return;
-                    }
-                    e.preventDefault();
-                    if ((e.target as HTMLElement).closest('[data-no-deck-nav]')) {
-                      return;
-                    }
-                    navigate(`/deck/${d.id}`);
-                  }}
-                >
-                  <div className={styles.status}>
-                    <div
-                      className={`${styles.validity} ${d.isValid ? styles.validityValid : styles.validityInvalid}`}
-                    >
-                      {d.isValid ? t('DECK_VALID') : t('DECK_INVALID')}
-                    </div>
-                    {isFormatDefaultDeck(d.id) ? (
-                      <div className={styles.defaultWrap}>
-                        <span className={styles.defaultStar} title={t('DEFAULT')} aria-hidden>
-                          {'★'}
-                        </span>
-                        {selectedFormat !== 'all' ? (
-                          <div className={styles.defaultTip}>
-                            {getFormatDisplayName(selectedFormat)} {t('DEFAULT')}
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                  <div className={styles.archetype}>
-                    <ArchetypeIcon archetypes={deckArchetypeForDisplay(d)} scale={3} />
-                    <button
-                      type="button"
-                      className={styles.eyeBtn}
-                      data-no-deck-nav
-                      aria-label={t('REACT_DECK_STATS_ARIA')}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        navigate(`/deck/${d.id}/stats`);
-                      }}
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill="currentColor">
-                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div className={styles.nameRow}>
-                    <div className={styles.deckName}>{d.name}</div>
-                    <div
-                      className={styles.menuAnchor}
-                      data-no-deck-nav
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                    >
-                      <button
-                        type="button"
-                        className={styles.menuBtn}
-                        aria-label={t('REACT_DECK_MENU_ARIA')}
-                        aria-expanded={openMenuDeckId === d.id}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setOpenMenuDeckId((cur) => (cur === d.id ? null : d.id));
-                        }}
-                      >
-                        {'\u22EE'}
-                      </button>
-                      {openMenuDeckId === d.id ? (
-                        <div
-                          className={styles.menuPanel}
-                          role="menu"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Link
-                            className={styles.menuItem}
-                            to={`/deck/${d.id}`}
-                            role="menuitem"
-                            onClick={() => setOpenMenuDeckId(null)}
-                          >
-                            {t('BUTTON_EDIT')}
-                          </Link>
-                          {defaultDeckId !== d.id && d.isValid ? (
-                            <button
-                              type="button"
-                              className={styles.menuItem}
-                              onClick={() => {
-                                setOpenMenuDeckId(null);
-                                setAsDefault(d.id);
-                              }}
-                            >
-                              {t('DECK_SET_AS_DEFAULT')}
-                            </button>
-                          ) : null}
-                          {selectedFormat !== 'all' && !isFormatDefaultDeck(d.id) && d.isValid ? (
-                            <button
-                              type="button"
-                              className={styles.menuItem}
-                              onClick={() => {
-                                setOpenMenuDeckId(null);
-                                setAsFormatDefault(d.id, selectedFormat);
-                              }}
-                            >
-                              {t('DECK_SET_AS_FORMAT_DEFAULT', {
-                                format: getFormatDisplayName(selectedFormat),
-                              })}
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            className={styles.menuItem}
-                            onClick={() => {
-                              setOpenMenuDeckId(null);
-                              void onExportDeck(d);
-                            }}
-                          >
-                            {t('BUTTON_EXPORT_DECKLIST')}
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.menuItem}
-                            onClick={() => {
-                              setOpenMenuDeckId(null);
-                              void onDeleteDeck(d.id);
-                            }}
-                          >
-                            {t('BUTTON_DELETE')}
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.menuItem}
-                            onClick={() => {
-                              setOpenMenuDeckId(null);
-                              void onRenameDeck(d.id, d.name);
-                            }}
-                          >
-                            {t('BUTTON_RENAME')}
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.menuItem}
-                            onClick={() => {
-                              setOpenMenuDeckId(null);
-                              void onDuplicateDeck(d.id);
-                            }}
-                          >
-                            {t('DECK_DUPLICATE')}
-                          </button>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
+                <div className={styles.modalHeader}>
+                  <h2 id="deck-build-modal-title" className={styles.modalTitle}>
+                    Build New
+                  </h2>
+                  <button
+                    type="button"
+                    className={styles.modalClose}
+                    aria-label={t('BUTTON_CANCEL')}
+                    onClick={closeBuildModal}
+                  >
+                    <svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                    </svg>
+                  </button>
                 </div>
-              </div>
-            ))}
-          </div>
-          {filteredDecks.length > pageSize ? (
-            <div className={styles.pagination}>
-              <button
-                type="button"
-                className={styles.paginationBtn}
-                disabled={safePageIndex <= 0}
-                onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-              >
-                {t('RANKING_PREV_PAGE')}
-              </button>
-              <span className={styles.paginationLabel}>
-                {t('RANKING_PAGE_OF', { current: safePageIndex + 1, total: pageCount })}
-                {rangeLabel ? ` · ${rangeLabel}` : ''}
-              </span>
-              <button
-                type="button"
-                className={styles.paginationBtn}
-                disabled={safePageIndex >= maxPage}
-                onClick={() => setPageIndex((p) => p + 1)}
-              >
-                {t('RANKING_NEXT_PAGE')}
-              </button>
-            </div>
-          ) : null}
-          </>
-        ) : (
-          <div className={styles.empty}>
-            <div className={styles.emptyIcon} aria-hidden>
-              {'\u2139\uFE0F'}
-            </div>
-            {selectedFormat === 'all' ? (
-              <p>{t('DECK_NO_DECKS')}</p>
-            ) : (
-              <p>{t('DECK_NO_DECKS_FORMAT', { format: getFormatDisplayName(selectedFormat) })}</p>
-            )}
-            <ShellButton variant="ghost" onClick={() => void onCreate()}>
-              {t('DECK_CREATE')}
-            </ShellButton>
-            <ShellButton variant="ghost" onClick={() => void onCreateFromClipboard()}>
-              {t('DECK_CREATE_FROM_CLIPBOARD')}
-            </ShellButton>
-          </div>
-        )}
-      </div>
-        </div>
-      </div>
-    </div>
+                <p className={styles.modalHint}>How do you want to start this deck?</p>
+                <div className={styles.modalActions}>
+                  <TwinleafCtaButton
+                    className={styles.modalCta}
+                    onClick={() => {
+                      playSfx('uiButton');
+                      closeBuildModal();
+                      void onCreate();
+                    }}
+                  >
+                    Create from scratch
+                  </TwinleafCtaButton>
+                  <TwinleafCtaButton
+                    className={styles.modalCta}
+                    variant="muted"
+                    onClick={() => {
+                      playSfx('uiButton');
+                      closeBuildModal();
+                      void onCreateFromClipboard();
+                    }}
+                  >
+                    Import from clipboard
+                  </TwinleafCtaButton>
+                </div>
+              </Modal>
+            </div>,
+            document.body,
+          )
+        : null}
+    </LivePageShell>
   );
 }

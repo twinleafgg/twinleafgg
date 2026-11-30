@@ -562,8 +562,8 @@ export function UiShowcasePage() {
             <div className={styles.group}>
               <h3 className={styles.groupTitle}>DropdownMenu</h3>
               <p className={styles.groupDesc}>
-                Proprietary action menu — navy panel, white highlight row, lime caret. Arrow keys, Enter, Escape,
-                and outside click.
+                Shared Twinleaf action menu — chamfered gold panel, Orbitron rows, selected/danger tones. Arrow
+                keys, Enter, Escape, outside click, optional portal positioning.
               </p>
               <div className={styles.row} style={{ alignItems: 'flex-start', gap: 32 }}>
                 <DropdownMenu

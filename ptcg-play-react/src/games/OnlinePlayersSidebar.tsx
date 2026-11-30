@@ -1,17 +1,16 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { ServerConfig, UserInfo } from 'ptcg-server';
 import { useAuth } from '../context/AuthContext';
 import { useCoreSession } from '../context/CoreSessionContext';
 import { useSnackbar } from '../context/SnackbarContext';
+import { DropdownMenu, type DropdownMenuItem } from '../components/ui/DropdownMenu';
 import { resolveAvatarUrl } from '../utils/avatarUrl';
 import { getFriendsList, getSentFriendRequests, sendFriendRequest } from '../api/friendsApi';
 import { updateUserRole } from '../api/profileApi';
 import { ApiError } from '../api/apiError';
 import { CreateGameInviteDialog } from './CreateGameInviteDialog';
-import { SelfPlayGameDialog } from './SelfPlayGameDialog';
 import { PlayFromSnapshotDialog } from './PlayFromSnapshotDialog';
 import styles from './OnlinePlayersSidebar.module.css';
 
@@ -130,31 +129,6 @@ export function OnlinePlayersSidebar({
     void reloadFriends();
   }, [reloadFriends]);
 
-  useEffect(() => {
-    if (openMenuKey == null) {
-      return;
-    }
-    const menuKey = openMenuKey;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setOpenMenuKey(null);
-      }
-    }
-    function onPointerDown(e: MouseEvent | PointerEvent) {
-      const triggerEl = document.querySelector(`[data-player-menu-root="${CSS.escape(menuKey)}"]`);
-      const menuEl = document.getElementById(`menu-${menuKey}`);
-      if ((!triggerEl || !triggerEl.contains(e.target as Node)) && (!menuEl || !menuEl.contains(e.target as Node))) {
-        setOpenMenuKey(null);
-      }
-    }
-    window.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, [openMenuKey]);
-
   const isAdmin = user?.roleId === 4;
 
   const onSendFriendRequest = useCallback(
@@ -197,10 +171,6 @@ export function OnlinePlayersSidebar({
       ? `${styles.aside} ${styles.asideSandbox}`
       : styles.aside;
 
-  const menuClass = isDark
-    ? `${styles.playerMenu} ${styles.playerMenuSandbox}`
-    : styles.playerMenu;
-
   const headerClass = isArena
     ? `${styles.header} ${styles.headerArena}`
     : appearance === 'sandbox'
@@ -240,18 +210,14 @@ export function OnlinePlayersSidebar({
                       appearance={appearance}
                       myClientId={myClientId}
                       menuOpen={openMenuKey === mk}
-                      menuKey={mk}
-                      onToggleMenu={() => setOpenMenuKey((cur) => (cur === mk ? null : mk))}
-                      menuClass={menuClass}
+                      onOpenChange={(next) => setOpenMenuKey(next ? mk : null)}
                       isAdmin={isAdmin}
                       serverConfig={serverConfig}
                       navigate={navigate}
-                      onCloseMenu={() => setOpenMenuKey(null)}
                       onInvite={() => {
                         if (cid != null) {
                           setInviteClientId(cid);
                         }
-                        setOpenMenuKey(null);
                       }}
                       onBanToggle={() => void onBanToggle(fu)}
                     />
@@ -281,28 +247,16 @@ export function OnlinePlayersSidebar({
                       isSelf={user?.userId === row.user.userId}
                       myClientId={myClientId}
                       menuOpen={openMenuKey === mk}
-                      menuKey={mk}
-                      onToggleMenu={() => setOpenMenuKey((cur) => (cur === mk ? null : mk))}
-                      menuClass={menuClass}
+                      onOpenChange={(next) => setOpenMenuKey(next ? mk : null)}
                       friendUserIds={friendUserIds}
                       pendingSentUserIds={pendingSentUserIds}
                       friendBusy={friendActionUserId === row.user.userId}
                       isAdmin={isAdmin}
                       serverConfig={serverConfig}
                       navigate={navigate}
-                      onCloseMenu={() => setOpenMenuKey(null)}
-                      onInvite={() => {
-                        setInviteClientId(row.clientId);
-                        setOpenMenuKey(null);
-                      }}
-                      onSelfPlay={() => {
-                        setSelfPlayOpenLocal(true);
-                        setOpenMenuKey(null);
-                      }}
-                      onPlaySnapshot={() => {
-                        setSnapshotPlayOpen(true);
-                        setOpenMenuKey(null);
-                      }}
+                      onInvite={() => setInviteClientId(row.clientId)}
+                      onSelfPlay={() => setSelfPlayOpenLocal(true)}
+                      onPlaySnapshot={() => setSnapshotPlayOpen(true)}
                       onSendFriendRequest={() => void onSendFriendRequest(row.user.userId)}
                       onBanToggle={() => void onBanToggle(row.user)}
                     />
@@ -334,17 +288,13 @@ type FriendPlayerRowProps = {
   appearance: 'light' | 'sandbox' | 'arena';
   myClientId: number;
   menuOpen: boolean;
-  menuKey: string;
-  onToggleMenu: () => void;
-  menuClass: string;
+  onOpenChange: (open: boolean) => void;
   isAdmin: boolean;
   serverConfig: ServerConfig | null;
   navigate: ReturnType<typeof useNavigate>;
-  onCloseMenu: () => void;
   onInvite: () => void;
   onBanToggle: () => void;
 };
-
 
 function FriendPlayerRow({
   user: u,
@@ -352,20 +302,14 @@ function FriendPlayerRow({
   appearance,
   myClientId,
   menuOpen,
-  menuKey,
-  onToggleMenu,
-  menuClass,
+  onOpenChange,
   isAdmin,
   serverConfig,
   navigate,
-  onCloseMenu,
   onInvite,
   onBanToggle,
 }: FriendPlayerRowProps) {
   const { t } = useTranslation();
-  const panelId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
 
   const src = resolveAvatarUrl(u.avatarFile, serverConfig);
   const isDark = appearance === 'sandbox' || appearance === 'arena';
@@ -378,118 +322,61 @@ function FriendPlayerRow({
 
   const showInvite = onlineClientId != null && onlineClientId !== myClientId;
 
-  useEffect(() => {
-    if (menuOpen && triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setMenuPos({
-        top: rect.bottom - 4,
-        right: window.innerWidth - rect.right,
-      });
-    }
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (!menuOpen) {
-      setMenuPos(null);
-    }
-  }, [menuOpen]);
+  const items: DropdownMenuItem[] = [
+    {
+      id: 'profile',
+      label: t('BUTTON_SHOW_PROFILE'),
+      onSelect: () => navigate(`/profile/${u.userId}`),
+    },
+    {
+      id: 'message',
+      label: t('BUTTON_SEND_MESSAGE'),
+      onSelect: () => navigate(`/message/${u.userId}`),
+    },
+  ];
+  if (showInvite) {
+    items.push({
+      id: 'invite',
+      label: t('BUTTON_INVITE'),
+      onSelect: onInvite,
+    });
+  }
+  if (isAdmin) {
+    items.push({
+      id: 'ban',
+      label: u.roleId === 1 ? t('PROFILE_UNBAN_USER') : t('PROFILE_BAN_USER'),
+      tone: u.roleId === 1 ? 'warn' : 'danger',
+      onSelect: onBanToggle,
+    });
+  }
 
   return (
-    <div className={styles.rowWrap} data-player-menu-root={menuKey}>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`${styles.rowButton} ${rowClass}`}
-        aria-expanded={menuOpen}
-        aria-haspopup="menu"
-        aria-controls={panelId}
-        onClick={onToggleMenu}
-      >
-        <div className={styles.avatarWrap}>
-          {src ? (
-            <img className={avatarClass} src={src} alt="" />
-          ) : (
-            <div className={avatarClass} aria-hidden />
-          )}
-          {onlineClientId != null ? <span className={styles.dot} aria-hidden /> : null}
-        </div>
-        <div className={styles.meta}>
-          <span className={isDark ? `${styles.name} ${styles.nameSandbox}` : styles.name}>
-            {u.name}
-          </span>
-          <span className={isDark ? `${styles.rank} ${styles.rankSandbox}` : styles.rank}>
-            {t('REACT_ONLINE_PLAYERS_RANK', { rank: u.ranking })}
-          </span>
-        </div>
-        <span className={styles.rowChevron} aria-hidden>
-          ▾
-        </span>
-      </button>
-
-      {menuOpen && menuPos
-        ? createPortal(
-            <ul
-              id={`menu-${menuKey}`}
-              className={menuClass}
-              role="menu"
-              style={{
-                position: 'fixed',
-                top: menuPos.top,
-                right: menuPos.right,
-              }}
-            >
-              <li role="none">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={styles.menuItem}
-                  onClick={() => {
-                    onCloseMenu();
-                    navigate(`/profile/${u.userId}`);
-                  }}
-                >
-                  {t('BUTTON_SHOW_PROFILE')}
-                </button>
-              </li>
-              <li role="none">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={styles.menuItem}
-                  onClick={() => {
-                    onCloseMenu();
-                    navigate(`/message/${u.userId}`);
-                  }}
-                >
-                  {t('BUTTON_SEND_MESSAGE')}
-                </button>
-              </li>
-              {showInvite ? (
-                <li role="none">
-                  <button type="button" role="menuitem" className={styles.menuItem} onClick={onInvite}>
-                    {t('BUTTON_INVITE')}
-                  </button>
-                </li>
-              ) : null}
-              {isAdmin ? (
-                <li role="none">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`${styles.menuItem} ${u.roleId === 1 ? styles.menuItemWarn : styles.menuItemDanger}`}
-                    onClick={() => {
-                      onCloseMenu();
-                      onBanToggle();
-                    }}
-                  >
-                    {u.roleId === 1 ? t('PROFILE_UNBAN_USER') : t('PROFILE_BAN_USER')}
-                  </button>
-                </li>
-              ) : null}
-            </ul>,
-            document.body,
-          )
-        : null}
+    <div className={styles.rowWrap}>
+      <DropdownMenu
+        fullWidth
+        open={menuOpen}
+        onOpenChange={onOpenChange}
+        portal
+        placement="bottom-end"
+        items={items}
+        renderTrigger={({ ref, ...a11y }) => (
+          <button ref={ref} type="button" className={`${styles.rowButton} ${rowClass}`} {...a11y}>
+            <div className={styles.avatarWrap}>
+              {src ? <img className={avatarClass} src={src} alt="" /> : <div className={avatarClass} aria-hidden />}
+              {onlineClientId != null ? <span className={styles.dot} aria-hidden /> : null}
+            </div>
+            <div className={styles.meta}>
+              <span className={isDark ? `${styles.name} ${styles.nameSandbox}` : styles.name}>{u.name}</span>
+              <span className={isDark ? `${styles.rank} ${styles.rankSandbox}` : styles.rank}>
+                {t('REACT_ONLINE_PLAYERS_RANK', { rank: u.ranking })}
+              </span>
+            </div>
+            <span className={styles.rowChevron} aria-hidden>
+              ▾
+            </span>
+          </button>
+        )}
+      />
     </div>
   );
 }
@@ -500,16 +387,13 @@ type OnlinePlayerRowProps = {
   isSelf: boolean;
   myClientId: number;
   menuOpen: boolean;
-  menuKey: string;
-  onToggleMenu: () => void;
-  menuClass: string;
+  onOpenChange: (open: boolean) => void;
   friendUserIds: Set<number>;
   pendingSentUserIds: Set<number>;
   friendBusy: boolean;
   isAdmin: boolean;
   serverConfig: ServerConfig | null;
   navigate: ReturnType<typeof useNavigate>;
-  onCloseMenu: () => void;
   onInvite: () => void;
   onSelfPlay: () => void;
   onPlaySnapshot: () => void;
@@ -523,16 +407,13 @@ function OnlinePlayerRow({
   isSelf,
   myClientId,
   menuOpen,
-  menuKey,
-  onToggleMenu,
-  menuClass,
+  onOpenChange,
   friendUserIds,
   pendingSentUserIds,
   friendBusy,
   isAdmin,
   serverConfig,
   navigate,
-  onCloseMenu,
   onInvite,
   onSelfPlay,
   onPlaySnapshot,
@@ -540,9 +421,6 @@ function OnlinePlayerRow({
   onBanToggle,
 }: OnlinePlayerRowProps) {
   const { t } = useTranslation();
-  const panelId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
 
   const u = row.user;
   const src = resolveAvatarUrl(u.avatarFile, serverConfig);
@@ -558,165 +436,106 @@ function OnlinePlayerRow({
   const requestPending = pendingSentUserIds.has(u.userId);
   const showInvite = !isSelf && row.clientId !== myClientId;
 
-  useEffect(() => {
-    if (menuOpen && triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setMenuPos({
-        top: rect.bottom - 4,
-        right: window.innerWidth - rect.right,
+  const items: DropdownMenuItem[] = [
+    {
+      id: 'profile',
+      label: t('BUTTON_SHOW_PROFILE'),
+      onSelect: () => navigate(`/profile/${u.userId}`),
+    },
+  ];
+  if (!isSelf) {
+    items.push({
+      id: 'message',
+      label: t('BUTTON_SEND_MESSAGE'),
+      onSelect: () => navigate(`/message/${u.userId}`),
+    });
+  }
+  if (isSelf) {
+    items.push(
+      {
+        id: 'self-play',
+        label: t('REACT_MENU_SELF_PLAY'),
+        onSelect: onSelfPlay,
+      },
+      {
+        id: 'snapshot',
+        label: t('REACT_MENU_PLAY_SNAPSHOT', 'Play from shared state'),
+        onSelect: onPlaySnapshot,
+      },
+    );
+  }
+  if (!isSelf && showInvite) {
+    items.push({
+      id: 'invite',
+      label: t('BUTTON_INVITE'),
+      onSelect: onInvite,
+    });
+  }
+  if (!isSelf) {
+    if (isFriend) {
+      items.push({
+        id: 'friend-status',
+        label: t('REACT_FRIEND_STATUS_FRIENDS'),
+        disabled: true,
+      });
+    } else if (requestPending) {
+      items.push({
+        id: 'friend-pending',
+        label: t('REACT_FRIEND_REQUEST_PENDING'),
+        disabled: true,
+      });
+    } else {
+      items.push({
+        id: 'add-friend',
+        label: t('REACT_ADD_TO_FRIEND'),
+        disabled: friendBusy,
+        onSelect: onSendFriendRequest,
       });
     }
-  }, [menuOpen]);
-
-  useEffect(() => {
-    if (!menuOpen) {
-      setMenuPos(null);
-    }
-  }, [menuOpen]);
+  }
+  if (isAdmin && !isSelf) {
+    items.push({
+      id: 'ban',
+      label: u.roleId === 1 ? t('PROFILE_UNBAN_USER') : t('PROFILE_BAN_USER'),
+      tone: u.roleId === 1 ? 'warn' : 'danger',
+      onSelect: onBanToggle,
+    });
+  }
 
   return (
-    <div className={styles.rowWrap} data-player-menu-root={menuKey}>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={`${styles.rowButton} ${rowClass}`}
-        aria-expanded={menuOpen}
-        aria-haspopup="menu"
-        aria-controls={panelId}
-        onClick={onToggleMenu}
-      >
-        <div className={styles.avatarWrap}>
-          {src ? (
-            <img className={avatarClass} src={src} alt="" />
-          ) : (
-            <div className={avatarClass} aria-hidden />
-          )}
-          <span className={styles.dot} aria-hidden />
-        </div>
-        <div className={styles.meta}>
-          <span className={isDark ? `${styles.name} ${styles.nameSandbox}` : styles.name}>
-            {u.name}
-            {isSelf ? (
-              <span className={isDark ? `${styles.you} ${styles.youSandbox}` : styles.you}>
-                {t('REACT_ONLINE_PLAYERS_YOU')}
+    <div className={styles.rowWrap}>
+      <DropdownMenu
+        fullWidth
+        open={menuOpen}
+        onOpenChange={onOpenChange}
+        portal
+        placement="bottom-end"
+        items={items}
+        renderTrigger={({ ref, ...a11y }) => (
+          <button ref={ref} type="button" className={`${styles.rowButton} ${rowClass}`} {...a11y}>
+            <div className={styles.avatarWrap}>
+              {src ? <img className={avatarClass} src={src} alt="" /> : <div className={avatarClass} aria-hidden />}
+              <span className={styles.dot} aria-hidden />
+            </div>
+            <div className={styles.meta}>
+              <span className={isDark ? `${styles.name} ${styles.nameSandbox}` : styles.name}>
+                {u.name}
+                {isSelf ? (
+                  <span className={isDark ? `${styles.you} ${styles.youSandbox}` : styles.you}>
+                    {t('REACT_ONLINE_PLAYERS_YOU')}
+                  </span>
+                ) : null}
               </span>
-            ) : null}
-          </span>
-          <span className={isDark ? `${styles.rank} ${styles.rankSandbox}` : styles.rank}>
-            {t('REACT_ONLINE_PLAYERS_RANK', { rank: u.ranking })}
-          </span>
-        </div>
-        <span className={styles.rowChevron} aria-hidden>
-          ▾
-        </span>
-      </button>
-
-      {menuOpen && menuPos
-        ? createPortal(
-            <ul
-              id={`menu-${menuKey}`}
-              className={menuClass}
-              role="menu"
-              style={{
-                position: 'fixed',
-                top: menuPos.top,
-                right: menuPos.right,
-              }}
-            >
-              <li role="none">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className={styles.menuItem}
-                  onClick={() => {
-                    onCloseMenu();
-                    navigate(`/profile/${u.userId}`);
-                  }}
-                >
-                  {t('BUTTON_SHOW_PROFILE')}
-                </button>
-              </li>
-              {!isSelf ? (
-                <li role="none">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={styles.menuItem}
-                    onClick={() => {
-                      onCloseMenu();
-                      navigate(`/message/${u.userId}`);
-                    }}
-                  >
-                    {t('BUTTON_SEND_MESSAGE')}
-                  </button>
-                </li>
-              ) : null}
-              {isSelf ? (
-                <>
-                  <li role="none">
-                    <button type="button" role="menuitem" className={styles.menuItem} onClick={onSelfPlay}>
-                      {t('REACT_MENU_SELF_PLAY')}
-                    </button>
-                  </li>
-                  <li role="none">
-                    <button type="button" role="menuitem" className={styles.menuItem} onClick={onPlaySnapshot}>
-                      {t('REACT_MENU_PLAY_SNAPSHOT', 'Play from shared state')}
-                    </button>
-                  </li>
-                </>
-              ) : null}
-              {!isSelf && showInvite ? (
-                <li role="none">
-                  <button type="button" role="menuitem" className={styles.menuItem} onClick={onInvite}>
-                    {t('BUTTON_INVITE')}
-                  </button>
-                </li>
-              ) : null}
-              {!isSelf ? (
-                <li role="none">
-                  {isFriend ? (
-                    <button type="button" role="menuitem" className={styles.menuItem} disabled>
-                      {t('REACT_FRIEND_STATUS_FRIENDS')}
-                    </button>
-                  ) : requestPending ? (
-                    <button type="button" role="menuitem" className={styles.menuItem} disabled>
-                      {t('REACT_FRIEND_REQUEST_PENDING')}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className={styles.menuItem}
-                      disabled={friendBusy}
-                      onClick={() => {
-                        onCloseMenu();
-                        onSendFriendRequest();
-                      }}
-                    >
-                      {t('REACT_ADD_TO_FRIEND')}
-                    </button>
-                  )}
-                </li>
-              ) : null}
-              {isAdmin && !isSelf ? (
-                <li role="none">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`${styles.menuItem} ${u.roleId === 1 ? styles.menuItemWarn : styles.menuItemDanger}`}
-                    onClick={() => {
-                      onCloseMenu();
-                      onBanToggle();
-                    }}
-                  >
-                    {u.roleId === 1 ? t('PROFILE_UNBAN_USER') : t('PROFILE_BAN_USER')}
-                  </button>
-                </li>
-              ) : null}
-            </ul>,
-            document.body,
-          )
-        : null}
+              <span className={isDark ? `${styles.rank} ${styles.rankSandbox}` : styles.rank}>
+                {t('REACT_ONLINE_PLAYERS_RANK', { rank: u.ranking })}
+              </span>
+            </div>
+            <span className={styles.rowChevron} aria-hidden>
+              ▾
+            </span>
+          </button>
+        )}
+      />
     </div>
   );
 }

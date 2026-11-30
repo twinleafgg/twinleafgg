@@ -11,6 +11,7 @@ import {
   type ForestLayout,
   type LayoutNode,
 } from './parentMapLayout';
+import { TextField } from '../components/ui/TextField';
 import styles from './ParentPage.module.css';
 
 const SUPER_TYPE_FILTERS: { value: SuperType; label: string }[] = [
@@ -211,8 +212,9 @@ export function ParentPage() {
               );
             })}
           </div>
-          <input
-            className={styles.search}
+          <TextField
+            id="parent-search"
+            rootClassName={styles.searchField}
             type="search"
             placeholder="Filter (e.g. Ultra Ball)"
             value={searchInput}

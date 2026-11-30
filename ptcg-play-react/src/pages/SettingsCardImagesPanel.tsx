@@ -10,6 +10,7 @@ import {
   applyCustomCardImagesUrl,
   applyNightlyCardImagesUrl,
 } from '../settings/cardImagesApply';
+import { TextField } from '../components/ui/TextField';
 import styles from './SettingsPage.module.css';
 
 export function SettingsCardImagesPanel() {
@@ -119,35 +120,29 @@ export function SettingsCardImagesPanel() {
       <section className={styles.imagesSection}>
         <h2 className={styles.sectionTitle}>{t('PROFILE_CARD_IMAGES_SECTION')}</h2>
         <p className={styles.hint}>{t('PROFILE_CARD_IMAGES_DESCRIPTION')}</p>
-        <div className={styles.inputBlock}>
-          <label htmlFor="settings-card-images-json-url">{t('LABEL_JSON_URL')}</label>
-          <input
-            id="settings-card-images-json-url"
-            type="url"
-            className={styles.textInput}
-            value={jsonUrl}
-            onChange={(e) => setJsonUrl(e.target.value)}
-            disabled={disabled}
-            required
-          />
-        </div>
+        <TextField
+          id="settings-card-images-json-url"
+          label={t('LABEL_JSON_URL')}
+          type="url"
+          value={jsonUrl}
+          onChange={(e) => setJsonUrl(e.target.value)}
+          disabled={disabled}
+          required
+        />
       </section>
 
       {isAdmin ? (
         <section className={styles.imagesSection}>
           <h2 className={styles.sectionTitle}>{t('PROFILE_NIGHTLY_IMAGES_SECTION')}</h2>
           <p className={styles.hint}>{t('PROFILE_NIGHTLY_IMAGES_DESCRIPTION')}</p>
-          <div className={styles.inputBlock}>
-            <label htmlFor="settings-nightly-images-json-url">{t('LABEL_JSON_URL')}</label>
-            <input
-              id="settings-nightly-images-json-url"
-              type="url"
-              className={styles.textInput}
-              value={nightlyImagesJsonUrl}
-              onChange={(e) => setNightlyImagesJsonUrl(e.target.value)}
-              disabled={disabled}
-            />
-          </div>
+          <TextField
+            id="settings-nightly-images-json-url"
+            label={t('LABEL_JSON_URL')}
+            type="url"
+            value={nightlyImagesJsonUrl}
+            onChange={(e) => setNightlyImagesJsonUrl(e.target.value)}
+            disabled={disabled}
+          />
         </section>
       ) : null}
 

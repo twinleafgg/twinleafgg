@@ -1,90 +1,54 @@
 .button {
-  background: #548c5c;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border: 2px solid #6db578;
-  margin: 1rem auto;
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow:
-    0 0 0 1px rgba(15, 26, 12, 0.35),
-    0 8px 20px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+  margin: 1rem auto;
+  border: none;
+  border-radius: 4px 18px 4px 18px;
+  cursor: pointer;
+  background: #548c5c;
+  color: #fff;
+  text-shadow: none;
+  font-family: var(--tl-font-display, 'Orbitron', 'Urbanist', sans-serif);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: none;
   transition:
     transform 0.15s ease,
-    background 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  border-radius: 4px 22px 4px 22px;
-  font-family: 'Orbitron', 'Urbanist', sans-serif;
+    background 0.15s ease;
 }
 
 .button:hover:not(:disabled) {
   background: #5f9b68;
-  border-color: #86c790;
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 1px rgba(15, 26, 12, 0.3),
-    0 10px 22px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+  transform: translateY(-1px);
 }
 
 .button:active:not(:disabled) {
   transform: translateY(0);
   background: #467650;
-  border-color: #548c5c;
-  box-shadow:
-    0 0 0 1px rgba(15, 26, 12, 0.4),
-    0 4px 12px rgba(0, 0, 0, 0.4),
-    inset 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
 .inQueue {
   background: #1a2430;
-  border-color: rgba(62, 199, 201, 0.45);
   color: #fafafa;
-  text-shadow: none;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.35),
-    0 8px 20px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .inQueue:hover:not(:disabled) {
   background: #223040;
-  border-color: rgba(62, 199, 201, 0.7);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.35),
-    0 10px 22px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .button:disabled {
-  opacity: 0.42;
+  opacity: 1;
   transform: none;
   cursor: not-allowed;
-  background: #548c5c;
-  border-color: #6db578;
-  color: #fff;
-  text-shadow: none;
-  box-shadow:
-    0 0 0 1px rgba(15, 26, 12, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: #3d5f44;
+  color: rgba(255, 255, 255, 0.42);
 }
 
 .button:disabled:hover {
   transform: none;
-  box-shadow:
-    0 0 0 1px rgba(15, 26, 12, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }

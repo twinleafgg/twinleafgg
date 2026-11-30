@@ -56,23 +56,10 @@
   background: linear-gradient(#f0f1f3 65%, rgba(240, 241, 243, 0));
 }
 
-.search {
+.searchField {
   min-width: 180px;
   flex: 1 1 200px;
   max-width: 280px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid #ccc;
-  background: #fff;
-  color: #111;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.search:focus {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 1px;
-  border-color: #1d4ed8;
 }
 
 .setSelect {

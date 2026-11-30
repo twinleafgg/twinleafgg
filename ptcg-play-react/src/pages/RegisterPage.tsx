@@ -4,8 +4,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchLoginInfo } from '../api/authApi';
 import { ApiError, formatRegisterError } from '../api/apiError';
-import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
-import styles from './auth/AuthShell.module.css';
+import { ArenaAlert, ArenaButton, ArenaField, ArenaPanel } from '../components/arena';
+import { playSfx } from '../sfx';
+import { AuthPageShell } from './auth/AuthPageShell';
+import styles from './auth/AuthPage.module.css';
 
 export function RegisterPage() {
   const { t } = useTranslation();
@@ -13,14 +15,15 @@ export function RegisterPage() {
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [serverPassword, setServerPassword] = useState('');
   const [serverPasswordRequired, setServerPasswordRequired] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    playSfx('uiMenuslideLanding');
     let cancelled = false;
     void fetchLoginInfo()
       .then((config) => {
@@ -41,12 +44,18 @@ export function RegisterPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (password !== passwordConfirm) {
+      setError(t('VALIDATION_PASSWORD_MATCH'));
+      return;
+    }
+
     setLoading(true);
     try {
       await register(
         name.trim(),
         password,
-        email.trim(),
+        undefined,
         serverPasswordRequired ? serverPassword.trim() || undefined : undefined,
       );
       navigate('/login', { replace: true, state: { registered: true } });
@@ -60,84 +69,69 @@ export function RegisterPage() {
   }
 
   return (
-    <div className={styles.screen}>
-      <div className={styles.cornerTL} aria-hidden />
-      <div className={styles.cornerBR} aria-hidden />
-      <div className={styles.dots} aria-hidden />
-
-      <div className={styles.panel}>
-        <div className={styles.sunburstClip} aria-hidden>
-          <div className={styles.sunburst} />
+    <AuthPageShell>
+      <ArenaPanel className={styles.panel}>
+        <div className={styles.logoWrap}>
+          <img className={styles.logo} src="/tl-open-beta-sm.webp" alt="" />
+          <h1 className="tl-title">{t('REGISTER_BUTTON')}</h1>
         </div>
-        <div className={styles.inner}>
-          <div className={styles.logoWrap}>
-            <img className={styles.logo} src="/tl-open-beta-sm.webp" alt="" />
-            <h1 className={styles.title}>{t('REGISTER_TITLE')}</h1>
-          </div>
 
-          <form className={styles.form} onSubmit={onSubmit}>
-            <label className={styles.field}>
-              {t('REGISTER_NAME')}
-              <input
-                className={styles.input}
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="username"
-                required
-              />
-            </label>
+        <form className={styles.form} onSubmit={onSubmit}>
+          <ArenaField
+            id="register-name"
+            label={t('LOGIN_USERNAME')}
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="username"
+            required
+          />
 
-            <label className={styles.field}>
-              {t('LABEL_EMAIL')}
-              <input
-                className={styles.input}
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-              />
-            </label>
+          <ArenaField
+            id="register-password"
+            label={t('REGISTER_PASSWORD')}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
 
-            <label className={styles.field}>
-              {t('REGISTER_PASSWORD')}
-              <input
-                className={styles.input}
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-            </label>
+          <ArenaField
+            id="register-password-confirm"
+            label={t('REGISTER_PASSWORD_CONFIRM')}
+            type="password"
+            value={passwordConfirm}
+            onChange={(e) => setPasswordConfirm(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
 
-            {serverPasswordRequired ? (
-              <label className={styles.field}>
-                {t('REACT_REGISTER_SERVER_PASSWORD')}
-                <input
-                  className={styles.input}
-                  type="password"
-                  value={serverPassword}
-                  onChange={(e) => setServerPassword(e.target.value)}
-                  required
-                  autoComplete="off"
-                />
-              </label>
-            ) : null}
+          {serverPasswordRequired ? (
+            <ArenaField
+              id="register-server-password"
+              label={t('REACT_REGISTER_SERVER_PASSWORD')}
+              type="password"
+              value={serverPassword}
+              onChange={(e) => setServerPassword(e.target.value)}
+              autoComplete="off"
+              required
+            />
+          ) : null}
 
-            {error ? <p className={styles.error}>{error}</p> : null}
+          {error ? <ArenaAlert>{error}</ArenaAlert> : null}
 
-            <TwinleafCtaButton type="submit" variant="gold" fullWidth disabled={loading}>
-              {loading ? t('REACT_SUBMITTING') : t('REGISTER_BUTTON')}
-            </TwinleafCtaButton>
-          </form>
+          <ArenaButton type="submit" variant="gold" fullWidth disabled={loading}>
+            {loading ? t('REACT_SUBMITTING') : t('REGISTER_BUTTON')}
+          </ArenaButton>
 
           <p className={styles.footer}>
-            <Link to="/login">{t('REACT_BACK_TO_LOGIN')}</Link>
+            <Link className={styles.link} to="/login">
+              {t('LOGIN_SIGN_IN')}
+            </Link>
           </p>
-        </div>
-      </div>
-    </div>
+        </form>
+      </ArenaPanel>
+    </AuthPageShell>
   );
 }
