@@ -82,6 +82,8 @@ export interface DeckListEntry {
   deckBoxImagePath?: string;
   coinIdentifier?: string;
   coinImagePath?: string;
+  playmatIdentifier?: string;
+  playmatImagePath?: string;
   coverCard?: string;
   coverCrop?: { scale: number; x: number; y: number };
 }
@@ -108,6 +110,8 @@ export interface Deck {
   deckBoxImagePath?: string;
   coinIdentifier?: string;
   coinImagePath?: string;
+  playmatIdentifier?: string;
+  playmatImagePath?: string;
   coverCard?: string;
   coverCrop?: { scale: number; x: number; y: number };
 }

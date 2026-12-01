@@ -18,8 +18,6 @@ export const COIN_FLIP_RADIUS = 0.9;
 const COIN_THICKNESS = COIN_FLIP_RADIUS / 8;
 /** Sits on the board surface (cards are at {@link BOARD_3D_GRID_Y}). */
 const COIN_REST_Y = BOARD_3D_GRID_Y + COIN_THICKNESS / 2 + 0.04;
-/** World X offset from board center (between actives) — sits right of the twinleaf emblem. */
-const COIN_FLIP_X_OFFSET_FROM_CENTER = 7.25;
 
 /** Shared tails face for every custom coin. */
 export const COIN_BACK_IMAGE_PATH = 'twinleaf-coin-back.png';
@@ -79,11 +77,12 @@ export type CoinFlipSceneGraph = {
 };
 
 export function createCoinFlipSceneGraph(): CoinFlipSceneGraph {
-  const midX = (ZONE_POSITIONS.bottomPlayer.active.x + ZONE_POSITIONS.topPlayer.active.x) / 2;
+  // Align with the supporter column; Z on the board midline between actives.
+  const coinX = ZONE_POSITIONS.bottomPlayer.supporter.x;
   const midZ = (ZONE_POSITIONS.bottomPlayer.active.z + ZONE_POSITIONS.topPlayer.active.z) / 2;
 
   const root = new Group();
-  root.position.set(midX + COIN_FLIP_X_OFFSET_FROM_CENTER, COIN_REST_Y, midZ);
+  root.position.set(coinX, COIN_REST_Y, midZ);
   root.renderOrder = 2000;
 
   const coinOrientation = new Group();

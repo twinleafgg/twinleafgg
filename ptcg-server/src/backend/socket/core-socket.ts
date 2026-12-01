@@ -113,7 +113,7 @@ export class CoreSocket {
     response('ok', this.buildCoreInfo());
   }
 
-  private createGame(params: { deck: string[], gameSettings: GameSettings, clientId?: number, artworks?: { code: string; artworkId?: number }[], deckId?: number, sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string },
+  private createGame(params: { deck: string[], gameSettings: GameSettings, clientId?: number, artworks?: { code: string; artworkId?: number }[], deckId?: number, sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string, playmatImagePath?: string },
     response: Response<GameState>): void {
     const gameSettings = coerceGameSettings(params.gameSettings);
     // Validate that only admins can enable sandbox mode
@@ -133,7 +133,7 @@ export class CoreSocket {
       }
     }
 
-    const game = this.core.createGame(this.client, params.deck, gameSettings, invited, params.deckId, undefined, params.sleeveImagePath, params.deckBoxImagePath, params.coinImagePath);
+    const game = this.core.createGame(this.client, params.deck, gameSettings, invited, params.deckId, undefined, params.sleeveImagePath, params.deckBoxImagePath, params.coinImagePath, params.playmatImagePath);
     response('ok', CoreSocket.buildGameState(game, this.client));
   }
 
@@ -150,6 +150,8 @@ export class CoreSocket {
       secondDeckBoxImagePath?: string;
       coinImagePath?: string;
       secondCoinImagePath?: string;
+      playmatImagePath?: string;
+      secondPlaymatImagePath?: string;
     },
     response: Response<GameState>,
   ): void {
@@ -170,7 +172,9 @@ export class CoreSocket {
       params.deckBoxImagePath,
       params.secondDeckBoxImagePath,
       params.coinImagePath,
-      params.secondCoinImagePath
+      params.secondCoinImagePath,
+      params.playmatImagePath,
+      params.secondPlaymatImagePath
     );
     response('ok', CoreSocket.buildGameState(game, this.client));
   }

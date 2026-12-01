@@ -42,6 +42,9 @@ export class Deck extends BaseEntity {
   @Column({ nullable: true })
   public coinIdentifier?: string;
 
+  @Column({ nullable: true })
+  public playmatIdentifier?: string;
+
   /** Card fullName used as the Decks list tile cover art. */
   @Column({ type: 'varchar', length: 255, nullable: true })
   public coverCard?: string;

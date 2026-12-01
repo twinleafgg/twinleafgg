@@ -188,6 +188,8 @@ export function SelfPlayGameDialog({ open, onClose }: SelfPlayGameDialogProps) {
         deckRes2.deck.deckBoxImagePath,
         deckRes1.deck.coinImagePath,
         deckRes2.deck.coinImagePath,
+        deckRes1.deck.playmatImagePath,
+        deckRes2.deck.playmatImagePath,
       );
       showSnackbar(t('REACT_SELF_PLAY_SNACKBAR'));
       onClose();

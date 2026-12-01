@@ -59,8 +59,15 @@ import {
   BOARD3D_CARD_SLOT_BASE_WIDTH,
   BOARD3D_DROP_ZONE_TARGET_SCALE,
   BOARD_3D_BENCH_OUTLINE_COLOR,
-  BOARD_3D_CENTER_EMBLEM_Y,
+  BOARD3D_ACTIVE_SCALE,
+  BOARD3D_HAND_DRAG_SCALE,
+  BOARD3D_HAND_SCALE,
 } from './board3d-constants';
+import {
+  TWINLEAF_BOARD_CENTER_Z,
+  TWINLEAF_BOARD_MESH_H,
+  TWINLEAF_BOARD_MESH_W,
+} from './twinleafBoardLayout';
 import type { CardInfoPaneOptions } from '../../card-info/CardInfoPane';
 import type { Board3dGameActions } from './board3dGameActions';
 import { BoardInteractionService, type AbilityAnimationEvent, type AbilityFocusAnchor, type BasicEntranceAnimationEvent, type CoinFlipAnimationEvent, type DeckShuffleAnimationEvent } from '../BoardInteractionService';
@@ -76,7 +83,7 @@ import {
 } from './board3dMeshIdForPlayTarget';
 import { extraPlayableEvolutionCardIds } from '../evolutionTarget';
 import { DropZoneType } from './board-3d-drop-zone';
-import { getBenchPositions, ZONE_POSITIONS } from './board-3d-zone-positions';
+import { getBenchPositions, getPrizeSlotWorld, ZONE_POSITIONS } from './board-3d-zone-positions';
 import { isSharedStadiumMeshId, SHARED_STADIUM_MESH_IDS } from './dual-stadium.utils';
 import {
   cardCanAssembleLegendFromHand,
@@ -185,7 +192,6 @@ export class Board3dController {
 
   // Board elements (legacy canvas mode only; R3F uses Board3dStaticScene)
   private boardMesh?: Mesh;
-  private boardCenterOverlay?: Mesh;
 
   // Per-zone outlines (always visible, independent of drop zones)
   private otherSpotOutlines: Group[] = [];
@@ -818,7 +824,8 @@ export class Board3dController {
       let koGhostPlan: ReturnType<typeof planTransition> | null = null;
       let koGhostSteps: TransitionStep[] = [];
       const upcomingSnapshot = this.captureBoardSnapshot(props);
-      if (prevSnapshot && upcomingSnapshot) {
+      // Seat swap (switch-sides): snap both sides immediately — no flights.
+      if (!seatChanged && prevSnapshot && upcomingSnapshot) {
         const showCards = this.collectShowCardsReveals(props);
         koGhostPlan = planTransition(prevSnapshot, upcomingSnapshot, {
           preFlownCardIds: new Set(this.localTrainerFlights.keys()),
@@ -830,9 +837,7 @@ export class Board3dController {
         });
         koGhostPlan.showCardsById = showCards.byId;
         koGhostPlan.showCardsSourcePlayerById = showCards.sourcePlayerById;
-        koGhostSteps = seatChanged
-          ? this.stepsWithoutHandOrigins(koGhostPlan.steps)
-          : koGhostPlan.steps;
+        koGhostSteps = koGhostPlan.steps;
         if (koGhostSteps.some((s) => s.kind === 'boardGhostToPile')) {
           this.onKoSequenceActiveChange?.(true);
         }
@@ -899,7 +904,14 @@ export class Board3dController {
       if (options.isStale()) {
         return;
       }
-      await this.commitFrame();
+      if (seatChanged) {
+        this.lastBottomHandSignature = '';
+        this.lastTopHandSignature = '';
+        await this.commitFrame();
+        await this.syncHandRows(true);
+      } else {
+        await this.commitFrame();
+      }
     } finally {
       frame.gates.forEach((settle) => settle());
     }
@@ -1529,13 +1541,15 @@ export class Board3dController {
 
   private initCamera(): void {
     const canvas = this.canvasEl;
-    const aspect = canvas.clientWidth / canvas.clientHeight;
+    const width = Math.max(canvas.clientWidth, 1);
+    const height = Math.max(canvas.clientHeight, 1);
+    const aspect = width / height;
 
     // Calculate initial perspective
     this.isUpsideDown = this.topPlayer?.id === this.clientId;
 
-    // Get camera configuration based on aspect ratio
-    const cameraConfig = getCameraConfig(aspect, this.isUpsideDown);
+    // Twinleaf continuous framing from viewport size
+    const cameraConfig = getCameraConfig(width, height, this.isUpsideDown);
 
     this.camera = new PerspectiveCamera(cameraConfig.fov, aspect, 0.1, 2000);
     this.camera.position.set(
@@ -1575,8 +1589,8 @@ export class Board3dController {
   }
 
   private async createBoardAsync(): Promise<void> {
-    // Create board surface geometry
-    const boardGeometry = new PlaneGeometry(70, 50);
+    // Twinleaf square board surface
+    const boardGeometry = new PlaneGeometry(TWINLEAF_BOARD_MESH_W, TWINLEAF_BOARD_MESH_H);
 
     // Load black grid texture
     // const boardTexture = await this.assetLoader.loadBoardGridTexture();
@@ -1591,35 +1605,11 @@ export class Board3dController {
 
     this.boardMesh = new Mesh(boardGeometry, boardMaterial);
     this.boardMesh.rotation.x = -Math.PI / 2; // Make it horizontal
-    this.boardMesh.position.z = 12;
+    this.boardMesh.position.z = TWINLEAF_BOARD_CENTER_Z;
     this.boardMesh.receiveShadow = false;
+    // Visual mat lives in Board3dStaticScene (per-player playmat halves); keep this for layout/legacy.
+    this.boardMesh.visible = false;
     this.scene.add(this.boardMesh);
-
-    // Twinleaf emblem at true midfield (midpoint between bottom and top active rows)
-    const centerTexture = await this.assetLoader.loadBoardCenterTexture();
-    const emblemSize = Board3dController.BOARD_CENTER_EMBLEM_SIZE;
-    const centerGeometry = new PlaneGeometry(emblemSize, emblemSize);
-    const centerMaterial = new MeshBasicMaterial({
-      map: centerTexture,
-      transparent: true,
-      depthTest: true,
-      depthWrite: false,
-      side: DoubleSide,
-      toneMapped: false,
-      alphaTest: 0.02,
-    });
-
-    this.boardCenterOverlay = new Mesh(centerGeometry, centerMaterial);
-    this.boardCenterOverlay.rotation.x = -Math.PI / 2;
-    this.boardCenterOverlay.rotation.z = Math.PI;
-    this.boardCenterOverlay.scale.x = -1;
-
-    const midX = (ZONE_POSITIONS.bottomPlayer.active.x + ZONE_POSITIONS.topPlayer.active.x) / 2;
-    const midZ = (ZONE_POSITIONS.bottomPlayer.active.z + ZONE_POSITIONS.topPlayer.active.z) / 2;
-    this.boardCenterOverlay.position.set(midX, BOARD_3D_CENTER_EMBLEM_Y, midZ);
-    this.boardCenterOverlay.renderOrder = 50;
-    this.boardCenterOverlay.receiveShadow = false;
-    this.scene.add(this.boardCenterOverlay);
 
     // Add 1-unit grid overlay (same thickness as slot outlines, half opacity)
     this.createBoardGrid();
@@ -1629,8 +1619,6 @@ export class Board3dController {
 
   /** Grid height - below cards (0.1) so grid appears underneath */
   private static readonly BOARD_GRID_Y = 0.1;
-  /** Diameter in world units — ~fit between active rows with margin */
-  private static readonly BOARD_CENTER_EMBLEM_SIZE = 7;
 
   /**
    * Create a 1-unit grid overlay on the board surface.
@@ -1643,9 +1631,9 @@ export class Board3dController {
 
     const t = Board3dController.BENCH_OUTLINE_THICKNESS;
     const y = Board3dController.BOARD_GRID_Y;
-    const boardW = 70;
-    const boardH = 50;
-    const boardCenterZ = 12;
+    const boardW = TWINLEAF_BOARD_MESH_W;
+    const boardH = TWINLEAF_BOARD_MESH_H;
+    const boardCenterZ = TWINLEAF_BOARD_CENTER_Z;
     const minX = -boardW / 2;
     const maxX = boardW / 2;
     const minZ = boardCenterZ - boardH / 2;
@@ -1777,7 +1765,7 @@ export class Board3dController {
       this.postProcessingService.setSize(width, height);
     }
 
-    const cameraConfig = getCameraConfig(aspect, this.isUpsideDown);
+    const cameraConfig = getCameraConfig(width, height, this.isUpsideDown);
 
     this.camera.position.set(
       cameraConfig.position.x,
@@ -1795,7 +1783,9 @@ export class Board3dController {
    */
   private updatePerspective(): void {
     const wasUpsideDown = this.isUpsideDown;
-    this.isUpsideDown = this.topPlayer?.id === this.clientId;
+    // Replays flip by swapping seats only (Angular sticky camera). Keep upright.
+    this.isUpsideDown =
+      this.gameState?.replay != null ? false : this.topPlayer?.id === this.clientId;
 
     // Only update camera if perspective changed
     if (wasUpsideDown !== this.isUpsideDown) {
@@ -2023,25 +2013,20 @@ export class Board3dController {
     // Stadium (single shared slot)
     this.addSpotOutline(ZONE_POSITIONS.stadium, w, h);
 
-    // Active, supporter, deck, discard (each player)
+    // Active (BOARD3D_ACTIVE_SCALE), supporter, deck, discard (each player)
     for (const position of ['bottomPlayer', 'topPlayer'] as const) {
       const zp = ZONE_POSITIONS[position];
-      this.addSpotOutline(zp.active, w, h);
+      this.addSpotOutline(zp.active, w * BOARD3D_ACTIVE_SCALE, h * BOARD3D_ACTIVE_SCALE);
       this.addSpotOutline(zp.supporter, w, h);
       this.addSpotOutline(zp.deck, w, h);
       this.addSpotOutline(zp.discard, w, h);
       this.addSpotOutline(zp.lostZone, w, h);
     }
 
-    // Prize slots (6 per player, 2x3 grid - match board-3d-prize.service layout)
-    for (const basePos of [ZONE_POSITIONS.bottomPlayer.prizes, ZONE_POSITIONS.topPlayer.prizes]) {
+    // Prize slots — Twinleaf per-slot formulas
+    for (const seat of ['bottomPlayer', 'topPlayer'] as const) {
       for (let i = 0; i < 6; i++) {
-        const row = Math.floor(i / 2);
-        const col = i % 2;
-        const offsetX = (col - 0.5) * 3;
-        const offsetZ = (row - 1) * 4;
-        const pos = new Vector3(basePos.x + offsetX, basePos.y, basePos.z + offsetZ);
-        this.addSpotOutline(pos, w, h);
+        this.addSpotOutline(getPrizeSlotWorld(seat, i), w, h);
       }
     }
   }
@@ -2436,7 +2421,7 @@ export class Board3dController {
     }
 
     const canvasRect = this.canvasEl.getBoundingClientRect();
-    // Exact card silhouette (Active 1.5 / Bench 1.0 via mesh world scale); no screen pad.
+    // Exact card silhouette via mesh world scale; no screen pad.
     return projectCardFaceToScreenAnchor(cardMesh, this.camera, canvasRect, 0);
   }
 
@@ -2607,15 +2592,14 @@ export class Board3dController {
     /** Matches {@link BOARD3D_PLAYER_HAND_Z} / player hand row. */
     const handPlayFlightStartZ = BOARD3D_PLAYER_HAND_Z;
     /** Matches retained drag scale when {@link Board3dInteractionService} uses hand play flight. */
-    const handPlayFlightInitialScale = 1.3;
+    const handPlayFlightInitialScale = BOARD3D_HAND_DRAG_SCALE;
 
     const targetWorld = group.position.clone();
     targetWorld.y = Math.max(targetWorld.y, 0.08);
 
     const isTopPlayer = meshId.startsWith('topPlayer_');
     const endRotationY = isTopPlayer ? Math.PI : 0;
-    const isActive = meshId.endsWith('_active');
-    const endScale = isActive ? 1.5 : 1.0;
+    const endScale = meshId.endsWith('_active') ? BOARD3D_ACTIVE_SCALE : 1.0;
 
     gsap.killTweensOf(group.position);
     gsap.killTweensOf(group.rotation);
@@ -2691,8 +2675,7 @@ export class Board3dController {
     deckStart.y +=
       Math.max(0, deckCountAfter) * Board3dStackService.STACK_HEIGHT_INCREMENT + 0.35;
 
-    const isActive = meshId.endsWith('_active');
-    const endScale = isActive ? 1.5 : 1.0;
+    const endScale = meshId.endsWith('_active') ? BOARD3D_ACTIVE_SCALE : 1.0;
     const endRotationY = isTopPlayer ? Math.PI : 0;
     const card = group.userData?.cardData as Card | undefined;
     const cardList = group.userData?.cardList as PokemonCardList | undefined;
@@ -2749,7 +2732,7 @@ export class Board3dController {
         }
 
         // Animate an independent card, leaving the actual slot mesh hidden until the drop lands.
-        flightCard = new Board3dCard(cardBack, cardBack, deckStart, isTopPlayer ? 180 : 0, 1.1, mask);
+        flightCard = new Board3dCard(cardBack, cardBack, deckStart, isTopPlayer ? 180 : 0, BOARD3D_HAND_SCALE, mask);
         const flightGroup = flightCard.getGroup();
         flightGroup.userData.cardData = card;
         flightGroup.userData.cardList = cardList;
@@ -2856,13 +2839,14 @@ export class Board3dController {
   ): void {
     this.beginHandPlayFlightHiddenMeshes([meshId]);
 
-    const aspect = this.canvasEl.clientWidth / Math.max(this.canvasEl.clientHeight, 1);
-    const stageCenter = getDrawFlightStageCenterWorld(aspect, this.isUpsideDown);
+    const width = this.canvasEl.clientWidth;
+    const height = Math.max(this.canvasEl.clientHeight, 1);
+    const stageCenter = getDrawFlightStageCenterWorld(width, height, this.isUpsideDown);
     const targetWorld = boardCard.getGroup().position.clone();
     targetWorld.y = Math.max(targetWorld.y, 0.08);
     const isTopPlayer = meshId.startsWith('topPlayer_');
     const endRotationY = isTopPlayer ? Math.PI : 0;
-    const startPosition = new Vector3(stageCenter.x, 0.15, 30);
+    const startPosition = new Vector3(stageCenter.x, 0.15, BOARD3D_PLAYER_HAND_Z);
 
     let disposed = false;
     const finish = (topHalf: Board3dCard | null, bottomHalf: Board3dCard | null): void => {
@@ -3537,7 +3521,7 @@ export class Board3dController {
         : getBenchPositions(this.bottomPlayer.bench.length, PlayerType.BOTTOM_PLAYER)[
             slotTarget.index
           ].clone();
-    const endScale = slotTarget.slot === SlotType.ACTIVE ? 1.5 : 1.0;
+    const endScale = slotTarget.slot === SlotType.ACTIVE ? BOARD3D_ACTIVE_SCALE : 1.0;
     const endRotationY = 0;
     // Prefer drag landing when it matches the reserved slot type; otherwise use slot position
     // (rapid Active-phase clicks must not both fly to Active).
@@ -3716,12 +3700,12 @@ export class Board3dController {
     topHalf.setOutline(false);
     bottomHalf.setOutline(false);
 
-    const aspect = this.canvasEl.clientWidth / Math.max(this.canvasEl.clientHeight, 1);
-    const stageCenter = getDrawFlightStageCenterWorld(aspect, this.isUpsideDown);
+    const width = this.canvasEl.clientWidth;
+    const height = Math.max(this.canvasEl.clientHeight, 1);
+    const stageCenter = getDrawFlightStageCenterWorld(width, height, this.isUpsideDown);
     const benchPositions = getBenchPositions(
       this.bottomPlayer.bench.length,
       PlayerType.BOTTOM_PLAYER,
-      aspect,
     );
     const targetWorld = benchPositions[playTarget.index]?.clone() ?? new Vector3();
     targetWorld.y = Math.max(targetWorld.y, 0.08);

@@ -2,12 +2,15 @@ import { Vector3 } from 'three';
 import {
   ZONE_POSITIONS,
   ORIGINAL_BENCH_POSITIONS,
-  MOBILE_ZONE_POSITIONS,
-  MOBILE_ORIGINAL_BENCH_POSITIONS
+  getPrizeSlotWorld,
 } from './board-3d-zone-positions';
+import { BOARD3D_DROP_ZONE_SNAP_DISTANCE } from './board3d-constants';
+import { BOARD3D_CARD_WIDTH } from './board3dCardShared';
+import { HAND_DRAW_STAGE_SCALE } from './services/board-3d-animation.service';
+import { computeTwinleafCameraPose, type TwinleafCameraPose } from './twinleafBoardMetrics';
 
 /**
- * Camera configuration for a specific aspect ratio preset
+ * Camera configuration for Twinleaf continuous framing
  */
 export interface CameraConfig {
   /** Field of view in degrees */
@@ -32,6 +35,8 @@ export interface ZonePositions {
     deck: Vector3;
     discard: Vector3;
     lostZone: Vector3;
+    deckBox?: Vector3;
+    hand?: Vector3;
   };
   topPlayer: {
     active: Vector3;
@@ -42,6 +47,8 @@ export interface ZonePositions {
     deck: Vector3;
     discard: Vector3;
     lostZone: Vector3;
+    deckBox?: Vector3;
+    hand?: Vector3;
   };
 }
 
@@ -54,7 +61,7 @@ export interface OriginalBenchPositions {
 }
 
 /**
- * Complete board configuration for a specific aspect ratio
+ * Complete board configuration (zones are Twinleaf-invariant; camera is continuous).
  */
 export interface Board3dConfig {
   camera: CameraConfig;
@@ -64,58 +71,9 @@ export interface Board3dConfig {
 }
 
 /**
- * Aspect ratio category
+ * Aspect ratio category — retained for callers; Twinleaf framing no longer branches on it.
  */
 export type AspectRatioCategory = 'widescreen' | 'standard' | 'mobile';
-
-/**
- * Widescreen preset (aspect >= 1.6)
- * Covers 16:9 (≈1.78) and 16:10 (≈1.6)
- */
-/**
- * Camera pull-back (~6%) so the playfield reads smaller and leaves margin for the
- * opponent hand row above the far bench. lookAt.z lowered to sit the board lower.
- */
-const WIDESCREEN_CONFIG: Board3dConfig = {
-  camera: {
-    fov: 31,
-    position: { x: 0, y: 50.35, z: 37.1 },
-    lookAt: { x: 0, y: 0, z: 15.5 }
-  },
-  zonePositions: ZONE_POSITIONS,
-  originalBenchPositions: ORIGINAL_BENCH_POSITIONS,
-  snapDistance: 3.5
-};
-
-/**
- * Standard preset (0.8 <= aspect < 1.6)
- * Covers 4:3 (≈1.33), square (1.0), and narrower screens
- */
-const STANDARD_CONFIG: Board3dConfig = {
-  camera: {
-    fov: 31,
-    position: { x: 0, y: 63.6, z: 47.7 },
-    lookAt: { x: 0, y: 0, z: 15.5 }
-  },
-  zonePositions: ZONE_POSITIONS,
-  originalBenchPositions: ORIGINAL_BENCH_POSITIONS,
-  snapDistance: 3.5
-};
-
-/**
- * Mobile preset (aspect < 0.8)
- * Covers 9:16 (≈0.56) and other portrait mobile orientations
- */
-const MOBILE_CONFIG: Board3dConfig = {
-  camera: {
-    fov: 31,
-    position: { x: 0, y: 63.6, z: 47.7 },
-    lookAt: { x: 0, y: 0, z: 15.5 }
-  },
-  zonePositions: MOBILE_ZONE_POSITIONS,
-  originalBenchPositions: MOBILE_ORIGINAL_BENCH_POSITIONS,
-  snapDistance: 3.5
-};
 
 /**
  * Determine the aspect ratio category based on aspect ratio value
@@ -133,86 +91,104 @@ export function getAspectRatioCategory(aspect: number): AspectRatioCategory {
 }
 
 /**
- * Get the board configuration for a specific aspect ratio
- * @param aspect Aspect ratio (width / height)
- * @returns Board configuration for the aspect ratio
+ * Board config for a viewport. Zones are fixed Twinleaf layout; camera uses
+ * Twinleaf updateBoardTransform sizing when width/height are provided.
  */
-export function getBoardConfig(aspect: number): Board3dConfig {
-  const category = getAspectRatioCategory(aspect);
-
-  switch (category) {
-    case 'widescreen':
-      return WIDESCREEN_CONFIG;
-    case 'standard':
-      return STANDARD_CONFIG;
-    case 'mobile':
-      return MOBILE_CONFIG;
-    default:
-      return STANDARD_CONFIG;
+export function getBoardConfig(
+  aspectOrWidth: number,
+  height?: number,
+): Board3dConfig {
+  let camera: TwinleafCameraPose;
+  if (height !== undefined && height > 0) {
+    camera = computeTwinleafCameraPose(aspectOrWidth, height, false);
+  } else {
+    // Legacy: aspect-only callers — synthesize a 1080p-tall viewport from aspect.
+    const h = 1080;
+    const w = Math.max(1, aspectOrWidth) * h;
+    camera = computeTwinleafCameraPose(w, h, false);
   }
+
+  return {
+    camera,
+    zonePositions: ZONE_POSITIONS,
+    originalBenchPositions: ORIGINAL_BENCH_POSITIONS,
+    snapDistance: BOARD3D_DROP_ZONE_SNAP_DISTANCE,
+  };
 }
 
 /**
- * Get camera configuration for a specific aspect ratio
- * @param aspect Aspect ratio (width / height)
- * @param isUpsideDown Whether the camera should be flipped (for opposite player perspective)
- * @returns Camera configuration with Z position adjusted for perspective
+ * Get camera configuration for a viewport (Twinleaf continuous framing).
+ * Prefer passing canvas width/height; aspect-only still works via 1080p synthesis.
  */
-export function getCameraConfig(aspect: number, isUpsideDown: boolean = false): CameraConfig {
-  const config = getBoardConfig(aspect);
-  const zMultiplier = isUpsideDown ? -1 : 1;
+export function getCameraConfig(
+  aspectOrWidth: number,
+  isUpsideDownOrHeight: boolean | number = false,
+  maybeUpsideDown?: boolean,
+): CameraConfig {
+  let width: number;
+  let height: number;
+  let isUpsideDown: boolean;
 
-  return {
-    ...config.camera,
-    position: {
-      ...config.camera.position,
-      z: config.camera.position.z * zMultiplier
-    }
-  };
+  if (typeof isUpsideDownOrHeight === 'number') {
+    width = aspectOrWidth;
+    height = isUpsideDownOrHeight;
+    isUpsideDown = maybeUpsideDown ?? false;
+  } else {
+    const aspect = Math.max(aspectOrWidth, 1e-6);
+    height = 1080;
+    width = aspect * height;
+    isUpsideDown = isUpsideDownOrHeight;
+  }
+
+  return computeTwinleafCameraPose(width, height, isUpsideDown);
 }
 
 /**
  * World point for deck→stage draw flight: centered on the camera look target so draws stay on-screen.
  */
-export function getDrawFlightStageCenterWorld(aspect: number, isUpsideDown: boolean): Vector3 {
-  const cfg = getCameraConfig(aspect, isUpsideDown);
+export function getDrawFlightStageCenterWorld(
+  aspectOrWidth: number,
+  isUpsideDownOrHeight: boolean | number = false,
+  maybeUpsideDown?: boolean,
+): Vector3 {
+  const cfg = getCameraConfig(aspectOrWidth, isUpsideDownOrHeight, maybeUpsideDown);
   return new Vector3(cfg.lookAt.x, cfg.lookAt.y + 10, cfg.lookAt.z);
 }
 
-function prizeSlotOffsetWorld(gridIndex: number, base: Vector3): Vector3 {
-  const row = Math.floor(gridIndex / 2);
-  const col = gridIndex % 2;
-  const offsetX = (col - 0.5) * 3;
-  const offsetZ = (row - 1) * 4;
-  return new Vector3(base.x + offsetX, base.y, base.z + offsetZ);
+/** World position for a bottom-player prize slot (0–5), Twinleaf formulas. */
+export function getBottomPrizeSlotWorld(_aspect: number, gridIndex: number): Vector3 {
+  return getPrizeSlotWorld('bottomPlayer', gridIndex);
 }
 
-/** World position for a bottom-player prize slot (0–5), matching board-3d-prize.service grid layout. */
-export function getBottomPrizeSlotWorld(aspect: number, gridIndex: number): Vector3 {
-  const { zonePositions } = getBoardConfig(aspect);
-  return prizeSlotOffsetWorld(gridIndex, zonePositions.bottomPlayer.prizes.clone());
-}
-
-/** World position for a top-player prize slot (0–5), same grid offsets as bottom. */
-export function getTopPrizeSlotWorld(aspect: number, gridIndex: number): Vector3 {
-  const { zonePositions } = getBoardConfig(aspect);
-  return prizeSlotOffsetWorld(gridIndex, zonePositions.topPlayer.prizes.clone());
+/** World position for a top-player prize slot (0–5), mirrored Twinleaf grid. */
+export function getTopPrizeSlotWorld(_aspect: number, gridIndex: number): Vector3 {
+  return getPrizeSlotWorld('topPlayer', gridIndex);
 }
 
 /**
  * Max total world-space width for a centered row of staged draw cards (margin inside the frustum).
  * Reserves space for deck-flight stage scale (see HAND_DRAW_STAGE_SCALE in board-3d-animation.service).
  */
-export function getMaxDrawStageRowWidthWorld(aspect: number, isUpsideDown: boolean): number {
-  const cfg = getCameraConfig(aspect, isUpsideDown);
+export function getMaxDrawStageRowWidthWorld(
+  aspectOrWidth: number,
+  isUpsideDownOrHeight: boolean | number = false,
+  maybeUpsideDown?: boolean,
+): number {
+  let aspect: number;
+  let cfg: CameraConfig;
+  if (typeof isUpsideDownOrHeight === 'number') {
+    aspect = aspectOrWidth / Math.max(isUpsideDownOrHeight, 1e-6);
+    cfg = getCameraConfig(aspectOrWidth, isUpsideDownOrHeight, maybeUpsideDown);
+  } else {
+    aspect = Math.max(aspectOrWidth, 1e-6);
+    cfg = getCameraConfig(aspect, isUpsideDownOrHeight);
+  }
   const stage = new Vector3(cfg.lookAt.x, cfg.lookAt.y + 10, cfg.lookAt.z);
   const cam = new Vector3(cfg.position.x, cfg.position.y, cfg.position.z);
   const dist = cam.distanceTo(stage);
   const vRad = (cfg.fov * Math.PI) / 180;
   const hRad = 2 * Math.atan(aspect * Math.tan(vRad / 2));
   const fullWidth = 2 * dist * Math.tan(hRad / 2);
-  const handMeshWidth = 2.75;
-  const stageDrawScale = 2.15;
-  const cardHalfWidth = (handMeshWidth * stageDrawScale) / 2;
+  const cardHalfWidth = (BOARD3D_CARD_WIDTH * HAND_DRAW_STAGE_SCALE) / 2;
   return Math.max(6, fullWidth * 0.62 - 2 * cardHalfWidth);
 }

@@ -15,6 +15,7 @@ interface QueuedPlayer {
   sleeveImagePath?: string;
   deckBoxImagePath?: string;
   coinImagePath?: string;
+  playmatImagePath?: string;
   sandboxMode?: boolean;
   joinedAt: number;
   lastValidated: number;
@@ -44,7 +45,7 @@ export class MatchmakingService {
     return MatchmakingService.instance;
   }
 
-  public addToQueue(client: Client, socketWrapper: SocketWrapper, format: Format, deck: string[], artworks?: { code: string; artworkId?: number }[], deckId?: number, sleeveImagePath?: string, sandboxMode?: boolean, deckBoxImagePath?: string, coinImagePath?: string): void {
+  public addToQueue(client: Client, socketWrapper: SocketWrapper, format: Format, deck: string[], artworks?: { code: string; artworkId?: number }[], deckId?: number, sleeveImagePath?: string, sandboxMode?: boolean, deckBoxImagePath?: string, coinImagePath?: string, playmatImagePath?: string): void {
     // Remove if already in queue
     this.removeFromQueue(client);
 
@@ -63,6 +64,7 @@ export class MatchmakingService {
       sleeveImagePath,
       deckBoxImagePath,
       coinImagePath,
+      playmatImagePath,
       sandboxMode,
       joinedAt: Date.now(),
       lastValidated: Date.now()
@@ -221,7 +223,9 @@ export class MatchmakingService {
           player1.deckBoxImagePath,
           player2.deckBoxImagePath,
           player1.coinImagePath,
-          player2.coinImagePath
+          player2.coinImagePath,
+          player1.playmatImagePath,
+          player2.playmatImagePath
         );
 
         if (game) {

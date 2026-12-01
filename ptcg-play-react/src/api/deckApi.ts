@@ -74,7 +74,8 @@ export function saveDeck(
   deckBoxIdentifier?: string,
   coinIdentifier?: string,
   coverCard?: string,
-  coverCrop?: { scale: number; x: number; y: number }
+  coverCrop?: { scale: number; x: number; y: number },
+  playmatIdentifier?: string
 ): Promise<DeckResponse> {
   return apiPost<DeckResponse>('/v1/decks/save', {
     id: deckId,
@@ -86,6 +87,7 @@ export function saveDeck(
     ...(sleeveIdentifier ? { sleeveIdentifier } : {}),
     ...(deckBoxIdentifier ? { deckBoxIdentifier } : {}),
     ...(coinIdentifier ? { coinIdentifier } : {}),
+    ...(playmatIdentifier ? { playmatIdentifier } : {}),
     ...(coverCard !== undefined ? { coverCard } : {}),
     ...(coverCrop !== undefined ? { coverCrop } : {}),
   });

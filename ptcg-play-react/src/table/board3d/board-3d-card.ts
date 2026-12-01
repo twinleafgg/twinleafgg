@@ -13,6 +13,8 @@ import type { SpecialCondition } from 'ptcg-server';
 import { getSpecialConditionRotationZ } from './board-3d-marker';
 import { createBoard3dHoloMaterial, releaseBoard3dHoloMaterial } from './board-3d-holo-material';
 import {
+  BOARD3D_CARD_HEIGHT,
+  BOARD3D_CARD_WIDTH,
   board3dCardMaterialKey,
   board3dCardFaceMaterialCache,
   board3dCardOutlineMaterialCache,
@@ -148,7 +150,7 @@ export class Board3dCard {
     }
     const mat = createBoard3dHoloMaterial(mask2d);
     this.holoMaterial = mat;
-    const geom = new PlaneGeometry(2.5, 3.5);
+    const geom = new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT);
     this.holoMesh = new Mesh(geom, mat);
     this.holoMesh.renderOrder = 8;
     this.holoMesh.position.set(0, 0, 0.02);

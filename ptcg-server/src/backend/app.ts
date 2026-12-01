@@ -29,12 +29,14 @@ import {
   Sleeves,
   DeckBoxes,
   Coins,
+  Playmats,
   MemoryHealthController,
   AdminBattlePass,
   AdminAvatars,
   AdminSleeves,
   AdminDeckBoxes,
   AdminCoins,
+  AdminPlaymats,
   AdminAddons,
   Addons,
 } from './controllers';
@@ -106,6 +108,7 @@ export class App {
     app.use('/sleeves', express.static(config.backend.sleevesDir));
     app.use('/deck-boxes', express.static(config.backend.deckBoxesDir));
     app.use('/coins', express.static(config.backend.coinsDir));
+    app.use('/playmats', express.static(config.backend.playmatsDir));
     app.use('/addon-assets', express.static(config.backend.addonsDir));
 
     // API routes
@@ -127,12 +130,14 @@ export class App {
     define('/v1/sleeves', Sleeves);
     define('/v1/deck-boxes', DeckBoxes);
     define('/v1/coins', Coins);
+    define('/v1/playmats', Playmats);
     define('/v1/addons', Addons);
     define('/v1/admin/battlepass', AdminBattlePass);
     define('/v1/admin/avatars', AdminAvatars);
     define('/v1/admin/sleeves', AdminSleeves);
     define('/v1/admin/deck-boxes', AdminDeckBoxes);
     define('/v1/admin/coins', AdminCoins);
+    define('/v1/admin/playmats', AdminPlaymats);
     define('/v1/admin/addons', AdminAddons);
     define('/v1/memory', MemoryHealthController);
 
@@ -200,6 +205,8 @@ export class App {
     await seedDefaultDeckBoxes();
     const { seedDefaultCoins } = await import('../storage/coin-seed');
     await seedDefaultCoins();
+    const { seedDefaultPlaymats } = await import('../storage/playmat-seed');
+    await seedDefaultPlaymats();
     const { seedDefaultSleeves } = await import('../storage/sleeve-seed');
     await seedDefaultSleeves();
   }

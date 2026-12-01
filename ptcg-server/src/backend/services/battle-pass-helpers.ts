@@ -6,6 +6,7 @@ import { BattlePassSeason } from '../../storage/battle-pass-season';
 import { Sleeve } from '../../storage/model/sleeve';
 import { DeckBox } from '../../storage/model/deck-box';
 import { Coin } from '../../storage/model/coin';
+import { Playmat } from '../../storage/model/playmat';
 
 export function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -60,6 +61,10 @@ export function coinImageUrl(imagePath: string): string {
   return config.backend.coinsUrl.replace('{path}', imagePath);
 }
 
+export function playmatImageUrl(imagePath: string): string {
+  return config.backend.playmatsUrl.replace('{path}', imagePath);
+}
+
 export async function resolveRewardImageUrl(reward: BattlePassReward): Promise<string | null> {
   if (reward.rewardType === 'avatar') {
     const avatar = await AvatarCatalog.findOne({ where: { identifier: reward.itemId } });
@@ -76,6 +81,10 @@ export async function resolveRewardImageUrl(reward: BattlePassReward): Promise<s
   if (reward.rewardType === 'coin') {
     const coin = await Coin.findOne({ where: { identifier: reward.itemId } });
     return coin ? coinImageUrl(coin.imagePath) : null;
+  }
+  if (reward.rewardType === 'playmat') {
+    const playmat = await Playmat.findOne({ where: { identifier: reward.itemId } });
+    return playmat ? playmatImageUrl(playmat.imagePath) : null;
   }
   return null;
 }

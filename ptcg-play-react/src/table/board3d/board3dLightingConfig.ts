@@ -72,17 +72,17 @@ export const BOARD3D_LIGHTING_DEFAULTS: Board3dLightingSettings = {
   directional: {
     color: '#ffffff',
     intensity: 0.9,
-    position: [5, 20, 10],
+    position: [4, 16, 8],
     castShadow: false,
     shadowMapSize: 128,
     shadowBias: -0.0001,
     shadowCamera: {
-      left: -30,
-      right: 30,
-      top: 30,
-      bottom: -30,
+      left: -14,
+      right: 14,
+      top: 14,
+      bottom: -14,
       near: 0.5,
-      far: 50,
+      far: 40,
     },
   },
   renderer: {

@@ -1,20 +1,25 @@
 import { Object3D, Vector3 } from 'three';
 import { Player, CardList } from 'ptcg-server';
 import { Board3dStackService, type UpdateCardCallback, type GetCardByIdCallback } from './board-3d-stack.service';
+import { getPrizeSlotWorld } from '../board-3d-zone-positions';
+import { BOARD3D_CARD_DEPTH } from '../board3dCardShared';
 
 // Callback type for removing cards (to avoid circular dependency)
 export type RemoveCardCallback = (cardId: string) => void;
+
+/** Twinleaf fans prizes in XZ with overlap; stack each card above the last so they do not z-fight. */
+const PRIZE_STACK_Y_STEP = BOARD3D_CARD_DEPTH + 0.008;
 
 export class Board3dPrizeService {
   constructor(private stackService: Board3dStackService) { }
 
   /**
-   * Update or create prize cards in a 2x3 grid layout
+   * Update or create prize cards using Twinleaf per-slot left/bottom formulas.
    */
   async updatePrizes(
     playerPrefix: string,
     prizes: CardList[],
-    basePosition: Vector3,
+    _basePosition: Vector3,
     isOwner: boolean,
     revealPrizes: boolean,
     rotation: number,
@@ -35,22 +40,19 @@ export class Board3dPrizeService {
     // Get sleeve image path from player (fallback if not on individual prizes)
     const playerSleeveImagePath = (player as any)?.sleeveImagePath;
 
+    const seat: 'bottomPlayer' | 'topPlayer' = playerPrefix.startsWith('topPlayer')
+      ? 'topPlayer'
+      : 'bottomPlayer';
+
     // Load all 6 prize slots in parallel
     const prizePromises = Array.from({ length: 6 }, (_, index) => {
       const prizeId = `${playerPrefix}_prize_${index}`;
       const prize = prizeSlots[index];
 
       if (prize && prize.cards.length > 0) {
-        // Calculate grid position for this prize (2 columns, 3 rows)
-        const row = Math.floor(index / 2); // 0, 0, 1, 1, 2, 2
-        const col = index % 2; // 0, 1, 0, 1, 0, 1
-        const offsetX = (col - 0.5) * 3; // -1.25, 1.25, -1.25, 1.25, -1.25, 1.25
-        const offsetZ = (row - 1) * 4; // -4, -4, 0, 0, 4, 4
-        const gridPosition = new Vector3(
-          basePosition.x + offsetX,
-          basePosition.y,
-          basePosition.z + offsetZ
-        );
+        const gridPosition = getPrizeSlotWorld(seat, index);
+        // Keep Twinleaf XZ fan; raise each slot so overlapping cards layer cleanly (CSS z-index analog).
+        gridPosition.y += index * PRIZE_STACK_Y_STEP;
 
         // Extract sleeve image path from prize CardList, fallback to player-level sleeve
         const sleeveImagePath = (prize as any)?.sleeveImagePath || playerSleeveImagePath;

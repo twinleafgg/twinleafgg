@@ -139,6 +139,7 @@ export class Login extends Controller {
       sleevesUrl: config.backend.sleevesUrl,
       deckBoxesUrl: config.backend.deckBoxesUrl,
       coinsUrl: config.backend.coinsUrl,
+      playmatsUrl: config.backend.playmatsUrl,
       avatarFileSize: config.backend.avatarFileSize,
       avatarMinSize: config.backend.avatarMinSize,
       avatarMaxSize: config.backend.avatarMaxSize,

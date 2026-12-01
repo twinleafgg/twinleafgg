@@ -280,6 +280,7 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
         undefined,
         full.deck.deckBoxImagePath ?? deck.deckBoxImagePath,
         full.deck.coinImagePath ?? deck.coinImagePath,
+        full.deck.playmatImagePath ?? deck.playmatImagePath,
       );
       setInQueue(true);
     } catch (e) {

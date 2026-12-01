@@ -51,6 +51,7 @@ export class MatchmakingSocket {
       sleeveImagePath?: string;
       deckBoxImagePath?: string;
       coinImagePath?: string;
+      playmatImagePath?: string;
       sandboxMode?: boolean;
     },
     response: Response<void>
@@ -75,7 +76,8 @@ export class MatchmakingSocket {
       params.sleeveImagePath,
       params.sandboxMode === true ? true : undefined,
       params.deckBoxImagePath,
-      params.coinImagePath
+      params.coinImagePath,
+      params.playmatImagePath
     );
     response('ok');
   }

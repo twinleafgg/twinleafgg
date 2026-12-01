@@ -22,6 +22,7 @@ export default defineConfig(({ mode }) => {
         '/sleeves': { target: apiTarget, changeOrigin: true },
         '/deck-boxes': { target: apiTarget, changeOrigin: true },
         '/coins': { target: apiTarget, changeOrigin: true },
+        '/playmats': { target: apiTarget, changeOrigin: true },
         '/addon-assets': { target: apiTarget, changeOrigin: true },
         '/scans': { target: apiTarget, changeOrigin: true },
       },

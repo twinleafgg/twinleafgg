@@ -27,7 +27,7 @@ import type {
 } from './customizePreviewLayout';
 
 export type PreviewMode = 'all' | 'focused';
-export type FocusTarget = 'deck_boxes' | 'sleeves' | 'coins';
+export type FocusTarget = 'deck_boxes' | 'sleeves' | 'coins' | 'playmats';
 export type TransformMode = 'translate' | 'rotate' | 'scale';
 
 type CustomizePreviewSceneProps = {
@@ -36,6 +36,7 @@ type CustomizePreviewSceneProps = {
   boxTextureUrl: string;
   sleeveTextureUrl: string;
   coinTextureUrl: string;
+  playmatTextureUrl: string;
   layout: CustomizePreviewLayout;
   editLayout?: boolean;
   selectedProp?: LayoutPropId;
@@ -50,6 +51,8 @@ type CustomizePreviewSceneProps = {
 const SLEEVE_BASE_W = 2.2;
 const SLEEVE_BASE_H = 3.05;
 const COIN_RADIUS = 0.85;
+const PLAYMAT_BASE_W = 4.4;
+const PLAYMAT_BASE_H = 2.6;
 
 function configureMap(texture: Texture) {
   texture.colorSpace = SRGBColorSpace;
@@ -111,11 +114,13 @@ const FOCUS_SIZE: Record<FocusTarget, number> = {
   deck_boxes: 0.8,
   sleeves: 1,
   coins: 1,
+  playmats: 0.55,
 };
 
 function layoutProp(layout: CustomizePreviewLayout, focus: FocusTarget): PropTransform {
   if (focus === 'deck_boxes') return layout.box;
   if (focus === 'sleeves') return layout.sleeve;
+  if (focus === 'playmats') return layout.playmat;
   return layout.coin;
 }
 
@@ -280,6 +285,7 @@ export function CustomizePreviewScene({
   boxTextureUrl,
   sleeveTextureUrl,
   coinTextureUrl,
+  playmatTextureUrl,
   layout,
   editLayout = false,
   selectedProp = 'box',
@@ -293,6 +299,7 @@ export function CustomizePreviewScene({
   const showBox = editLayout || mode === 'all' || focus === 'deck_boxes';
   const showSleeve = editLayout || mode === 'all' || focus === 'sleeves';
   const showCoin = editLayout || mode === 'all' || focus === 'coins';
+  const showPlaymat = editLayout || mode === 'all' || focus === 'playmats';
 
   return (
     <>
@@ -308,6 +315,26 @@ export function CustomizePreviewScene({
       <directionalLight position={[4, 10, 6]} intensity={1.15} />
       <directionalLight position={[-6, 3, -2]} intensity={0.4} />
       <Suspense fallback={null}>
+        {showPlaymat && playmatTextureUrl ? (
+          <EditableProp
+            id="playmat"
+            transform={layout.playmat}
+            editLayout={editLayout}
+            selected={selectedProp === 'playmat'}
+            transformMode={transformMode}
+            onSelect={onSelectProp}
+            onTransform={onPropTransform}
+            onDraggingChange={(d) => onOrbitEnabledChange?.(!d)}
+          >
+            <TexturedPlane
+              key={`playmat-${playmatTextureUrl}`}
+              url={playmatTextureUrl}
+              width={PLAYMAT_BASE_W}
+              height={PLAYMAT_BASE_H}
+            />
+          </EditableProp>
+        ) : null}
+
         {showCoin && coinTextureUrl ? (
           <EditableProp
             id="coin"

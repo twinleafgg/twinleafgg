@@ -7,6 +7,7 @@ import { ApiError } from '../../api/apiError';
 import { getDeck, saveDeck } from '../../api/deckApi';
 import { listCoins, type PlayerCoinItem } from '../../api/coinApi';
 import { listDeckBoxes, type PlayerDeckBoxItem } from '../../api/deckBoxApi';
+import { listPlaymats, type PlayerPlaymatItem } from '../../api/playmatApi';
 import { listSleeves, type PlayerSleeveItem } from '../../api/sleeveApi';
 import { LiveTabList, LiveTabPill } from '../../components/ui/LiveTabPill';
 import { ShellButton } from '../../components/ui/ShellButton';
@@ -101,6 +102,17 @@ function IconCoin({ className }: { className?: string }) {
   );
 }
 
+function IconPlaymat({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13ZM5.5 5a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-13a.5.5 0 0 0-.5-.5h-13Zm1.5 2h10v2H7V7Zm0 4h4v6H7v-6Zm6 0h4v6h-4v-6Z"
+      />
+    </svg>
+  );
+}
+
 function IconArchetype({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
@@ -141,12 +153,14 @@ export function DeckCustomizePage() {
   const [sleeveIdentifier, setSleeveIdentifier] = useState<string | undefined>();
   const [deckBoxIdentifier, setDeckBoxIdentifier] = useState<string | undefined>();
   const [coinIdentifier, setCoinIdentifier] = useState<string | undefined>();
+  const [playmatIdentifier, setPlaymatIdentifier] = useState<string | undefined>();
   const [coverCard, setCoverCard] = useState<string | undefined>();
   const [coverCrop, setCoverCrop] = useState<{ scale: number; x: number; y: number } | undefined>();
   const [archetypeDialogOpen, setArchetypeDialogOpen] = useState(false);
   const [sleeves, setSleeves] = useState<PlayerSleeveItem[]>([]);
   const [deckBoxes, setDeckBoxes] = useState<PlayerDeckBoxItem[]>([]);
   const [coins, setCoins] = useState<PlayerCoinItem[]>([]);
+  const [playmats, setPlaymats] = useState<PlayerPlaymatItem[]>([]);
   const [boxThumbs, setBoxThumbs] = useState<Record<string, string>>({});
 
   const sleevesUrl =
@@ -154,6 +168,8 @@ export function DeckCustomizePage() {
   const deckBoxesUrl =
     (serverConfig as { deckBoxesUrl?: string } | null)?.deckBoxesUrl ?? '/deck-boxes/{path}';
   const coinsUrl = (serverConfig as { coinsUrl?: string } | null)?.coinsUrl ?? '/coins/{path}';
+  const playmatsUrl =
+    (serverConfig as { playmatsUrl?: string } | null)?.playmatsUrl ?? '/playmats/{path}';
 
   const load = useCallback(async () => {
     if (!Number.isFinite(deckId)) {
@@ -164,11 +180,12 @@ export function DeckCustomizePage() {
     setLoading(true);
     setError(null);
     try {
-      const [deckRes, sleeveRes, boxRes, coinRes] = await Promise.all([
+      const [deckRes, sleeveRes, boxRes, coinRes, playmatRes] = await Promise.all([
         getDeck(deckId),
         listSleeves(),
         listDeckBoxes(),
         listCoins(),
+        listPlaymats(),
       ]);
       const d = deckRes.deck;
       setDeckName(d.name);
@@ -179,11 +196,13 @@ export function DeckCustomizePage() {
       setSleeveIdentifier(d.sleeveIdentifier);
       setDeckBoxIdentifier(d.deckBoxIdentifier);
       setCoinIdentifier(d.coinIdentifier);
+      setPlaymatIdentifier(d.playmatIdentifier);
       setCoverCard(d.coverCard);
       setCoverCrop(d.coverCrop);
       setSleeves(sleeveRes.sleeves);
       setDeckBoxes(boxRes.deckBoxes);
       setCoins(coinRes.coins);
+      setPlaymats(playmatRes.playmats);
 
       if (!d.deckBoxIdentifier) {
         const def = boxRes.deckBoxes.find((b) => b.isDefault) ?? boxRes.deckBoxes[0];
@@ -192,6 +211,10 @@ export function DeckCustomizePage() {
       if (!d.coinIdentifier) {
         const def = coinRes.coins.find((c) => c.isDefault) ?? coinRes.coins[0];
         if (def) setCoinIdentifier(def.identifier);
+      }
+      if (!d.playmatIdentifier) {
+        const def = playmatRes.playmats.find((p) => p.isDefault) ?? playmatRes.playmats[0];
+        if (def) setPlaymatIdentifier(def.identifier);
       }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('DECK_CUSTOMIZE_LOAD_ERROR'));
@@ -207,6 +230,7 @@ export function DeckCustomizePage() {
   const sortedBoxes = useMemo(() => sortItems(deckBoxes, sortMode), [deckBoxes, sortMode]);
   const sortedSleeves = useMemo(() => sortItems(sleeves, sortMode), [sleeves, sortMode]);
   const sortedCoins = useMemo(() => sortItems(coins, sortMode), [coins, sortMode]);
+  const sortedPlaymats = useMemo(() => sortItems(playmats, sortMode), [playmats, sortMode]);
 
   const selectedBox = useMemo(
     () => deckBoxes.find((b) => b.identifier === deckBoxIdentifier) ?? deckBoxes[0],
@@ -223,6 +247,14 @@ export function DeckCustomizePage() {
     [coins, coinIdentifier],
   );
 
+  const selectedPlaymat = useMemo(
+    () =>
+      playmats.find((p) => p.identifier === playmatIdentifier) ??
+      playmats.find((p) => p.isDefault) ??
+      playmats[0],
+    [playmats, playmatIdentifier],
+  );
+
   const boxTextureUrl = selectedBox
     ? templateUrl(deckBoxesUrl, selectedBox.imagePath, '/deck-boxes/{path}')
     : '';
@@ -233,6 +265,10 @@ export function DeckCustomizePage() {
 
   const coinPreviewUrl = selectedCoin
     ? templateUrl(coinsUrl, selectedCoin.imagePath, '/coins/{path}')
+    : '';
+
+  const playmatPreviewUrl = selectedPlaymat
+    ? templateUrl(playmatsUrl, selectedPlaymat.imagePath, '/playmats/{path}')
     : '';
 
   useEffect(() => {
@@ -289,6 +325,17 @@ export function DeckCustomizePage() {
         setSleeveIdentifier(ids[cycleIndex(ids.length, idx, delta)]);
         return;
       }
+      if (tab === 'playmats') {
+        if (sortedPlaymats.length === 0) return;
+        const currentId = playmatIdentifier ?? selectedPlaymat?.identifier;
+        const idx = Math.max(
+          0,
+          sortedPlaymats.findIndex((p) => p.identifier === currentId),
+        );
+        const next = sortedPlaymats[cycleIndex(sortedPlaymats.length, idx, delta)];
+        if (next) setPlaymatIdentifier(next.identifier);
+        return;
+      }
       if (sortedCoins.length === 0) return;
       const currentId = coinIdentifier ?? selectedCoin?.identifier;
       const idx = Math.max(
@@ -308,6 +355,9 @@ export function DeckCustomizePage() {
       sortedCoins,
       coinIdentifier,
       selectedCoin,
+      sortedPlaymats,
+      playmatIdentifier,
+      selectedPlaymat,
     ],
   );
 
@@ -360,6 +410,7 @@ export function DeckCustomizePage() {
       if (e.key === '1') setSelectedProp('box');
       if (e.key === '2') setSelectedProp('sleeve');
       if (e.key === '3') setSelectedProp('coin');
+      if (e.key === '4') setSelectedProp('playmat');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -380,6 +431,7 @@ export function DeckCustomizePage() {
         coinIdentifier,
         coverCard,
         coverCrop,
+        playmatIdentifier,
       );
       showSnackbar(t('DECK_CUSTOMIZE_SAVE_SUCCESS'));
       navigate(`/deck/${deckId}`);
@@ -503,7 +555,7 @@ export function DeckCustomizePage() {
                 </div>
                 <div className={styles.layoutEditorRow}>
                   <span className={styles.layoutEditorLabel}>{t('DECK_CUSTOMIZE_LAYOUT_SELECT')}</span>
-                  {(['box', 'sleeve', 'coin'] as LayoutPropId[]).map((id) => (
+                  {(['box', 'sleeve', 'coin', 'playmat'] as LayoutPropId[]).map((id) => (
                     <button
                       key={id}
                       type="button"
@@ -562,7 +614,7 @@ export function DeckCustomizePage() {
             )
           ) : null}
 
-          {boxTextureUrl || sleevePreviewUrl || coinPreviewUrl ? (
+          {boxTextureUrl || sleevePreviewUrl || coinPreviewUrl || playmatPreviewUrl ? (
             <Canvas
               className={styles.canvas}
               camera={{
@@ -580,6 +632,7 @@ export function DeckCustomizePage() {
                 boxTextureUrl={boxTextureUrl}
                 sleeveTextureUrl={sleevePreviewUrl}
                 coinTextureUrl={coinPreviewUrl}
+                playmatTextureUrl={playmatPreviewUrl}
                 layout={layout}
                 editLayout={editLayout}
                 selectedProp={selectedProp}
@@ -608,6 +661,10 @@ export function DeckCustomizePage() {
             <p>
               {t('DECK_CUSTOMIZE_TAB_COINS')}:{' '}
               <strong>{selectedCoin?.name ?? 'Twinleaf'}</strong>
+            </p>
+            <p>
+              {t('DECK_CUSTOMIZE_TAB_PLAYMATS')}:{' '}
+              <strong>{selectedPlaymat?.name ?? 'Twinleaf'}</strong>
             </p>
           </div>
         </div>
@@ -649,6 +706,12 @@ export function DeckCustomizePage() {
             <span className={styles.tabLabel}>
               <IconCoin className={styles.tabIcon} />
               {t('DECK_CUSTOMIZE_TAB_COINS')}
+            </span>
+          </LiveTabPill>
+          <LiveTabPill active={tab === 'playmats'} onClick={() => setTab('playmats')}>
+            <span className={styles.tabLabel}>
+              <IconPlaymat className={styles.tabIcon} />
+              {t('DECK_CUSTOMIZE_TAB_PLAYMATS')}
             </span>
           </LiveTabPill>
           <LiveTabPill active={tab === 'archetypes'} onClick={() => setTab('archetypes')}>
@@ -738,6 +801,29 @@ export function DeckCustomizePage() {
                   >
                     <img src={thumb} alt="" className={styles.gridThumb} />
                     <p className={styles.gridName}>{coin.name}</p>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : tab === 'playmats' ? (
+          <ul className={styles.grid}>
+            {sortedPlaymats.map((playmat, i) => {
+              const active = playmat.identifier === (playmatIdentifier ?? selectedPlaymat?.identifier);
+              const thumb = templateUrl(playmatsUrl, playmat.imagePath, '/playmats/{path}');
+              return (
+                <li key={playmat.identifier}>
+                  <button
+                    type="button"
+                    className={`${styles.gridItem}${active ? ` ${styles.gridItemActive}` : ''}`}
+                    style={{ '--tile-delay': `${40 + i * 28}ms` } as CSSProperties}
+                    onClick={() => setPlaymatIdentifier(playmat.identifier)}
+                    aria-pressed={active}
+                    aria-label={playmat.name}
+                    title={playmat.name}
+                  >
+                    <img src={thumb} alt="" className={styles.gridThumb} />
+                    <p className={styles.gridName}>{playmat.name}</p>
                   </button>
                 </li>
               );

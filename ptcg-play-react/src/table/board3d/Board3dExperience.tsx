@@ -172,13 +172,24 @@ export function Board3dExperience({
         />
       ) : null}
       <Board3dShufflePreviewKey />
-      <Board3dCameraRig clientId={controllerProps.clientId} topPlayer={controllerProps.topPlayer} />
+      <Board3dCameraRig
+        clientId={controllerProps.clientId}
+        topPlayer={controllerProps.topPlayer}
+        lockUpright={!!controllerProps.gameState?.replay}
+      />
       <Board3dLightingRig settings={lightingSettings} />
       <Suspense fallback={null}>
         <Board3dStaticScene
-          bloomActive={bloomActive}
           bottomBenchSize={controllerProps.bottomPlayer?.bench?.length ?? 5}
           topBenchSize={controllerProps.topPlayer?.bench?.length ?? 5}
+          bottomPlaymatUrl={cardsAdapter.getPlaymatUrl(
+            (controllerProps.bottomPlayer as { playmatImagePath?: string } | undefined)
+              ?.playmatImagePath,
+          )}
+          topPlaymatUrl={cardsAdapter.getPlaymatUrl(
+            (controllerProps.topPlayer as { playmatImagePath?: string } | undefined)
+              ?.playmatImagePath,
+          )}
         />
       </Suspense>
       <group ref={worldRef}>

@@ -240,8 +240,8 @@ export class GameSocket {
     this.dispatch(params.gameId, action, response);
   }
 
-  private playGame(params: { gameId: number, deck: string[], artworks?: { code: string; artworkId?: number }[], sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string }, response: Response<void>) {
-    const action = new AddPlayerAction(this.client.id, this.client.user.name, params.deck, undefined, undefined, params.sleeveImagePath, params.deckBoxImagePath, params.coinImagePath);
+  private playGame(params: { gameId: number, deck: string[], artworks?: { code: string; artworkId?: number }[], sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string, playmatImagePath?: string }, response: Response<void>) {
+    const action = new AddPlayerAction(this.client.id, this.client.user.name, params.deck, undefined, undefined, params.sleeveImagePath, params.deckBoxImagePath, params.coinImagePath, params.playmatImagePath);
     this.dispatch(params.gameId, action, response);
   }
 

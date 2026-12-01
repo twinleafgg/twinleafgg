@@ -1,6 +1,8 @@
-/** Card dimensions in overlay-anchor space (rounded card 2.5 × 3.5 × 0.02, art on +Z). */
-export const CARD_WIDTH = 2.5;
-export const CARD_HEIGHT = 3.5;
+import { BOARD3D_CARD_HEIGHT, BOARD3D_CARD_WIDTH } from './board3dCardShared';
+
+/** Card dimensions in overlay-anchor space (Twinleaf frame, art on +Z). */
+export const CARD_WIDTH = BOARD3D_CARD_WIDTH;
+export const CARD_HEIGHT = BOARD3D_CARD_HEIGHT;
 export const CARD_HALF_WIDTH = CARD_WIDTH / 2;
 export const CARD_HALF_HEIGHT = CARD_HEIGHT / 2;
 export const CARD_HALF_DEPTH = 0.01;

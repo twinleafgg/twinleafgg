@@ -28,6 +28,10 @@ export function AdminHubPage() {
           <h2>Coins</h2>
           <p>Upload and manage coin fronts for flips and Battle Pass rewards.</p>
         </Link>
+        <Link to="/admin/playmats" className={styles.hubCard}>
+          <h2>Playmats</h2>
+          <p>Upload and manage playmat art for the 3D board and Battle Pass rewards.</p>
+        </Link>
         <Link to="/admin/addons" className={styles.hubCard}>
           <h2>Add-Ons</h2>
           <p>Create installable add-ons that replace card or nightly image JSON URLs.</p>

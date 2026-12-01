@@ -1,218 +1,107 @@
 import { Vector3 } from 'three';
 import { PlayerType } from 'ptcg-server';
 import { BOARD3D_DROP_ZONE_SNAP_DISTANCE } from './board3d-constants';
+import {
+  getTwinleafCoreZones,
+  twinleafOpponentBenchRow,
+  twinleafUserBenchRow,
+  TWINLEAF_CARD_Y,
+} from './twinleafBoardLayout';
 
-// Zone positions in 3D world space
-// Layout: Stadium shared at center-left, Active near center, Bench behind Active
-// NOTE: This is the default/legacy export. For aspect-ratio-aware positions, use getZonePositions()
+const core = getTwinleafCoreZones();
+
+/**
+ * Twinleaf-exact zone positions (world XZ, board centered at origin).
+ * Zone fractions are viewport-invariant; responsiveness is camera-only.
+ */
 export const ZONE_POSITIONS = {
-  // Shared stadium position (single slot between both players)
-  stadium: new Vector3(-10, 0.1, 14),
+  stadium: core.stadium.clone(),
 
   bottomPlayer: {
-    active: new Vector3(0, 0.1, 18),      // Moved closer to center (was Z=12)
-    supporter: new Vector3(6, 0.1, 18),   // Beside Active, to the right
-    bench: [
-      // Spacing 2.875; first 5 stay centered on x=0
-      new Vector3(-5.75, 0.1, 24),
-      new Vector3(-2.875, 0.1, 24),
-      new Vector3(0, 0.1, 24),
-      new Vector3(2.875, 0.1, 24),
-      new Vector3(5.75, 0.1, 24),
-      new Vector3(8.625, 0.1, 24),
-      new Vector3(11.5, 0.1, 24),
-      new Vector3(14.375, 0.1, 24),
-    ],
-    board: new Vector3(0, 0.1, 16),  // General trainer area - covers most of player's side
-    prizes: new Vector3(-15, 0.1, 20),
-    deckBox: new Vector3(-20.5, 2.05, 20),
-    deck: new Vector3(14, 0.1, 18),
-    discard: new Vector3(14, 0.1, 24),
-    lostZone: new Vector3(-10, 0.1, 18),
+    active: core.bottomPlayer.active.clone(),
+    supporter: core.bottomPlayer.supporter.clone(),
+    bench: core.bottomPlayer.bench.map((v) => v.clone()),
+    board: core.bottomPlayer.board.clone(),
+    prizes: core.bottomPlayer.prizes.clone(),
+    deckBox: core.bottomPlayer.deckBox.clone(),
+    deck: core.bottomPlayer.deck.clone(),
+    discard: core.bottomPlayer.discard.clone(),
+    lostZone: core.bottomPlayer.lostZone.clone(),
+    hand: core.bottomPlayer.hand.clone(),
   },
   topPlayer: {
-    active: new Vector3(0, 0.1, 10),     // Moved closer to center (was Z=-12)
-    supporter: new Vector3(-6, 0.1, 10), // Beside Active, to the left
-    bench: [
-      new Vector3(5.75, 0.1, 4),
-      new Vector3(2.875, 0.1, 4),
-      new Vector3(0, 0.1, 4),
-      new Vector3(-2.875, 0.1, 4),
-      new Vector3(-5.75, 0.1, 4),
-      new Vector3(-8.625, 0.1, 4),
-      new Vector3(-11.5, 0.1, 4),
-      new Vector3(-14.375, 0.1, 4),
-    ],
-    board: new Vector3(0, 0.1, 3),
-    prizes: new Vector3(15, 0.1, 8),
-    deckBox: new Vector3(20.5, 2.05, 8),
-    deck: new Vector3(-14, 0.1, 10), // Z=10 matches active row; symmetrical with bottom deck
-    discard: new Vector3(-14, 0.1, 4),
-    lostZone: new Vector3(-10, 0.1, 10),
-  }
+    active: core.topPlayer.active.clone(),
+    supporter: core.topPlayer.supporter.clone(),
+    bench: core.topPlayer.bench.map((v) => v.clone()),
+    board: core.topPlayer.board.clone(),
+    prizes: core.topPlayer.prizes.clone(),
+    deckBox: core.topPlayer.deckBox.clone(),
+    deck: core.topPlayer.deck.clone(),
+    discard: core.topPlayer.discard.clone(),
+    lostZone: core.topPlayer.lostZone.clone(),
+    hand: core.topPlayer.hand.clone(),
+  },
 };
 
-// Original bench positions (before shift) - used for 8-spot benches
-// These extend further left/right than the current shifted positions.
-// Top player bench kept clear of discard at (-18, 4).
+/** 8-spot benches — Twinleaf spacing extended to slots 6–8. */
 export const ORIGINAL_BENCH_POSITIONS = {
-  bottomPlayer: [
-    new Vector3(-10.0625, 0.1, 24),
-    new Vector3(-7.1875, 0.1, 24),
-    new Vector3(-4.3125, 0.1, 24),
-    new Vector3(-1.4375, 0.1, 24),
-    new Vector3(1.4375, 0.1, 24),
-    new Vector3(4.3125, 0.1, 24),
-    new Vector3(7.1875, 0.1, 24),
-    new Vector3(10.0625, 0.1, 24),
-  ],
-  topPlayer: [
-    new Vector3(10.0625, 0.1, 4),
-    new Vector3(7.1875, 0.1, 4),
-    new Vector3(4.3125, 0.1, 4),
-    new Vector3(1.4375, 0.1, 4),
-    new Vector3(-1.4375, 0.1, 4),
-    new Vector3(-4.3125, 0.1, 4),
-    new Vector3(-7.1875, 0.1, 4),
-    new Vector3(-10.0625, 0.1, 4),
-  ]
+  bottomPlayer: twinleafUserBenchRow(8),
+  topPlayer: twinleafOpponentBenchRow(8),
 };
 
 /**
- * Mobile-specific zone positions (aspect < 0.8)
- * Tighter bench spacing for portrait mobile orientations
+ * @deprecated Mobile discrete layouts removed — Twinleaf framing is continuous.
+ * Kept as an alias so older imports keep compiling during the transition.
  */
-export const MOBILE_ZONE_POSITIONS = {
-  stadium: new Vector3(-10, 0.1, 14),
-  bottomPlayer: {
-    active: new Vector3(0, 0.1, 18),
-    supporter: new Vector3(6, 0.1, 18),
-    bench: [
-      // Spacing 2.15625 (0.75× desktop 2.875); first 5 stay centered on x=0
-      new Vector3(-4.3125, 0.1, 24),
-      new Vector3(-2.15625, 0.1, 24),
-      new Vector3(0, 0.1, 24),
-      new Vector3(2.15625, 0.1, 24),
-      new Vector3(4.3125, 0.1, 24),
-      new Vector3(6.46875, 0.1, 24),
-      new Vector3(8.625, 0.1, 24),
-      new Vector3(10.78125, 0.1, 24),
-    ],
-    board: new Vector3(0, 0.1, 16),
-    prizes: new Vector3(-18, 0.1, 20),
-    deckBox: new Vector3(-24, 2.05, 20),
-    deck: new Vector3(20, 0.1, 18),
-    discard: new Vector3(20, 0.1, 24),
-    lostZone: new Vector3(-10, 0.1, 18),
-  },
-  topPlayer: {
-    active: new Vector3(0, 0.1, 10),
-    supporter: new Vector3(-6, 0.1, 10),
-    bench: [
-      new Vector3(4.3125, 0.1, 4),
-      new Vector3(2.15625, 0.1, 4),
-      new Vector3(0, 0.1, 4),
-      new Vector3(-2.15625, 0.1, 4),
-      new Vector3(-4.3125, 0.1, 4),
-      new Vector3(-6.46875, 0.1, 4),
-      new Vector3(-8.625, 0.1, 4),
-      new Vector3(-10.78125, 0.1, 4),
-    ],
-    board: new Vector3(0, 0.1, 3),
-    prizes: new Vector3(20, 0.1, 8),
-    deckBox: new Vector3(24, 2.05, 8),
-    deck: new Vector3(-18, 0.1, 10),
-    discard: new Vector3(-18, 0.1, 4),
-    lostZone: new Vector3(-10, 0.1, 10),
-  }
-};
+export const MOBILE_ZONE_POSITIONS = ZONE_POSITIONS;
 
-/**
- * Mobile-specific original bench positions for 8-spot benches.
- */
-export const MOBILE_ORIGINAL_BENCH_POSITIONS = {
-  bottomPlayer: [
-    new Vector3(-7.546875, 0.1, 24),
-    new Vector3(-5.390625, 0.1, 24),
-    new Vector3(-3.234375, 0.1, 24),
-    new Vector3(-1.078125, 0.1, 24),
-    new Vector3(1.078125, 0.1, 24),
-    new Vector3(3.234375, 0.1, 24),
-    new Vector3(5.390625, 0.1, 24),
-    new Vector3(7.546875, 0.1, 24),
-  ],
-  topPlayer: [
-    new Vector3(7.546875, 0.1, 4),
-    new Vector3(5.390625, 0.1, 4),
-    new Vector3(3.234375, 0.1, 4),
-    new Vector3(1.078125, 0.1, 4),
-    new Vector3(-1.078125, 0.1, 4),
-    new Vector3(-3.234375, 0.1, 4),
-    new Vector3(-5.390625, 0.1, 4),
-    new Vector3(-7.546875, 0.1, 4),
-  ]
-};
+/** @deprecated See {@link MOBILE_ZONE_POSITIONS}. */
+export const MOBILE_ORIGINAL_BENCH_POSITIONS = ORIGINAL_BENCH_POSITIONS;
 
 export const SNAP_DISTANCE = BOARD3D_DROP_ZONE_SNAP_DISTANCE;
 
-/** Aspect ratio (width/height) below which mobile positions are used */
-const MOBILE_ASPECT_THRESHOLD = 0.8;
-
 /**
- * Get zone positions based on aspect ratio
- * @param aspect Aspect ratio (width / height). If not provided, uses default positions.
- * @returns Zone positions structure for the given aspect ratio
+ * Per-slot prize world positions (Twinleaf formulas for bottom; mirrored for top).
  */
-export function getZonePositions(aspect?: number): typeof ZONE_POSITIONS {
-  if (aspect === undefined || aspect >= MOBILE_ASPECT_THRESHOLD) {
-    return ZONE_POSITIONS;
-  }
-  return MOBILE_ZONE_POSITIONS;
+export function getPrizeSlotWorld(
+  player: 'bottomPlayer' | 'topPlayer',
+  index0: number,
+): Vector3 {
+  const slots = getTwinleafCoreZones()[player].prizeSlots;
+  return (slots[index0] ?? slots[0]!).clone();
 }
 
 /**
- * Get original bench positions based on aspect ratio
- * @param aspect Aspect ratio (width / height). If not provided, uses default positions.
- * @returns Original bench positions for the given aspect ratio
+ * Get zone positions. Aspect is ignored — Twinleaf layout is scale-invariant;
+ * viewport changes only affect camera framing.
  */
-export function getOriginalBenchPositions(aspect?: number): typeof ORIGINAL_BENCH_POSITIONS {
-  if (aspect === undefined || aspect >= MOBILE_ASPECT_THRESHOLD) {
-    return ORIGINAL_BENCH_POSITIONS;
-  }
-  return MOBILE_ORIGINAL_BENCH_POSITIONS;
+export function getZonePositions(_aspect?: number): typeof ZONE_POSITIONS {
+  return ZONE_POSITIONS;
 }
 
-/**
- * Get snap distance based on aspect ratio
- * @param aspect Aspect ratio (width / height). If not provided, uses default snap distance.
- * @returns Snap distance for the given aspect ratio
- */
-export function getSnapDistance(aspect?: number): number {
+export function getOriginalBenchPositions(_aspect?: number): typeof ORIGINAL_BENCH_POSITIONS {
+  return ORIGINAL_BENCH_POSITIONS;
+}
+
+export function getSnapDistance(_aspect?: number): number {
   return SNAP_DISTANCE;
 }
 
 /**
- * Get bench positions based on bench size
- * - 5 spots: Use current shifted positions (centered, first 5)
- * - 8 spots: Use original positions (extends further left/right)
- * @param benchSize Number of bench slots
- * @param playerType Player type (BOTTOM_PLAYER or TOP_PLAYER)
- * @param aspect Optional aspect ratio for aspect-ratio-aware positioning
+ * Bench positions for a given seat size.
+ * Twinleaf defines 5; slots 6–8 continue the same center spacing.
  */
-export function getBenchPositions(benchSize: number, playerType: PlayerType, aspect?: number): Vector3[] {
-  const zonePositions = getZonePositions(aspect);
-  const originalBenchPositions = getOriginalBenchPositions(aspect);
-
-  if (benchSize === 8) {
-    // Use original positions for 8-spot benches
-    return playerType === PlayerType.BOTTOM_PLAYER
-      ? originalBenchPositions.bottomPlayer
-      : originalBenchPositions.topPlayer;
-  } else {
-    // Use first N positions from current shifted array (centered)
-    const currentPositions = playerType === PlayerType.BOTTOM_PLAYER
-      ? zonePositions.bottomPlayer.bench
-      : zonePositions.topPlayer.bench;
-    return currentPositions.slice(0, benchSize);
+export function getBenchPositions(
+  benchSize: number,
+  playerType: PlayerType,
+  _aspect?: number,
+): Vector3[] {
+  const n = Math.max(0, Math.min(8, benchSize));
+  if (playerType === PlayerType.BOTTOM_PLAYER) {
+    return twinleafUserBenchRow(n);
   }
+  return twinleafOpponentBenchRow(n);
 }
+
+/** Convenience: card rest Y used across Twinleaf layout. */
+export const ZONE_CARD_Y = TWINLEAF_CARD_Y;

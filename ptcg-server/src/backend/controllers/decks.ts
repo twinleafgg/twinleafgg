@@ -5,7 +5,7 @@ import { CardManager, DeckAnalyser, GameWinner, getPrimaryCardType } from '../..
 import { Controller, Get, Post } from './controller';
 import { DeckSaveRequest } from '../interfaces';
 import { ApiErrorEnum } from '../common/errors';
-import { User, Deck, ThemeDeckCover, Match, Sleeve, DeckBox, Coin } from '../../storage';
+import { User, Deck, ThemeDeckCover, Match, Sleeve, DeckBox, Coin, Playmat } from '../../storage';
 
 const ADMIN_ROLE_ID = 4;
 import { THEME_DECKS } from '../../game/store/prefabs/theme-decks';
@@ -46,6 +46,8 @@ export class Decks extends Controller {
     const deckBoxMap = new Map(deckBoxes.map((box) => [box.identifier, box.imagePath]));
     const coins = await Coin.find();
     const coinMap = new Map(coins.map((coin) => [coin.identifier, coin.imagePath]));
+    const playmats = await Playmat.find();
+    const playmatMap = new Map(playmats.map((playmat) => [playmat.identifier, playmat.imagePath]));
 
     const decks = userDecks.map((deck) => {
       const sleeveImagePath = deck.sleeveIdentifier
@@ -55,6 +57,9 @@ export class Decks extends Controller {
         ? deckBoxMap.get(deck.deckBoxIdentifier)
         : undefined;
       const coinImagePath = deck.coinIdentifier ? coinMap.get(deck.coinIdentifier) : undefined;
+      const playmatImagePath = deck.playmatIdentifier
+        ? playmatMap.get(deck.playmatIdentifier)
+        : undefined;
       let format: number[];
       if (deck.formats && deck.formats.trim() !== '') {
         try {
@@ -85,6 +90,8 @@ export class Decks extends Controller {
         ...(deckBoxImagePath ? { deckBoxImagePath } : {}),
         ...(deck.coinIdentifier ? { coinIdentifier: deck.coinIdentifier } : {}),
         ...(coinImagePath ? { coinImagePath } : {}),
+        ...(deck.playmatIdentifier ? { playmatIdentifier: deck.playmatIdentifier } : {}),
+        ...(playmatImagePath ? { playmatImagePath } : {}),
         ...(deck.coverCard ? { coverCard: deck.coverCard } : {}),
         ...(() => {
           const coverCrop = parseCoverCropField(deck.coverCrop);
@@ -155,6 +162,9 @@ export class Decks extends Controller {
     const coinImagePath = entity.coinIdentifier
       ? (await Coin.findOne({ where: { identifier: entity.coinIdentifier } }))?.imagePath
       : undefined;
+    const playmatImagePath = entity.playmatIdentifier
+      ? (await Playmat.findOne({ where: { identifier: entity.playmatIdentifier } }))?.imagePath
+      : undefined;
     const deck = {
       id: entity.id,
       name: entity.name,
@@ -169,6 +179,8 @@ export class Decks extends Controller {
       ...(deckBoxImagePath ? { deckBoxImagePath } : {}),
       ...(entity.coinIdentifier ? { coinIdentifier: entity.coinIdentifier } : {}),
       ...(coinImagePath ? { coinImagePath } : {}),
+      ...(entity.playmatIdentifier ? { playmatIdentifier: entity.playmatIdentifier } : {}),
+      ...(playmatImagePath ? { playmatImagePath } : {}),
       ...(entity.coverCard ? { coverCard: entity.coverCard } : {}),
       ...(() => {
         const coverCrop = parseCoverCropField(entity.coverCrop);
@@ -244,6 +256,7 @@ export class Decks extends Controller {
     deck.sleeveIdentifier = body.sleeveIdentifier || '';
     deck.deckBoxIdentifier = body.deckBoxIdentifier || '';
     deck.coinIdentifier = body.coinIdentifier || '';
+    deck.playmatIdentifier = body.playmatIdentifier || '';
     if (body.coverCard !== undefined) {
       const coverResolved = body.coverCard
         ? (cardManager.getCardByName(body.coverCard)?.fullName ?? body.coverCard)
@@ -271,6 +284,9 @@ export class Decks extends Controller {
     const savedCoinImagePath = deck.coinIdentifier
       ? (await Coin.findOne({ where: { identifier: deck.coinIdentifier } }))?.imagePath
       : undefined;
+    const savedPlaymatImagePath = deck.playmatIdentifier
+      ? (await Playmat.findOne({ where: { identifier: deck.playmatIdentifier } }))?.imagePath
+      : undefined;
     res.send({
       ok: true,
       deck: {
@@ -285,6 +301,8 @@ export class Decks extends Controller {
         ...(savedDeckBoxImagePath ? { deckBoxImagePath: savedDeckBoxImagePath } : {}),
         ...(body.coinIdentifier ? { coinIdentifier: body.coinIdentifier } : {}),
         ...(savedCoinImagePath ? { coinImagePath: savedCoinImagePath } : {}),
+        ...(body.playmatIdentifier ? { playmatIdentifier: body.playmatIdentifier } : {}),
+        ...(savedPlaymatImagePath ? { playmatImagePath: savedPlaymatImagePath } : {}),
         ...(deck.coverCard ? { coverCard: deck.coverCard } : {}),
         ...(() => {
           const coverCrop = parseCoverCropField(deck.coverCrop);
@@ -501,6 +519,7 @@ export class Decks extends Controller {
     body.sleeveIdentifier = deck.sleeveIdentifier || '';
     body.deckBoxIdentifier = deck.deckBoxIdentifier || '';
     body.coinIdentifier = deck.coinIdentifier || '';
+    body.playmatIdentifier = deck.playmatIdentifier || '';
     body.coverCard = deck.coverCard || '';
     body.coverCrop = parseCoverCropField(deck.coverCrop);
     body.manualArchetype1 = deck.manualArchetype1 || '';

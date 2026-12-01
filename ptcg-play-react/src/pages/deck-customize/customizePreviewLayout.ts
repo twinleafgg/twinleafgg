@@ -21,6 +21,7 @@ export type CustomizePreviewLayout = {
   box: PropTransform;
   sleeve: PropTransform;
   coin: PropTransform;
+  playmat: PropTransform;
 };
 
 export const DEFAULT_CUSTOMIZE_PREVIEW_LAYOUT: CustomizePreviewLayout = {
@@ -44,9 +45,14 @@ export const DEFAULT_CUSTOMIZE_PREVIEW_LAYOUT: CustomizePreviewLayout = {
     rotation: [-0.2103, 0.1367, -0.0936],
     scale: 0.5623,
   },
+  playmat: {
+    position: [0.12, -1.35, -0.35],
+    rotation: [-1.12, 0.08, 0.02],
+    scale: 1,
+  },
 };
 
-export type LayoutPropId = 'box' | 'sleeve' | 'coin';
+export type LayoutPropId = 'box' | 'sleeve' | 'coin' | 'playmat';
 
 export function roundLayout(layout: CustomizePreviewLayout, digits = 4): CustomizePreviewLayout {
   const r = (n: number) => Number(n.toFixed(digits));
@@ -65,6 +71,7 @@ export function roundLayout(layout: CustomizePreviewLayout, digits = 4): Customi
     box: rp(layout.box),
     sleeve: rp(layout.sleeve),
     coin: rp(layout.coin),
+    playmat: rp(layout.playmat),
   };
 }
 
@@ -83,6 +90,7 @@ export function parseLayoutJson(raw: string): CustomizePreviewLayout | null {
       box: { ...DEFAULT_CUSTOMIZE_PREVIEW_LAYOUT.box, ...parsed.box },
       sleeve: { ...DEFAULT_CUSTOMIZE_PREVIEW_LAYOUT.sleeve, ...parsed.sleeve },
       coin: { ...DEFAULT_CUSTOMIZE_PREVIEW_LAYOUT.coin, ...parsed.coin },
+      playmat: { ...DEFAULT_CUSTOMIZE_PREVIEW_LAYOUT.playmat, ...parsed.playmat },
     };
   } catch {
     return null;

@@ -6,14 +6,17 @@ import { Board3dAssetLoaderService } from './board-3d-asset-loader.service';
 import type { Board3dCardsAdapter } from '../board3dCardsAdapter';
 import { apply3dCardHolo } from '../board-3d-holo-apply';
 import type { Board3dHandSlotSnapshot } from '../board3dSceneModel';
+import { BOARD3D_HAND_SCALE, BOARD3D_OPPONENT_HAND_SCALE } from '../board3d-constants';
+import { TWINLEAF_BOARD_LAYOUT_SCALE } from '../twinleafBoardLayout';
 
-/** Bottom (near) player hand row Z — behind bottom bench at Z=24. */
-export const BOARD3D_PLAYER_HAND_Z = 30;
 /**
- * Top (far) player hand row Z — behind top bench at Z=4 by the same +6 offset.
- * Leaves the far hand in the top viewport margin after camera framing.
+ * Bottom (near) player hand row Z.
  */
-export const BOARD3D_OPPONENT_HAND_Z = -2;
+export const BOARD3D_PLAYER_HAND_Z = 39.25;
+/**
+ * Top (far) player hand row Z.
+ */
+export const BOARD3D_OPPONENT_HAND_Z = 5.25;
 /** Hand cards sit just above the board plane. */
 export const BOARD3D_HAND_Y = 0.1;
 
@@ -41,8 +44,9 @@ export class Board3dHandService {
   /** Latest {@link updateHand} request that arrived while another hand mutation was running. */
   private pendingHandUpdate: { args: UpdateHandArgs; resolvers: (() => void)[] } | null = null;
 
-  // Hand positioning (straight row) - positioned where old bench used to be
-  private cardSpacing = 3.5;         // Space between cards (card width is ~2.75 with scale)
+  // Hand positioning — spacing tracks visual card width (layout-scaled mesh × hand scale).
+  private cardSpacing = 3.5 * ((BOARD3D_HAND_SCALE * TWINLEAF_BOARD_LAYOUT_SCALE) / 1.1);
+  private opponentCardSpacing = 3.5 * ((BOARD3D_OPPONENT_HAND_SCALE * TWINLEAF_BOARD_LAYOUT_SCALE) / 1.1);
 
   constructor(
     private assetLoader: Board3dAssetLoaderService,
@@ -327,7 +331,7 @@ export class Board3dHandService {
         group.position.copy(origin);
         group.rotation.set(0, 0, 0);
         group.quaternion.identity();
-        group.scale.set(1.1, 1.1, 1.1);
+        group.scale.setScalar(BOARD3D_HAND_SCALE);
         flights.push({ flyingCard: group, handSlotWorld, cardId: card.id });
       }
       return flights;
@@ -362,7 +366,9 @@ export class Board3dHandService {
     }
     cardGroup.rotation.set(0, 0, 0);
     cardGroup.quaternion.identity();
-    cardGroup.scale.set(1.1, 1.1, 1.1);
+    cardGroup.scale.setScalar(
+      cardGroup.userData.isOpponentHandCard ? BOARD3D_OPPONENT_HAND_SCALE : BOARD3D_HAND_SCALE,
+    );
     if (bc && front && back !== undefined && mask !== undefined) {
       if (settleFaceDown) {
         bc.updateTexture(back, back, mask);
@@ -481,7 +487,7 @@ export class Board3dHandService {
         group.position.copy(origin);
         // Match opponentHandGroup yaw so sleeves stay upside-down while detached.
         group.rotation.set(0, Math.PI, 0);
-        group.scale.set(1.1, 1.1, 1.1);
+        group.scale.setScalar(BOARD3D_OPPONENT_HAND_SCALE);
         flights.push({
           flyingCard: group,
           handSlotWorld,
@@ -582,7 +588,7 @@ export class Board3dHandService {
       if (group.parent !== this.opponentHandGroup) {
         return;
       }
-      const target = this.calculateCardPosition(i, total);
+      const target = this.calculateCardPosition(i, total, true);
       gsap.killTweensOf(group.position);
       gsap.to(group.position, {
         x: target.x,
@@ -697,8 +703,9 @@ export class Board3dHandService {
     forOpponent = false,
   ): Promise<void> {
     const positionIndex = layoutVisualIndex ?? index;
-    const position = this.calculateCardPosition(positionIndex, totalCards);
+    const position = this.calculateCardPosition(positionIndex, totalCards, forOpponent);
     const rotation = 0; // No rotation - cards face forward
+    const handScale = forOpponent ? BOARD3D_OPPONENT_HAND_SCALE : BOARD3D_HAND_SCALE;
 
     // Load texture (checks artworksMap for overrides first, like 2D components do)
     const scanUrl = this.cardsAdapter.getScanUrlFor3D(card, hand);
@@ -748,7 +755,7 @@ export class Board3dHandService {
       backTexture,
       position,
       rotation,
-      1.1, // Smaller size
+      handScale,
       maskTexture
     );
 
@@ -802,7 +809,7 @@ export class Board3dHandService {
 
   /** World position for a far-hand slot (same layout math as {@link getHandSlotWorld}). */
   getOpponentHandSlotWorld(index: number, totalCards: number): Vector3 {
-    const local = this.calculateCardPosition(index, totalCards);
+    const local = this.calculateCardPosition(index, totalCards, true);
     const w = local.clone();
     this.opponentHandGroup.localToWorld(w);
     return w;
@@ -821,11 +828,12 @@ export class Board3dHandService {
   /**
    * Calculate 3D position for card in straight line
    */
-  private calculateCardPosition(index: number, totalCards: number): Vector3 {
+  private calculateCardPosition(index: number, totalCards: number, forOpponent = false): Vector3 {
+    const spacing = forOpponent ? this.opponentCardSpacing : this.cardSpacing;
     // Center the row of cards
-    const totalWidth = (totalCards - 1) * this.cardSpacing;
+    const totalWidth = (totalCards - 1) * spacing;
     const startX = -totalWidth / 2;
-    const x = startX + (index * this.cardSpacing);
+    const x = startX + (index * spacing);
     const y = 0;
     const z = 0;
 
@@ -1011,7 +1019,7 @@ export class Board3dHandService {
     this.handCards = remapped;
 
     const total = this.handCards.size;
-    const handScale = 1.1;
+    const handScale = BOARD3D_HAND_SCALE;
 
     // Preserve world transform while re-parenting into the hand fan.
     this.handGroup.attach(cardGroup);

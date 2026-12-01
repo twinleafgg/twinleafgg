@@ -33,6 +33,7 @@ import type {
 } from '../board3dSceneModel';
 import { emptySceneModelSnapshot } from '../board3dSceneModel';
 import { CARD_WIDTH } from '../board-3d-overlay-layout';
+import { BOARD3D_ACTIVE_SCALE } from '../board3d-constants';
 import {
   resolveDualStadiumDisplayHalves,
   SHARED_STADIUM_LEFT_MESH_ID,
@@ -455,7 +456,7 @@ export class Board3dStateSyncService {
               isOwner,
               rotation,
               { player: playerType, slot: SlotType.ACTIVE, index: 0 },
-              1.5,
+              BOARD3D_ACTIVE_SCALE,
               sleeveImagePath,
               false,
               holdBoardFaceDown,
@@ -565,11 +566,13 @@ export class Board3dStateSyncService {
       ? this.pileWithIds(player.lostzone, display.lostzoneIds?.get(player.id))
       : null;
     if (lostzone && lostzone.cards.length > 0) {
+      // Twinleaf user lost zone is rotate(-90deg); opponent keeps seat facing (1B).
+      const lostZoneRotation = position === 'bottomPlayer' ? -90 : rotation;
       await this.stackService.updateLostZoneStack(
         lostzone,
         lostZoneStackId,
         ZONE_POSITIONS[position].lostZone,
-        rotation,
+        lostZoneRotation,
         this.worldMount,
         isOwner,
         this.updateCard.bind(this),
@@ -1324,7 +1327,7 @@ export class Board3dStateSyncService {
               slotTarget.index
             ].clone();
 
-      const scale = slotTarget.slot === SlotType.ACTIVE ? 1.5 : 1.0;
+      const scale = slotTarget.slot === SlotType.ACTIVE ? BOARD3D_ACTIVE_SCALE : 1.0;
       const cardTarget: CardTarget = {
         player: slotTarget.player,
         slot: slotTarget.slot,

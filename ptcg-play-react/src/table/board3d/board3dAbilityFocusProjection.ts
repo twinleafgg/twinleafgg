@@ -183,7 +183,7 @@ function projectFaceCornersToAnchor(
 
 /**
  * Project the full rounded card front face to a canvas-local silhouette for the
- * ability-activation spotlight cutout. World scale (Active 1.5 / Bench 1.0) is
+ * ability-activation spotlight cutout. World scale (uniform Twinleaf 1.0) is
  * included via the mesh matrix — no extra padding.
  * {@link Mesh} must be the board card body ({@link Board3dCard.getMesh}).
  */

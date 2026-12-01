@@ -39,9 +39,10 @@ import { isOpponentAttachTool, isOpponentPokemonExToolTarget } from '../opponent
 import { getInPlayPokemonCard, isValidEvolutionTarget } from '../../evolutionTarget';
 import { Board3dAssetLoaderService } from './board-3d-asset-loader.service';
 import { Board3dStateSyncService } from './board-3d-state-sync.service';
-import { Board3dHandService } from './board-3d-hand.service';
+import { Board3dHandService, BOARD3D_PLAYER_HAND_Z } from './board-3d-hand.service';
 import { Board3dCard } from '../board-3d-card';
 import { ZONE_POSITIONS, SNAP_DISTANCE, getBenchPositions } from '../board-3d-zone-positions';
+import { TWINLEAF_BOARD_W, TWINLEAF_CARD_H, TWINLEAF_CARD_W } from '../twinleafBoardLayout';
 import {
   BOARD3D_CARD_SLOT_BASE_HEIGHT,
   BOARD3D_CARD_SLOT_BASE_WIDTH,
@@ -50,6 +51,8 @@ import {
   BOARD3D_DECK_BULK_VISUAL_UD,
   BOARD3D_DROP_ZONE_TARGET_SCALE,
   BOARD3D_STADIUM_DROP_ZONE_EXTRA_SCALE,
+  BOARD3D_ACTIVE_SCALE,
+  BOARD3D_HAND_DRAG_SCALE,
 } from '../board3d-constants';
 
 export type EnergyAttachFlightPayload = {
@@ -1412,7 +1415,9 @@ export class Board3dInteractionService {
     }
 
     gsap.to(card.scale, {
-      x: 1.3, y: 1.3, z: 1.3,
+      x: BOARD3D_HAND_DRAG_SCALE,
+      y: BOARD3D_HAND_DRAG_SCALE,
+      z: BOARD3D_HAND_DRAG_SCALE,
       duration: 0.2,
       ease: 'power2.out'
     });
@@ -2279,7 +2284,7 @@ export class Board3dInteractionService {
       const useHandPlayFlight =
         this.currentDragContext?.source === 'hand' && this.draggedCard && !isAttachDropHand;
 
-      // Kill drag tweens; keep scale for cosmetic hand→board flight (still ~1.3 from drag)
+      // Kill drag tweens; keep scale for cosmetic hand→board flight (drag scale)
       if (this.draggedCard) {
         gsap.killTweensOf(this.draggedCard.position);
         gsap.killTweensOf(this.draggedCard.rotation);
@@ -2447,10 +2452,7 @@ export class Board3dInteractionService {
       world = config.position.clone();
     }
     world.y = Math.max(world.y, 0.08);
-    let endScale = 1.0;
-    if (config.type === DropZoneType.ACTIVE) {
-      endScale = 1.5;
-    }
+    const endScale = config.type === DropZoneType.ACTIVE ? BOARD3D_ACTIVE_SCALE : 1.0;
     const rotationY = config.player === PlayerType.TOP_PLAYER ? Math.PI : 0;
     return { world, endScale, rotationY };
   }
@@ -2490,12 +2492,10 @@ export class Board3dInteractionService {
    * Check if card position is over the hand area
    */
   private isOverHandArea(position: Vector3): boolean {
-    // Hand is centered at (0, 0.1, 30)
-    // Hand cards span approximately -20 to 20 on X axis
-    // Hand is at z = 30, with some tolerance
-    const handCenterZ = 30;
-    const handTolerance = 5; // Allow some tolerance for easier targeting
-    const handMinX = -25; // Extended bounds for easier targeting
+    // Hand is centered at (0, 0.1, BOARD3D_PLAYER_HAND_Z)
+    const handCenterZ = BOARD3D_PLAYER_HAND_Z;
+    const handTolerance = 5;
+    const handMinX = -25;
     const handMaxX = 25;
 
     return position.x >= handMinX &&
@@ -2606,9 +2606,9 @@ export class Board3dInteractionService {
 
       while (currentParent && depth < maxDepth) {
         // Check if we've reached the scene root or handGroup-like structure
-        // HandGroup is typically at z=30 and contains multiple cards
+        // HandGroup is typically at BOARD3D_PLAYER_HAND_Z and contains multiple cards
         if (currentParent.type === 'Scene' ||
-          (Math.abs(currentParent.position.z - 30) < 1 && currentParent.children.length > 3)) {
+          (Math.abs(currentParent.position.z - BOARD3D_PLAYER_HAND_Z) < 1 && currentParent.children.length > 3)) {
           break;
         }
         currentParent = currentParent.parent;
@@ -2819,8 +2819,8 @@ export class Board3dInteractionService {
       const minX = Math.min(...benchPositions.map(pos => pos.x));
       const maxX = Math.max(...benchPositions.map(pos => pos.x));
       const dzScale = BOARD3D_DROP_ZONE_TARGET_SCALE;
-      const benchWidth = Math.max((maxX - minX) + 4.0, 20.0) * dzScale;
-      const benchHeight = 6.0 * dzScale;
+      const benchWidth = Math.max((maxX - minX) + TWINLEAF_CARD_W * 1.5, TWINLEAF_CARD_W * 6) * dzScale;
+      const benchHeight = TWINLEAF_CARD_H * 1.75 * dzScale;
 
       const generalBenchZone = new Board3dDropZone({
         type: DropZoneType.BENCH_GENERAL,
@@ -2836,15 +2836,15 @@ export class Board3dInteractionService {
 
     // Stadium zone is now shared - created in createDropZoneIndicators()
 
-    // Board zone (for Items/Supporters) - large area covering player's side
+    // Board zone (for Items/Supporters) — Twinleaf half-board coverage
     const dzScale = BOARD3D_DROP_ZONE_TARGET_SCALE;
     const boardZone = new Board3dDropZone({
       type: DropZoneType.BOARD,
       position: positions.board,
       player,
       index: 0,
-      width: 30.0 * dzScale,
-      height: 14.0 * dzScale,
+      width: TWINLEAF_BOARD_W * 0.85 * dzScale,
+      height: (TWINLEAF_BOARD_W / 2) * 0.9 * dzScale,
       texture: this.slotGridTexture ?? undefined
     });
     this.dropZones.push(boardZone);

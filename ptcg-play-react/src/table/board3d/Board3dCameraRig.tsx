@@ -5,20 +5,28 @@ import { PerspectiveCamera as DreiPerspectiveCamera } from '@react-three/drei';
 import type { Player } from 'ptcg-server';
 import { getCameraConfig } from './board-3d-config';
 
-export function Board3dCameraRig({ clientId, topPlayer }: { clientId: number; topPlayer: Player }) {
+export function Board3dCameraRig({
+  clientId,
+  topPlayer,
+  lockUpright = false,
+}: {
+  clientId: number;
+  topPlayer: Player;
+  /** Replays switch sides via seat swap only — never roll the camera. */
+  lockUpright?: boolean;
+}) {
   const camRef = useRef<PerspectiveCamera>(null);
   const size = useThree(s => s.size);
-  const isUpsideDown = topPlayer?.id === clientId;
+  const isUpsideDown = lockUpright ? false : topPlayer?.id === clientId;
 
   useLayoutEffect(() => {
     const cam = camRef.current;
     if (!cam) {
       return;
     }
-    const aspect = size.width / Math.max(size.height, 1e-6);
-    const cfg = getCameraConfig(aspect, isUpsideDown);
+    const cfg = getCameraConfig(size.width, size.height, isUpsideDown);
     cam.fov = cfg.fov;
-    cam.aspect = aspect;
+    cam.aspect = size.width / Math.max(size.height, 1e-6);
     cam.updateProjectionMatrix();
     cam.position.set(cfg.position.x, cfg.position.y, cfg.position.z);
     cam.lookAt(cfg.lookAt.x, cfg.lookAt.y, cfg.lookAt.z);

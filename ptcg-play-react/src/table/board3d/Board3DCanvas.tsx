@@ -165,6 +165,7 @@ export function Board3DCanvas(props: Board3DCanvasProps) {
         sleevesUrl: serverConfig?.sleevesUrl,
         deckBoxesUrl: (serverConfig as { deckBoxesUrl?: string } | null)?.deckBoxesUrl,
         coinsUrl: (serverConfig as { coinsUrl?: string } | null)?.coinsUrl,
+        playmatsUrl: (serverConfig as { playmatsUrl?: string } | null)?.playmatsUrl,
         showCardInfo: queueInfo,
         showCardInfoList: queueList,
       }),

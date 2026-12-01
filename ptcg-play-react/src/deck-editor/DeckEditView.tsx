@@ -114,6 +114,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
   const [deckArtworks, setDeckArtworks] = useState<{ code: string; artworkId?: number }[] | undefined>(undefined);
   const [sleeveIdentifier, setSleeveIdentifier] = useState<string | undefined>(undefined);
   const [deckBoxIdentifier, setDeckBoxIdentifier] = useState<string | undefined>(undefined);
+  const [playmatIdentifier, setPlaymatIdentifier] = useState<string | undefined>(undefined);
   const [coverCard, setCoverCard] = useState<string | undefined>(undefined);
   const [coverCrop, setCoverCrop] = useState<DeckCoverCrop | undefined>(undefined);
   const [coverCropTarget, setCoverCropTarget] = useState<Card | null>(null);
@@ -169,6 +170,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         undefined,
         coverCard,
         coverCrop,
+        playmatIdentifier,
       );
     },
     [
@@ -179,6 +181,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
       deckArtworks,
       sleeveIdentifier,
       deckBoxIdentifier,
+      playmatIdentifier,
       coverCard,
       coverCrop,
     ],
@@ -198,6 +201,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
     setDeckArtworks(undefined);
     setSleeveIdentifier(undefined);
     setDeckBoxIdentifier(undefined);
+    setPlaymatIdentifier(undefined);
     setCoverCard(undefined);
     setCoverCrop(undefined);
     setCoverCropTarget(null);
@@ -215,6 +219,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         setDeckArtworks(d.artworks);
         setSleeveIdentifier(d.sleeveIdentifier);
         setDeckBoxIdentifier(d.deckBoxIdentifier);
+        setPlaymatIdentifier(d.playmatIdentifier);
         setCoverCard(d.coverCard || undefined);
         setCoverCrop(parseCoverCrop(d.coverCrop));
       } catch (e) {
@@ -227,6 +232,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         setDeckArtworks(undefined);
         setSleeveIdentifier(undefined);
         setDeckBoxIdentifier(undefined);
+        setPlaymatIdentifier(undefined);
         setCoverCard(undefined);
         setCoverCrop(undefined);
       } finally {

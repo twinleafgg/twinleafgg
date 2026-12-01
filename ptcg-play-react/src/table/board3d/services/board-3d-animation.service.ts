@@ -12,6 +12,7 @@ import {
   Texture,
 } from 'three';
 import type { Board3dCard } from '../board-3d-card';
+import { BOARD3D_CARD_HEIGHT, BOARD3D_CARD_WIDTH } from '../board3dCardShared';
 import { CARD_HEIGHT } from '../board-3d-overlay-layout';
 import { energyIconLocalPosition, ENERGY_SPRITE_HEIGHT } from '../board-3d-energy-sprite';
 import {
@@ -32,6 +33,7 @@ import {
   type CoinFlipSceneGraph,
 } from '../board-3d-coin-flip';
 import { playSfx } from '../../../sfx';
+import { BOARD3D_HAND_DRAG_SCALE, BOARD3D_HAND_SCALE } from '../board3d-constants';
 
 /** World Z: flip in the plane of the hand / table (not Y, which tumbles the card edge-on). */
 const DRAW_FLIP_AXIS_Z = new Vector3(0, 0, 1);
@@ -40,12 +42,12 @@ const DRAW_FLIP_AXIS_Y = new Vector3(0, 1, 0);
 /** Hover height above a slot at the end of a deck→board arc, before the bench drop. */
 const DECK_TO_BOARD_HOVER_LIFT = 1.5;
 /** Same scale a hand card uses when it is released onto the board. */
-const DECK_TO_BOARD_HOVER_SCALE = 1.3;
+const DECK_TO_BOARD_HOVER_SCALE = BOARD3D_HAND_DRAG_SCALE;
 /** Extra height of the deck→board arc above the straight chord between deck and hover. */
 const DECK_TO_BOARD_ARC_LIFT = 1.15;
 const DECK_TO_BOARD_ARC_DURATION_SEC = 0.38;
 
-const HAND_DRAW_SCALE = 1.1;
+const HAND_DRAW_SCALE = BOARD3D_HAND_SCALE;
 /** Stage scale during deck→board draw flight (keep in sync with batch spread in board3dController). */
 export const HAND_DRAW_STAGE_SCALE = 2.15;
 
@@ -55,8 +57,8 @@ export const BOARD3D_ATTACK_ANIMATION_DURATION_SEC = BOARD_ATTACK_ANIMATION_DURA
 /** Total duration (seconds) of {@link Board3dAnimationService.playAbilityActivationAnimation}. */
 export const BOARD3D_ABILITY_ANIMATION_DURATION_SEC = BOARD_ABILITY_ANIMATION_DURATION_SEC;
 
-/** Card mesh width in world units at scale 1 (match board-3d-config / hand service). */
-const HAND_CARD_MESH_WIDTH_WORLD = 2.75;
+/** Card mesh width in world units at scale 1 (match board card / hand mesh). */
+const HAND_CARD_MESH_WIDTH_WORLD = BOARD3D_CARD_WIDTH;
 /** Center-to-center spacing as a multiple of card width (no overlap, small gap). */
 const MULTI_DRAW_CENTER_GAP_RATIO = 1.08;
 
@@ -136,7 +138,7 @@ const KO_YAW_BOUNCE_MID = (28 * Math.PI) / 180;
 const KO_PITCH_PEAK = (6 * Math.PI) / 180;
 /** In-plane roll peak during discard (PTCGO mid Z = 20°). */
 const KO_DISCARD_TWIST_Z = (20 * Math.PI) / 180;
-/** Discard / Lost Zone pile cards render at scale 1 (Active is 1.5). */
+/** Discard / Lost Zone / Active pile cards render at uniform Twinleaf scale 1. */
 const KO_DISCARD_END_SCALE = 1;
 /** Fraction of discard travel before scale-down + final drop begin. */
 const KO_DISCARD_LAND_START_T = 0.55;
@@ -282,8 +284,8 @@ export class Board3dAnimationService {
       const evolutionFlashMeshes: Mesh[] = [];
       let flashMat: MeshBasicMaterial | null = null;
       if (board3dCard) {
-        const geomFront = new PlaneGeometry(2.5, 3.5);
-        const geomBack = new PlaneGeometry(2.5, 3.5);
+        const geomFront = new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT);
+        const geomBack = new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT);
         flashMat = new MeshBasicMaterial({
           color: 0xffffff,
           transparent: true,
@@ -1400,7 +1402,7 @@ export class Board3dAnimationService {
         depthWrite: false,
       });
       flashMats.push(mat);
-      const mesh = new Mesh(new PlaneGeometry(2.5, 3.5), mat);
+      const mesh = new Mesh(new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT), mat);
       mesh.renderOrder = 220;
       mesh.rotation.y = halfRotY;
       mesh.position.set(0, 0, 0.03);
@@ -1604,7 +1606,7 @@ export class Board3dAnimationService {
       alphaTest: 0.05,
       depthWrite: false,
     });
-    const iconPlane = new Mesh(new PlaneGeometry(2.5, 3.5), iconMat);
+    const iconPlane = new Mesh(new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT), iconMat);
     iconPlane.position.set(0, 0, 0.015);
     iconPlane.renderOrder = 11;
     iconPlane.userData.energyAttachMorphOverlay = true;
@@ -1811,7 +1813,7 @@ export class Board3dAnimationService {
 
   /**
    * Knock Out: bounce with signature PTCGO sideways yaw → continuous arced discard,
-   * then scale down and drop into the pile (Active 1.5 → pile 1).
+   * then scale and drop into the pile (uniform Twinleaf scale 1).
    */
   playKnockOutToDiscardSequence(ghostRoot: Object3D, discardWorld: Vector3): Promise<void> {
     ghostRoot.traverse((o) => {

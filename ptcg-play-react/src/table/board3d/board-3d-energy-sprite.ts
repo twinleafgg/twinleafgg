@@ -13,19 +13,26 @@ import {
 import { Card, CardList } from 'ptcg-server';
 import { getCustomEnergyIconPath } from './energy-icons.utils';
 import { isUnderInspectingCard } from './board3dInspectingCard';
+import {
+  CARD_HALF_HEIGHT,
+  CARD_HALF_WIDTH,
+  CARD_HEIGHT,
+  CARD_WIDTH,
+} from './board-3d-overlay-layout';
 
 const MAX_VISIBLE_ENERGIES = 8;
-const ENERGY_SPRITE_HEIGHT = 0.6;
+/** Legacy board-card mesh was 2.5 × 3.5 — keep icon proportions vs that baseline. */
+const LEGACY_CARD_WIDTH = 2.5;
+const LEGACY_CARD_HEIGHT = 3.5;
+const ENERGY_SPRITE_HEIGHT = CARD_HEIGHT * (0.6 / LEGACY_CARD_HEIGHT);
 const ENERGY_ICON_ASPECT = 749 / 1042;
 const ENERGY_SPRITE_WIDTH = ENERGY_SPRITE_HEIGHT * ENERGY_ICON_ASPECT;
-const ENERGY_SPACING = 0.3;
-const CARD_HALF_WIDTH = 1.25;
-const CARD_HALF_HEIGHT = 1.75;
+const ENERGY_SPACING = CARD_WIDTH * (0.3 / LEGACY_CARD_WIDTH);
+const ENERGY_LEFT_INSET = CARD_WIDTH * (0.15 / LEGACY_CARD_WIDTH);
 
 /** Card-mesh local position (matches prior card-group layout at zero condition rotation). */
 export function energyIconLocalPosition(index: number): { x: number; y: number; z: number } {
-  const cardLeftEdge = -CARD_HALF_WIDTH;
-  const startX = cardLeftEdge + 0.15;
+  const startX = -CARD_HALF_WIDTH + ENERGY_LEFT_INSET;
   return {
     x: startX + index * ENERGY_SPACING,
     y: -CARD_HALF_HEIGHT,

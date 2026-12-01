@@ -15,6 +15,7 @@ export * from './reset-password';
 export * from './sleeves';
 export * from './deck-boxes';
 export * from './coins';
+export * from './playmats';
 export * from './battlepass';
 export * from './admin-battlepass';
 export * from './admin-addons';

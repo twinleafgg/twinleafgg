@@ -41,14 +41,18 @@ export function TablePlayerActions(props: TablePlayerActionsProps) {
   const canUndo = localGame.canUndo === true;
 
   const deleted = localGame.deleted;
+  const isSelfPlay = localGame.state.gameSettings?.selfPlay === true;
+  const showSwitchSides = !!localGame.replay || !isSelfPlay;
 
   return (
     <div className={styles.root}>
       {localGame.replay || isObserver ? (
         <>
-          <ShellButton type="button" variant="secondary" className={styles.compactBtn} onClick={onSwitchSides}>
-            {t('TABLE_SWITCH_SIDES')}
-          </ShellButton>
+          {showSwitchSides ? (
+            <ShellButton type="button" variant="secondary" className={styles.compactBtn} onClick={onSwitchSides}>
+              {t('TABLE_SWITCH_SIDES')}
+            </ShellButton>
+          ) : null}
           {onShareState ? (
             <ShellButton type="button" variant="secondary" className={styles.compactBtn} onClick={onShareState}>
               {t('TABLE_SHARE_STATE', 'Share')}
@@ -58,8 +62,7 @@ export function TablePlayerActions(props: TablePlayerActionsProps) {
             {t('BUTTON_LEAVE')}
           </ShellButton>
         </>
-      ) : null}
-      {isPlaying ? (
+      ) : isPlaying ? (
         <>
           <ShellButton type="button" variant="secondary" className={styles.compactBtn} onClick={onLeave} disabled={!!deleted}>
             {t('BUTTON_LEAVE')}

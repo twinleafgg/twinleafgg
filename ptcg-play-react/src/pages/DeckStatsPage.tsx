@@ -79,6 +79,7 @@ export function DeckStatsPage() {
           deck.coinIdentifier,
           deck.coverCard,
           deck.coverCrop,
+          deck.playmatIdentifier,
         );
         setDeck(res.deck);
         setToast(t('DECK_EDIT_SAVED'));

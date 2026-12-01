@@ -12,7 +12,8 @@ export class AddPlayerAction implements Action {
     public deckId?: number,
     public sleeveImagePath?: string,
     public deckBoxImagePath?: string,
-    public coinImagePath?: string
+    public coinImagePath?: string,
+    public playmatImagePath?: string
   ) { }
 
 }

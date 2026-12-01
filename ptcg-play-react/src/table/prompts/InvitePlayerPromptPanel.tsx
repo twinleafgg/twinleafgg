@@ -89,6 +89,7 @@ export function InvitePlayerPromptPanel(props: InvitePlayerPromptPanelProps) {
         sleeveImagePath: deckRes.deck.sleeveImagePath,
         deckBoxImagePath: deckRes.deck.deckBoxImagePath,
         coinImagePath: deckRes.deck.coinImagePath,
+        playmatImagePath: deckRes.deck.playmatImagePath,
       });
     } catch (e) {
       setLoadError(e instanceof ApiError ? e.message : t('REACT_ERROR_LOAD_DECKS'));

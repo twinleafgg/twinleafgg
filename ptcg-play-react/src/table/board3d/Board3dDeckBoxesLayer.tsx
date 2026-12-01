@@ -3,6 +3,7 @@ import type { Player } from 'ptcg-server';
 import { ZONE_POSITIONS } from './board-3d-zone-positions';
 import type { Board3dCardsAdapter } from './board3dCardsAdapter';
 import { DeckBoxModel } from '../../pages/deck-box-preview/DeckBoxModel';
+import { BOARD3D_DECK_BOX_SCALE } from './board3d-constants';
 
 const BOTTOM_YAW = Math.PI / 4 + Math.PI / 2.5 + Math.PI + (22 * Math.PI) / 180; // +180° then +10°
 const TOP_YAW = Math.PI + Math.PI / 4 + Math.PI;
@@ -30,7 +31,7 @@ function DeckBoxAt({
 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <DeckBoxModel key={url} textureUrl={url} scale={1} />
+      <DeckBoxModel key={url} textureUrl={url} scale={BOARD3D_DECK_BOX_SCALE} />
     </group>
   );
 }

@@ -9,9 +9,14 @@ import {
 } from 'three';
 import type { Texture } from 'three';
 
-/** Card face size — matches overlay layout / historical BoxGeometry. */
-export const BOARD3D_CARD_WIDTH = 2.5;
-export const BOARD3D_CARD_HEIGHT = 3.5;
+import { TWINLEAF_CARD_IMAGE_H, TWINLEAF_CARD_IMAGE_W } from './twinleafBoardLayout';
+
+/**
+ * Card face size — matches Twinleaf drop-zone / slot outline footprint
+ * (`--card-image-width` 734∶1024), not the larger full card frame (792∶1082).
+ */
+export const BOARD3D_CARD_WIDTH = TWINLEAF_CARD_IMAGE_W;
+export const BOARD3D_CARD_HEIGHT = TWINLEAF_CARD_IMAGE_H;
 export const BOARD3D_CARD_DEPTH = 0.02;
 
 /**

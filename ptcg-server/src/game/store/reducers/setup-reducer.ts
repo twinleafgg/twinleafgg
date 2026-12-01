@@ -687,6 +687,7 @@ export function setupPhaseReducer(store: StoreLike, state: State, action: Action
       player.sleeveImagePath = action.sleeveImagePath;
       player.deckBoxImagePath = action.deckBoxImagePath;
       player.coinImagePath = action.coinImagePath;
+      player.playmatImagePath = action.playmatImagePath;
       // Attach alternate artwork map to player's lists so clients can resolve images
       if (action.artworksMap) {
         const lists: any[] = [
@@ -724,6 +725,9 @@ export function setupPhaseReducer(store: StoreLike, state: State, action: Action
       }
       if (action.coinImagePath) {
         (player as any).coinImagePath = action.coinImagePath;
+      }
+      if (action.playmatImagePath) {
+        (player as any).playmatImagePath = action.playmatImagePath;
       }
       player.deck.isSecret = true;
       player.deck.cards.forEach(c => {
@@ -769,6 +773,7 @@ export function setupPhaseReducer(store: StoreLike, state: State, action: Action
         const sleeveImagePath: string | undefined = Array.isArray(deckPayload) ? undefined : deckPayload?.sleeveImagePath;
         const deckBoxImagePath: string | undefined = Array.isArray(deckPayload) ? undefined : deckPayload?.deckBoxImagePath;
         const coinImagePath: string | undefined = Array.isArray(deckPayload) ? undefined : deckPayload?.coinImagePath;
+        const playmatImagePath: string | undefined = Array.isArray(deckPayload) ? undefined : deckPayload?.playmatImagePath;
         if (!Array.isArray(deckCards) || deckCards.length === 0) {
           store.log(state, GameLog.LOG_GAME_FINISHED_BEFORE_STARTED);
           const winner = GameWinner.NONE;
@@ -806,6 +811,9 @@ export function setupPhaseReducer(store: StoreLike, state: State, action: Action
         }
         if (coinImagePath) {
           (player as any).coinImagePath = coinImagePath;
+        }
+        if (playmatImagePath) {
+          (player as any).playmatImagePath = playmatImagePath;
         }
         player.deck.cards.forEach(c => {
           state.cardNames.push(c.fullName);

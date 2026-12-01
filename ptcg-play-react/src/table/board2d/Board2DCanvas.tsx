@@ -107,6 +107,7 @@ export function Board2DCanvas(props: Board2DCanvasProps) {
         sleevesUrl: serverConfig?.sleevesUrl,
         deckBoxesUrl: (serverConfig as { deckBoxesUrl?: string } | null)?.deckBoxesUrl,
         coinsUrl: (serverConfig as { coinsUrl?: string } | null)?.coinsUrl,
+        playmatsUrl: (serverConfig as { playmatsUrl?: string } | null)?.playmatsUrl,
         showCardInfo: queueInfo,
         showCardInfoList: queueList,
       }),

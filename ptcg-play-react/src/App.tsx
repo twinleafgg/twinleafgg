@@ -31,6 +31,7 @@ import { AdminAvatarsPage } from './pages/admin/AdminAvatarsPage';
 import { AdminSleevesPage } from './pages/admin/AdminSleevesPage';
 import { AdminDeckBoxesPage } from './pages/admin/AdminDeckBoxesPage';
 import { AdminCoinsPage } from './pages/admin/AdminCoinsPage';
+import { AdminPlaymatsPage } from './pages/admin/AdminPlaymatsPage';
 import { AdminAddonsPage } from './pages/admin/AdminAddonsPage';
 import { AddonsPage } from './pages/AddonsPage';
 import { UiShowcasePage } from './pages/ui-showcase/UiShowcasePage';
@@ -117,6 +118,7 @@ export default function App() {
                   <Route path="/admin/sleeves" element={<AdminSleevesPage />} />
                   <Route path="/admin/deck-boxes" element={<AdminDeckBoxesPage />} />
                   <Route path="/admin/coins" element={<AdminCoinsPage />} />
+                  <Route path="/admin/playmats" element={<AdminPlaymatsPage />} />
                   <Route path="/admin/addons" element={<AdminAddonsPage />} />
                 </Route>
               </Route>

@@ -12,6 +12,7 @@ export * from './game-snapshot';
 export * from './sleeve';
 export * from './deck-box';
 export * from './coin';
+export * from './playmat';
 export * from './user';
 export * from './user-favorite-card';
 export * from './addon';

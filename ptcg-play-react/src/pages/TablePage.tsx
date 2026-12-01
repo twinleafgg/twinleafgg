@@ -62,6 +62,11 @@ type TableView = {
   topHand: CardList;
   isPlaying: boolean;
   isObserver: boolean;
+  /**
+   * Perspective id for board / camera / HUD.
+   * In replays this tracks the bottom seat after switch-sides (Angular parity).
+   */
+  boardClientId: number;
 };
 
 export function TablePage() {
@@ -498,7 +503,17 @@ export function TablePage() {
           ? await buildLocalGameFromSavedReplay(loadId)
           : await buildLocalGameFromMatchReplay(loadId);
         if (!cancelled) {
-          setLocalGame(local);
+          // Preserve switchSide across reload (cardsInfo / i18n churn remounts this effect).
+          setLocalGame((prev) =>
+            prev?.replay != null
+              ? {
+                  ...local,
+                  localId: prev.localId,
+                  switchSide: prev.switchSide,
+                  promptMinimized: prev.promptMinimized,
+                }
+              : local,
+          );
           boardInteraction.updateGameLogs(local.logs);
           setError(null);
         }
@@ -520,7 +535,6 @@ export function TablePage() {
     savedReplayId,
     cardsInfo,
     boardInteraction,
-    t,
   ]);
 
   useEffect(() => {
@@ -604,7 +618,11 @@ export function TablePage() {
     if (!bottom || !top) {
       return null;
     }
-    if (localGame.switchSide && !localGame.state.gameSettings?.selfPlay) {
+    const isReplay = localGame.replay != null;
+    // Live self-play keeps a fixed seat; replays still allow switching for review.
+    const canSwitchSides =
+      !!localGame.switchSide && (isReplay || !localGame.state.gameSettings?.selfPlay);
+    if (canSwitchSides) {
       const tmp = bottom;
       bottom = top;
       top = tmp;
@@ -614,8 +632,11 @@ export function TablePage() {
       topPlayer: top,
       bottomHand: bottom.hand,
       topHand: top.hand,
-      isPlaying,
-      isObserver: !isPlaying,
+      // Replays always use observer HUD (no End Turn / greyed player actions).
+      isPlaying: isReplay ? false : isPlaying,
+      isObserver: isReplay ? true : !isPlaying,
+      // Remap perspective to the near seat so switch-sides actually flips the board.
+      boardClientId: isReplay ? bottom.id : tableClientId,
     };
   }, [localGame, tableClientId]);
 
@@ -764,7 +785,8 @@ export function TablePage() {
     return <div style={{ padding: 24 }}>{t('REACT_LOADING')}</div>;
   }
 
-  const { bottomPlayer, topPlayer, bottomHand, topHand, isPlaying, isObserver } = tableView;
+  const { bottomPlayer, topPlayer, bottomHand, topHand, isPlaying, isObserver, boardClientId } =
+    tableView;
 
   const sandboxGameEnabled = Boolean(localGame.state.gameSettings?.sandboxMode);
   const showSandboxDock =
@@ -814,7 +836,7 @@ export function TablePage() {
           bottomPlayer={bottomPlayer}
           bottomPlayerHand={bottomHand}
           topPlayerHand={topHand}
-          clientId={tableClientId}
+          clientId={boardClientId}
           catalog={catalog}
           adminSpectatorReveal={showAdminSpectatorControls ? adminSpectatorReveal : undefined}
           boardInteraction={boardInteraction}
@@ -830,7 +852,7 @@ export function TablePage() {
           bottomPlayer={bottomPlayer}
           bottomPlayerHand={bottomHand}
           topPlayerHand={topHand}
-          clientId={tableClientId}
+          clientId={boardClientId}
           catalog={catalog}
           adminSpectatorReveal={
             showAdminSpectatorControls
@@ -849,7 +871,7 @@ export function TablePage() {
       )}
       <TableBoardOverlay
         localGame={localGame}
-        clientId={tableClientId}
+        clientId={boardClientId}
         topPlayer={topPlayer}
         bottomPlayer={bottomPlayer}
         isPlaying={isPlaying}
@@ -877,7 +899,7 @@ export function TablePage() {
       />
       <TablePromptLayer
         localGame={localGame}
-        clientId={tableClientId}
+        clientId={boardClientId}
         catalog={catalog}
         getScanUrl={getScanUrl}
         boardInteraction={boardInteraction}
@@ -888,14 +910,14 @@ export function TablePage() {
       {showEndGame && endFlowStage === 'splash' ? (
         <MatchResultsSplash
           localGame={localGame}
-          clientId={tableClientId}
+          clientId={boardClientId}
           onDismiss={() => setEndFlowStage('stats')}
         />
       ) : null}
       {showEndGame && endFlowStage === 'stats' ? (
         <GameOverOverlay
           localGame={localGame}
-          clientId={tableClientId}
+          clientId={boardClientId}
           getScanUrl={getScanUrl}
           onConfirm={onGameOverConfirm}
         />

@@ -6,6 +6,7 @@ export interface ServerConfig {
   sleevesUrl: string;
   deckBoxesUrl: string;
   coinsUrl: string;
+  playmatsUrl: string;
   avatarFileSize: number;
   avatarMinSize: number;
   avatarMaxSize: number;

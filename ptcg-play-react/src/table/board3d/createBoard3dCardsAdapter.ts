@@ -47,10 +47,21 @@ export function createBoard3dCardsAdapter(input: {
   sleevesUrl: string | undefined;
   deckBoxesUrl?: string | undefined;
   coinsUrl?: string | undefined;
+  playmatsUrl?: string | undefined;
   showCardInfo: (data: Board3dCardInfoData) => Promise<CardInfoPaneActionResult>;
   showCardInfoList: (data: Board3dCardInfoData) => Promise<CardInfoPaneActionResult>;
 }): Board3dCardsAdapter {
-  const { maps, scansUrl, apiBase, sleevesUrl, deckBoxesUrl, coinsUrl, showCardInfo, showCardInfoList } = input;
+  const {
+    maps,
+    scansUrl,
+    apiBase,
+    sleevesUrl,
+    deckBoxesUrl,
+    coinsUrl,
+    playmatsUrl,
+    showCardInfo,
+    showCardInfoList,
+  } = input;
 
   return {
     getScanUrlFor3D(card: Card, cardList?: unknown): string {
@@ -73,6 +84,12 @@ export function createBoard3dCardsAdapter(input: {
     getCoinUrl(imagePath?: string): string | undefined {
       const template = coinsUrl ?? '/coins/{path}';
       const path = imagePath || 'twinleaf-coin.png';
+      const base = apiBase.replace(/\/$/, '');
+      return base + template.replace('{path}', path);
+    },
+    getPlaymatUrl(imagePath?: string): string | undefined {
+      const template = playmatsUrl ?? '/playmats/{path}';
+      const path = imagePath || 'twinleaf-playmat.png';
       const base = apiBase.replace(/\/$/, '');
       return base + template.replace('{path}', path);
     },

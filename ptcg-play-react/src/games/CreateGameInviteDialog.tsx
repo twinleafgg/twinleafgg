@@ -175,6 +175,7 @@ export function CreateGameInviteDialog({ open, onClose, invitedClientId }: Creat
         deckRes.deck.sleeveImagePath,
         deckRes.deck.deckBoxImagePath,
         deckRes.deck.coinImagePath,
+        deckRes.deck.playmatImagePath,
       );
       showSnackbar(t('REACT_INVITE_GAME_STARTED'));
       onClose();

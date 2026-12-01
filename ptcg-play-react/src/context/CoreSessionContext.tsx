@@ -55,7 +55,8 @@ interface CoreSessionContextValue extends CoreSessionState {
     deckId?: number,
     sleeveImagePath?: string,
     deckBoxImagePath?: string,
-    coinImagePath?: string
+    coinImagePath?: string,
+    playmatImagePath?: string
   ) => Promise<GameState>;
   createSelfPlayGame: (
     deck: string[],
@@ -68,7 +69,9 @@ interface CoreSessionContextValue extends CoreSessionState {
     deckBoxImagePath?: string,
     secondDeckBoxImagePath?: string,
     coinImagePath?: string,
-    secondCoinImagePath?: string
+    secondCoinImagePath?: string,
+    playmatImagePath?: string,
+    secondPlaymatImagePath?: string
   ) => Promise<GameState>;
   joinMatchmaking: (
     format: import('ptcg-server').Format,
@@ -78,7 +81,8 @@ interface CoreSessionContextValue extends CoreSessionState {
     sleeveImagePath?: string,
     sandboxMode?: boolean,
     deckBoxImagePath?: string,
-    coinImagePath?: string
+    coinImagePath?: string,
+    playmatImagePath?: string
   ) => Promise<unknown>;
   leaveMatchmaking: () => Promise<unknown>;
 }
@@ -412,7 +416,8 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
       deckId?: number,
       sleeveImagePath?: string,
       deckBoxImagePath?: string,
-      coinImagePath?: string
+      coinImagePath?: string,
+      playmatImagePath?: string
     ) => {
       const socket = getSocketManager();
       return socket.emit<
@@ -424,6 +429,7 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
           sleeveImagePath?: string;
           deckBoxImagePath?: string;
           coinImagePath?: string;
+          playmatImagePath?: string;
         },
         GameState
       >('core:createGame', {
@@ -434,6 +440,7 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
         sleeveImagePath,
         deckBoxImagePath,
         coinImagePath,
+        playmatImagePath,
       });
     },
     []
@@ -448,7 +455,8 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
       sleeveImagePath?: string,
       sandboxMode?: boolean,
       deckBoxImagePath?: string,
-      coinImagePath?: string
+      coinImagePath?: string,
+      playmatImagePath?: string
     ) => {
       const socket = getSocketManager();
       return socket.emit('matchmaking:join', {
@@ -459,6 +467,7 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
         sleeveImagePath,
         deckBoxImagePath,
         coinImagePath,
+        playmatImagePath,
         ...(sandboxMode === true ? { sandboxMode: true } : {}),
       });
     },
@@ -482,7 +491,9 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
       deckBoxImagePath?: string,
       secondDeckBoxImagePath?: string,
       coinImagePath?: string,
-      secondCoinImagePath?: string
+      secondCoinImagePath?: string,
+      playmatImagePath?: string,
+      secondPlaymatImagePath?: string
     ) => {
       const socket = getSocketManager();
       return socket.emit<
@@ -498,6 +509,8 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
           secondDeckBoxImagePath?: string;
           coinImagePath?: string;
           secondCoinImagePath?: string;
+          playmatImagePath?: string;
+          secondPlaymatImagePath?: string;
         },
         GameState
       >('core:createSelfPlayGame', {
@@ -512,6 +525,8 @@ export function CoreSessionProvider({ children }: { children: ReactNode }) {
         secondDeckBoxImagePath,
         coinImagePath,
         secondCoinImagePath,
+        playmatImagePath,
+        secondPlaymatImagePath,
       });
     },
     []

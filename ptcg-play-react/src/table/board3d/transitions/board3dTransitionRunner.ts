@@ -30,6 +30,7 @@ import {
   type DrawFlightVisualPreset,
 } from '../services/board-3d-animation.service';
 import {
+  BOARD3D_OPPONENT_HAND_Z,
   BOARD3D_PLAYER_HAND_Z,
   type Board3dHandService,
   type DrawSequenceFlight,
@@ -43,6 +44,12 @@ import type { Board3dCardsAdapter } from '../board3dCardsAdapter';
 import { playAttackSfx, playSfx } from '../../../sfx';
 import type { BoardCardLocation, BoardSnapshot } from './boardSnapshot';
 import type { PileOrigin, PileZone, TransitionPlan, TransitionStep } from './planTransition';
+import {
+  BOARD3D_ACTIVE_SCALE,
+  BOARD3D_HAND_DRAG_SCALE,
+  BOARD3D_HAND_SCALE,
+  BOARD3D_OPPONENT_HAND_SCALE,
+} from '../board3d-constants';
 
 type Seat = 'bottomPlayer' | 'topPlayer';
 
@@ -106,7 +113,7 @@ const OPPONENT_DRAW_STAGGER_SEC = 0.12;
 const REVEAL_FLIP_DURATION_SEC = 0.3;
 /** Matches live {@link Board3dController} deck→bench drop pacing. */
 const DECK_TO_BOARD_DROP_PACE = 0.6;
-const HAND_PLAY_FLIGHT_INITIAL_SCALE = 1.3;
+const HAND_PLAY_FLIGHT_INITIAL_SCALE = BOARD3D_HAND_DRAG_SCALE;
 
 const sleep = (ms: number) => new Promise<void>((r) => globalThis.setTimeout(r, ms));
 
@@ -605,13 +612,16 @@ export class Board3dTransitionRunner {
       } else {
         at.copy(hs.getHandSlotWorld(0, 1));
       }
-      const mesh = await this.createFlightCard(playerId, card, at, { faceDown: true, scale: 1.1 });
+      const mesh = await this.createFlightCard(playerId, card, at, { faceDown: true, scale: BOARD3D_HAND_SCALE });
       return { group: mesh.getGroup(), dispose: () => mesh.dispose() };
     }
     this.result.topHandTouched = true;
     const [slot] = hs.takeOpponentHandCards(1, realHand && cardId != null ? [cardId] : undefined);
-    const at = slot?.position ?? ZONE_POSITIONS.topPlayer.active.clone().setZ(-2);
-    const mesh = await this.createFlightCard(playerId, card, at, { faceDown: true, scale: 1.1 });
+    const at = slot?.position ?? ZONE_POSITIONS.topPlayer.active.clone().setZ(BOARD3D_OPPONENT_HAND_Z);
+    const mesh = await this.createFlightCard(playerId, card, at, {
+      faceDown: true,
+      scale: BOARD3D_OPPONENT_HAND_SCALE,
+    });
     return { group: mesh.getGroup(), dispose: () => mesh.dispose() };
   }
 
@@ -651,7 +661,7 @@ export class Board3dTransitionRunner {
     const meshId = boardSlotMeshId(seat, playerId, loc);
     const isTop = seat === 'topPlayer';
     const endRotationY = isTop ? Math.PI : 0;
-    const endScale = loc.slot === 'active' ? 1.5 : 1.0;
+    const endScale = loc.slot === 'active' ? BOARD3D_ACTIVE_SCALE : 1.0;
     const target = this.boardSlotWorld(playerId, loc);
     target.y = Math.max(target.y, 0.08);
     const player = this.playerOf(playerId);
@@ -716,7 +726,7 @@ export class Board3dTransitionRunner {
           playerId,
           card,
           this.deckTopWorld(playerId, count),
-          { faceDown: true, scale: 1.1 },
+          { faceDown: true, scale: BOARD3D_HAND_SCALE },
         );
         const group = flight.getGroup();
         group.rotation.set(0, endRotationY, Math.PI);
@@ -741,7 +751,7 @@ export class Board3dTransitionRunner {
           playerId,
           card,
           this.deckTopWorld(playerId, count),
-          { faceDown: true, scale: 1.1 },
+          { faceDown: true, scale: BOARD3D_HAND_SCALE },
         );
         const group = flight.getGroup();
         group.rotation.set(0, endRotationY, Math.PI);
@@ -1102,7 +1112,7 @@ export class Board3dTransitionRunner {
       for (const slot of slots) {
         const mesh = await this.createFlightCard(playerId, undefined, slot.position, {
           faceDown: true,
-          scale: 1.1,
+          scale: BOARD3D_OPPONENT_HAND_SCALE,
         });
         flights.push({ group: mesh.getGroup(), dispose: () => mesh.dispose(), board3d: mesh });
       }
@@ -1321,6 +1331,7 @@ export class Board3dTransitionRunner {
     flights: DrawSequenceFlight[],
     preset: DrawFlightVisualPreset,
     endRotationY = 0,
+    handScale = BOARD3D_HAND_SCALE,
   ): Promise<void> {
     const anim = this.host.animationService;
     const hs = this.host.handService;
@@ -1333,6 +1344,7 @@ export class Board3dTransitionRunner {
         onRevealFace: () => hs.revealDrawFlightFace(f.flyingCard),
         visualPreset: preset,
         endRotationY,
+        handScale,
       });
       hs.finishDrawSequenceFlight(f.flyingCard);
       this.host.markDirty();
@@ -1363,6 +1375,7 @@ export class Board3dTransitionRunner {
           burst: true,
           visualPreset: preset,
           delay: i * MULTI_DRAW_STAGE_TO_HAND_STAGGER_SEC,
+          handScale,
         }),
       ),
     );
@@ -1404,7 +1417,7 @@ export class Board3dTransitionRunner {
         : step.turnBegin
           ? 'turnBegin'
           : 'default';
-      await this.flyDrawsToHand(flights, preset, opponentYaw);
+      await this.flyDrawsToHand(flights, preset, opponentYaw, BOARD3D_OPPONENT_HAND_SCALE);
       return;
     }
     await Promise.all(
@@ -1412,6 +1425,7 @@ export class Board3dTransitionRunner {
         this.host.animationService.playDrawStageToHand(f.flyingCard, f.handSlotWorld, {
           burst: true,
           delay: i * OPPONENT_DRAW_STAGGER_SEC,
+          handScale: BOARD3D_OPPONENT_HAND_SCALE,
         }),
       ),
     );
@@ -1494,7 +1508,9 @@ export class Board3dTransitionRunner {
       // so we do not bounce Super Rod-style reveals back into the discard.
       let dest: Vector3;
       let toDeck = false;
-      const endScale = 1.1;
+      const isTopOwner = ownerId === this.host.topPlayer()?.id;
+      const handScale = isTopOwner ? BOARD3D_OPPONENT_HAND_SCALE : BOARD3D_HAND_SCALE;
+      const endScale = handScale;
       if (nextLoc && !unmoved) {
         dest = this.zoneWorld(
           nextLoc.playerId,
@@ -1516,7 +1532,7 @@ export class Board3dTransitionRunner {
 
       const mesh = await this.createFlightCard(ownerId, card, origin, {
         faceDown: true,
-        scale: 1.1,
+        scale: handScale,
       });
       const group = mesh.getGroup();
       const [back, mask] = await Promise.all([
