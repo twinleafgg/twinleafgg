@@ -32,3 +32,35 @@ export function setCardImagesUrl(jsonUrl: string): Promise<{ ok: boolean }> {
 export function setNightlyImagesUrl(jsonUrl: string): Promise<{ ok: boolean }> {
   return apiPost<{ ok: boolean }>('/v1/profile/setNightlyImagesUrl', { jsonUrl });
 }
+
+export function getSleevesJsonUrl(): Promise<ProfileJsonUrlResponse> {
+  return apiGet<ProfileJsonUrlResponse>('/v1/profile/sleevesJsonUrl');
+}
+
+export function setSleevesJsonUrl(jsonUrl: string): Promise<{ ok: boolean }> {
+  return apiPost<{ ok: boolean }>('/v1/profile/setSleevesJsonUrl', { jsonUrl });
+}
+
+export function getDeckBoxesJsonUrl(): Promise<ProfileJsonUrlResponse> {
+  return apiGet<ProfileJsonUrlResponse>('/v1/profile/deckBoxesJsonUrl');
+}
+
+export function setDeckBoxesJsonUrl(jsonUrl: string): Promise<{ ok: boolean }> {
+  return apiPost<{ ok: boolean }>('/v1/profile/setDeckBoxesJsonUrl', { jsonUrl });
+}
+
+export function getCoinsJsonUrl(): Promise<ProfileJsonUrlResponse> {
+  return apiGet<ProfileJsonUrlResponse>('/v1/profile/coinsJsonUrl');
+}
+
+export function setCoinsJsonUrl(jsonUrl: string): Promise<{ ok: boolean }> {
+  return apiPost<{ ok: boolean }>('/v1/profile/setCoinsJsonUrl', { jsonUrl });
+}
+
+export function getPlaymatsJsonUrl(): Promise<ProfileJsonUrlResponse> {
+  return apiGet<ProfileJsonUrlResponse>('/v1/profile/playmatsJsonUrl');
+}
+
+export function setPlaymatsJsonUrl(jsonUrl: string): Promise<{ ok: boolean }> {
+  return apiPost<{ ok: boolean }>('/v1/profile/setPlaymatsJsonUrl', { jsonUrl });
+}

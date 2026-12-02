@@ -248,6 +248,66 @@ export class Profile extends Controller {
     }
   }
 
+  @Get('/sleevesJsonUrl')
+  @AuthToken()
+  public async onGetSleevesJsonUrl(req: Request, res: Response) {
+    await this.sendAccessoryJsonUrl(req, res, 'sleevesJsonUrl');
+  }
+
+  @Post('/setSleevesJsonUrl')
+  @AuthToken()
+  @Validate({
+    jsonUrl: check().isString()
+  })
+  public async onSetSleevesJsonUrl(req: Request, res: Response) {
+    await this.setAccessoryJsonUrl(req, res, 'sleevesJsonUrl');
+  }
+
+  @Get('/deckBoxesJsonUrl')
+  @AuthToken()
+  public async onGetDeckBoxesJsonUrl(req: Request, res: Response) {
+    await this.sendAccessoryJsonUrl(req, res, 'deckBoxesJsonUrl');
+  }
+
+  @Post('/setDeckBoxesJsonUrl')
+  @AuthToken()
+  @Validate({
+    jsonUrl: check().isString()
+  })
+  public async onSetDeckBoxesJsonUrl(req: Request, res: Response) {
+    await this.setAccessoryJsonUrl(req, res, 'deckBoxesJsonUrl');
+  }
+
+  @Get('/coinsJsonUrl')
+  @AuthToken()
+  public async onGetCoinsJsonUrl(req: Request, res: Response) {
+    await this.sendAccessoryJsonUrl(req, res, 'coinsJsonUrl');
+  }
+
+  @Post('/setCoinsJsonUrl')
+  @AuthToken()
+  @Validate({
+    jsonUrl: check().isString()
+  })
+  public async onSetCoinsJsonUrl(req: Request, res: Response) {
+    await this.setAccessoryJsonUrl(req, res, 'coinsJsonUrl');
+  }
+
+  @Get('/playmatsJsonUrl')
+  @AuthToken()
+  public async onGetPlaymatsJsonUrl(req: Request, res: Response) {
+    await this.sendAccessoryJsonUrl(req, res, 'playmatsJsonUrl');
+  }
+
+  @Post('/setPlaymatsJsonUrl')
+  @AuthToken()
+  @Validate({
+    jsonUrl: check().isString()
+  })
+  public async onSetPlaymatsJsonUrl(req: Request, res: Response) {
+    await this.setAccessoryJsonUrl(req, res, 'playmatsJsonUrl');
+  }
+
   @Post('/updateRole')
   @AuthToken()
   @Validate({
@@ -290,6 +350,46 @@ export class Profile extends Controller {
       res.status(500);
       res.send({ error: ApiErrorEnum.SERVER_ERROR });
       return;
+    }
+  }
+
+  private async sendAccessoryJsonUrl(
+    req: Request,
+    res: Response,
+    field: 'sleevesJsonUrl' | 'deckBoxesJsonUrl' | 'coinsJsonUrl' | 'playmatsJsonUrl',
+  ): Promise<void> {
+    const userId: number = req.body.userId;
+    const user = await User.findOne(userId);
+    if (user === undefined) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.PROFILE_INVALID });
+      return;
+    }
+    res.send({ ok: true, jsonUrl: user[field] || '' });
+  }
+
+  private async setAccessoryJsonUrl(
+    req: Request,
+    res: Response,
+    field: 'sleevesJsonUrl' | 'deckBoxesJsonUrl' | 'coinsJsonUrl' | 'playmatsJsonUrl',
+  ): Promise<void> {
+    const userId: number = req.body.userId;
+    const body: { jsonUrl: string } = req.body;
+    const user = await User.findOne(userId);
+
+    if (user === undefined) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.PROFILE_INVALID });
+      return;
+    }
+
+    try {
+      user[field] = body.jsonUrl || '';
+      await user.save();
+      res.send({ ok: true });
+    } catch (error) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.SERVER_ERROR });
     }
   }
 

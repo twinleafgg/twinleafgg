@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Format, GameSettings, Rules } from 'ptcg-server';
+import { resolveDeckAccessoryPaths } from '../accessories/resolveDeckAccessoryPaths';
+import { useAccessoryMaps } from '../context/AccessoriesContext';
 import { useAuth } from '../context/AuthContext';
 import { useCoreSession } from '../context/CoreSessionContext';
 import { useSnackbar } from '../context/SnackbarContext';
@@ -37,6 +39,7 @@ export function SelfPlayGameDialog({ open, onClose }: SelfPlayGameDialogProps) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { createSelfPlayGame } = useCoreSession();
+  const accessoryMaps = useAccessoryMaps();
   const { showSnackbar } = useSnackbar();
 
   const isAdmin = user?.roleId === 4;
@@ -176,20 +179,22 @@ export function SelfPlayGameDialog({ open, onClose }: SelfPlayGameDialogProps) {
       gs.rules = rules;
       gs.selfPlay = true;
 
+      const cosmetics1 = resolveDeckAccessoryPaths(deckRes1.deck, accessoryMaps);
+      const cosmetics2 = resolveDeckAccessoryPaths(deckRes2.deck, accessoryMaps);
       const gameState = await createSelfPlayGame(
         cards1,
         cards2,
         toGameSettingsPayload(gs),
         deckId,
         secondDeckId,
-        deckRes1.deck.sleeveImagePath,
-        deckRes2.deck.sleeveImagePath,
-        deckRes1.deck.deckBoxImagePath,
-        deckRes2.deck.deckBoxImagePath,
-        deckRes1.deck.coinImagePath,
-        deckRes2.deck.coinImagePath,
-        deckRes1.deck.playmatImagePath,
-        deckRes2.deck.playmatImagePath,
+        cosmetics1.sleeveImagePath,
+        cosmetics2.sleeveImagePath,
+        cosmetics1.deckBoxImagePath,
+        cosmetics2.deckBoxImagePath,
+        cosmetics1.coinImagePath,
+        cosmetics2.coinImagePath,
+        cosmetics1.playmatImagePath,
+        cosmetics2.playmatImagePath,
       );
       showSnackbar(t('REACT_SELF_PLAY_SNACKBAR'));
       onClose();
@@ -215,6 +220,7 @@ export function SelfPlayGameDialog({ open, onClose }: SelfPlayGameDialogProps) {
     rules,
     isAdmin,
     createSelfPlayGame,
+    accessoryMaps,
     navigate,
     onClose,
     showSnackbar,

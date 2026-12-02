@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import { Format, type InvitePlayerPrompt } from 'ptcg-server';
+import { resolveDeckAccessoryPaths } from '../../accessories/resolveDeckAccessoryPaths';
 import { getDeck, getDeckList } from '../../api/deckApi';
 import { ApiError } from '../../api/apiError';
+import { useAccessoryMaps } from '../../context/AccessoriesContext';
 import { formatOptionLabel } from '../../deck-editor/formatLabelI18n';
 import { ArchetypeIcon } from '../../games/ArchetypeIcon';
 import { deckArchetypeForDisplay } from '../../games/deckArchetypeDisplay';
@@ -28,6 +30,7 @@ export type InvitePlayerPromptPanelProps = {
 export function InvitePlayerPromptPanel(props: InvitePlayerPromptPanelProps) {
   const { prompt, localGame, t, gameMessageText, resolve } = props;
   const navigate = useNavigate();
+  const accessoryMaps = useAccessoryMaps();
 
   const gameFormat = localGame.format ?? Format.STANDARD;
 
@@ -84,19 +87,20 @@ export function InvitePlayerPromptPanel(props: InvitePlayerPromptPanelProps) {
     setConfirming(true);
     try {
       const deckRes = await getDeck(deckId);
+      const cosmetics = resolveDeckAccessoryPaths(deckRes.deck, accessoryMaps);
       resolve(prompt.id, {
         deck: deckRes.deck.cards,
-        sleeveImagePath: deckRes.deck.sleeveImagePath,
-        deckBoxImagePath: deckRes.deck.deckBoxImagePath,
-        coinImagePath: deckRes.deck.coinImagePath,
-        playmatImagePath: deckRes.deck.playmatImagePath,
+        sleeveImagePath: cosmetics.sleeveImagePath,
+        deckBoxImagePath: cosmetics.deckBoxImagePath,
+        coinImagePath: cosmetics.coinImagePath,
+        playmatImagePath: cosmetics.playmatImagePath,
       });
     } catch (e) {
       setLoadError(e instanceof ApiError ? e.message : t('REACT_ERROR_LOAD_DECKS'));
     } finally {
       setConfirming(false);
     }
-  }, [confirming, deckId, localGame.deleted, prompt.id, resolve, t]);
+  }, [accessoryMaps, confirming, deckId, localGame.deleted, prompt.id, resolve, t]);
 
   const formatLabel = formatOptionLabel(t, gameFormat);
 

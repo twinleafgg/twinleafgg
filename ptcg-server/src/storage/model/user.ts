@@ -45,6 +45,18 @@ export class User extends BaseEntity {
   @Column({ nullable: true })
   public nightlyImagesJsonUrl: string = '';
 
+  @Column({ nullable: true })
+  public sleevesJsonUrl: string = '';
+
+  @Column({ nullable: true })
+  public deckBoxesJsonUrl: string = '';
+
+  @Column({ nullable: true })
+  public coinsJsonUrl: string = '';
+
+  @Column({ nullable: true })
+  public playmatsJsonUrl: string = '';
+
   @Column({ type: 'varchar', length: 255, nullable: true })
   public activeBattlePassSeasonId: string | null = null;
 

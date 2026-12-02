@@ -62,10 +62,25 @@ async function removeInstallsOfType(userId: number, type: AddonType): Promise<vo
 }
 
 function applyUrlForType(user: User, type: AddonType, jsonUrl: string): void {
-  if (type === 'card_images') {
-    user.cardImagesJsonUrl = jsonUrl;
-  } else {
-    user.nightlyImagesJsonUrl = jsonUrl;
+  switch (type) {
+    case 'card_images':
+      user.cardImagesJsonUrl = jsonUrl;
+      break;
+    case 'nightly_images':
+      user.nightlyImagesJsonUrl = jsonUrl;
+      break;
+    case 'sleeves':
+      user.sleevesJsonUrl = jsonUrl;
+      break;
+    case 'deck_boxes':
+      user.deckBoxesJsonUrl = jsonUrl;
+      break;
+    case 'coins':
+      user.coinsJsonUrl = jsonUrl;
+      break;
+    case 'playmats':
+      user.playmatsJsonUrl = jsonUrl;
+      break;
   }
 }
 

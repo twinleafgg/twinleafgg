@@ -1,7 +1,12 @@
 import type { Card } from 'ptcg-server';
 import type { Board3dCardInfoData, Board3dCardsAdapter, CardInfoPaneActionResult } from './board3dCardsAdapter';
+import { isAbsoluteAssetUrl } from '../../accessories/resolveAccessoryUrl';
 import { resolveScanUrl, type CardImageMaps } from '../../deck-editor/resolveScanUrl';
 import { proxyImageUrlForWebGl } from '../../utils/proxyImageUrl';
+import {
+  COIN_BACK_IMAGE_PATH,
+  COIN_DEFAULT_FRONT_IMAGE_PATH,
+} from './board-3d-coin-flip';
 
 function getScanUrlFromCardList(
   card: Card,
@@ -40,6 +45,27 @@ function getScanUrlFor3D(
   return proxyImageUrlForWebGl(baseUrl);
 }
 
+function finalizeCosmeticUrl(
+  pathOrUrl: string | undefined,
+  template: string,
+  apiBase: string,
+  fallbackPath?: string,
+): string | undefined {
+  const raw = (pathOrUrl || fallbackPath || '').trim();
+  if (!raw) {
+    return undefined;
+  }
+  if (isAbsoluteAssetUrl(raw)) {
+    return raw.startsWith('//') ? `https:${raw}` : raw;
+  }
+  // Absolute path already rooted (e.g. /coins/twinleaf-coin.png from JSON packs).
+  if (raw.startsWith('/')) {
+    return `${apiBase.replace(/\/$/, '')}${raw}`;
+  }
+  const base = apiBase.replace(/\/$/, '');
+  return base + template.replace('{path}', raw);
+}
+
 export function createBoard3dCardsAdapter(input: {
   maps: CardImageMaps;
   scansUrl: string | undefined;
@@ -48,6 +74,8 @@ export function createBoard3dCardsAdapter(input: {
   deckBoxesUrl?: string | undefined;
   coinsUrl?: string | undefined;
   playmatsUrl?: string | undefined;
+  /** Absolute URL for coin tails from accessories JSON (`__back__`). */
+  coinBackUrl?: string | undefined;
   showCardInfo: (data: Board3dCardInfoData) => Promise<CardInfoPaneActionResult>;
   showCardInfoList: (data: Board3dCardInfoData) => Promise<CardInfoPaneActionResult>;
 }): Board3dCardsAdapter {
@@ -59,6 +87,7 @@ export function createBoard3dCardsAdapter(input: {
     deckBoxesUrl,
     coinsUrl,
     playmatsUrl,
+    coinBackUrl,
     showCardInfo,
     showCardInfoList,
   } = input;
@@ -71,27 +100,42 @@ export function createBoard3dCardsAdapter(input: {
       if (!imagePath) {
         return undefined;
       }
-      const template = sleevesUrl ?? '/sleeves/{path}';
-      const base = apiBase.replace(/\/$/, '');
-      return base + template.replace('{path}', imagePath);
+      return finalizeCosmeticUrl(imagePath, sleevesUrl ?? '/sleeves/{path}', apiBase);
     },
     getDeckBoxUrl(imagePath?: string): string | undefined {
-      const template = deckBoxesUrl ?? '/deck-boxes/{path}';
-      const path = imagePath || 'basicblue.png';
-      const base = apiBase.replace(/\/$/, '');
-      return base + template.replace('{path}', path);
+      return finalizeCosmeticUrl(
+        imagePath,
+        deckBoxesUrl ?? '/deck-boxes/{path}',
+        apiBase,
+        'basicblue.png',
+      );
     },
     getCoinUrl(imagePath?: string): string | undefined {
-      const template = coinsUrl ?? '/coins/{path}';
-      const path = imagePath || 'twinleaf-coin.png';
-      const base = apiBase.replace(/\/$/, '');
-      return base + template.replace('{path}', path);
+      const path = (imagePath || '').trim();
+      if (path === COIN_BACK_IMAGE_PATH || path === '__back__') {
+        if (coinBackUrl?.trim()) {
+          return finalizeCosmeticUrl(coinBackUrl, coinsUrl ?? '/coins/{path}', apiBase);
+        }
+        return finalizeCosmeticUrl(
+          COIN_BACK_IMAGE_PATH,
+          coinsUrl ?? '/coins/{path}',
+          apiBase,
+        );
+      }
+      return finalizeCosmeticUrl(
+        path || undefined,
+        coinsUrl ?? '/coins/{path}',
+        apiBase,
+        COIN_DEFAULT_FRONT_IMAGE_PATH,
+      );
     },
     getPlaymatUrl(imagePath?: string): string | undefined {
-      const template = playmatsUrl ?? '/playmats/{path}';
-      const path = imagePath || 'twinleaf-playmat.png';
-      const base = apiBase.replace(/\/$/, '');
-      return base + template.replace('{path}', path);
+      return finalizeCosmeticUrl(
+        imagePath,
+        playmatsUrl ?? '/playmats/{path}',
+        apiBase,
+        'twinleaf-playmat.png',
+      );
     },
     showCardInfo(data: Board3dCardInfoData = {}) {
       return showCardInfo(data);

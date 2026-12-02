@@ -4,6 +4,7 @@ import { installAddon, listAddons, uninstallAddon } from '../api/addonApi';
 import { ApiError } from '../api/apiError';
 import { LivePageShell } from '../components/arena';
 import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
+import { useAccessoriesRefresh } from '../context/AccessoriesContext';
 import { useCardImagesRefresh } from '../context/CardImagesContext';
 import { useSnackbar } from '../context/SnackbarContext';
 import {
@@ -12,15 +13,38 @@ import {
   clearCustomCardImages,
   clearNightlyCardImages,
 } from '../settings/cardImagesApply';
+import {
+  RESET_COINS_JSON_URL,
+  RESET_DECK_BOXES_JSON_URL,
+  RESET_PLAYMATS_JSON_URL,
+  RESET_SLEEVES_JSON_URL,
+  applyCoinsJsonUrl,
+  applyDeckBoxesJsonUrl,
+  applyPlaymatsJsonUrl,
+  applySleevesJsonUrl,
+} from '../settings/accessoriesApply';
 import type { AddonCatalogItem, AddonType } from '../types/addons';
 import { resolveAddonCoverUrl } from '../utils/assetUrl';
 import { playSfx } from '../sfx';
 import styles from './AddonsPage.module.css';
 
 function typeLabel(type: AddonType, t: (key: string) => string): string {
-  return type === 'card_images'
-    ? t('ADDONS_TYPE_CARD_IMAGES')
-    : t('ADDONS_TYPE_NIGHTLY_IMAGES');
+  switch (type) {
+    case 'card_images':
+      return t('ADDONS_TYPE_CARD_IMAGES');
+    case 'nightly_images':
+      return t('ADDONS_TYPE_NIGHTLY_IMAGES');
+    case 'sleeves':
+      return t('ADDONS_TYPE_SLEEVES');
+    case 'deck_boxes':
+      return t('ADDONS_TYPE_DECK_BOXES');
+    case 'coins':
+      return t('ADDONS_TYPE_COINS');
+    case 'playmats':
+      return t('ADDONS_TYPE_PLAYMATS');
+    default:
+      return type;
+  }
 }
 
 function AddonGlyph() {
@@ -35,7 +59,8 @@ function AddonGlyph() {
 export function AddonsPage() {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const refreshFromStorage = useCardImagesRefresh();
+  const refreshCardImages = useCardImagesRefresh();
+  const refreshAccessories = useAccessoriesRefresh();
   const [addons, setAddons] = useState<AddonCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -79,12 +104,32 @@ export function AddonsPage() {
     setBusyId(addon.id);
     try {
       const res = await installAddon(addon.id);
-      if (res.type === 'card_images') {
-        await applyCustomCardImagesUrl(res.jsonUrl, false);
-      } else {
-        await applyNightlyCardImagesLocally(res.jsonUrl);
+      switch (res.type) {
+        case 'card_images':
+          await applyCustomCardImagesUrl(res.jsonUrl, false);
+          refreshCardImages();
+          break;
+        case 'nightly_images':
+          await applyNightlyCardImagesLocally(res.jsonUrl);
+          refreshCardImages();
+          break;
+        case 'sleeves':
+          await applySleevesJsonUrl(res.jsonUrl, false);
+          refreshAccessories();
+          break;
+        case 'deck_boxes':
+          await applyDeckBoxesJsonUrl(res.jsonUrl, false);
+          refreshAccessories();
+          break;
+        case 'coins':
+          await applyCoinsJsonUrl(res.jsonUrl, false);
+          refreshAccessories();
+          break;
+        case 'playmats':
+          await applyPlaymatsJsonUrl(res.jsonUrl, false);
+          refreshAccessories();
+          break;
       }
-      refreshFromStorage();
       showSnackbar(t('ADDONS_INSTALL_SUCCESS'));
       await load();
     } catch (e) {
@@ -100,12 +145,32 @@ export function AddonsPage() {
     setBusyId(addon.id);
     try {
       const res = await uninstallAddon(addon.id);
-      if (res.type === 'card_images') {
-        clearCustomCardImages();
-      } else {
-        clearNightlyCardImages();
+      switch (res.type) {
+        case 'card_images':
+          clearCustomCardImages();
+          refreshCardImages();
+          break;
+        case 'nightly_images':
+          clearNightlyCardImages();
+          refreshCardImages();
+          break;
+        case 'sleeves':
+          await applySleevesJsonUrl(RESET_SLEEVES_JSON_URL, false);
+          refreshAccessories();
+          break;
+        case 'deck_boxes':
+          await applyDeckBoxesJsonUrl(RESET_DECK_BOXES_JSON_URL, false);
+          refreshAccessories();
+          break;
+        case 'coins':
+          await applyCoinsJsonUrl(RESET_COINS_JSON_URL, false);
+          refreshAccessories();
+          break;
+        case 'playmats':
+          await applyPlaymatsJsonUrl(RESET_PLAYMATS_JSON_URL, false);
+          refreshAccessories();
+          break;
       }
-      refreshFromStorage();
       showSnackbar(t('ADDONS_UNINSTALL_SUCCESS'));
       await load();
     } catch (e) {

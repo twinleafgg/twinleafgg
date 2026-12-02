@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Canvas } from '@react-three/fiber';
 import { PCFSoftShadowMap, SRGBColorSpace } from 'three';
 import type { Card, CardList, Player } from 'ptcg-server';
+import { useAccessories } from '../../context/AccessoriesContext';
 import { useCardImageMaps, useDeckCardScanUrl } from '../../context/CardImagesContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
@@ -137,6 +138,7 @@ export function Board3DCanvas(props: Board3DCanvasProps) {
   }, [onBoardIdleReady, onControllerReadyProp]);
 
   const maps = useCardImageMaps();
+  const accessories = useAccessories();
   const { serverConfig, cardsInfo } = useAuth();
   const getScanUrl = useDeckCardScanUrl(serverConfig?.scansUrl);
   const gameActionsStable = useStableGameActions(props.gameActions);
@@ -156,6 +158,7 @@ export function Board3DCanvas(props: Board3DCanvasProps) {
     });
   }, []);
 
+  const coinBackUrl = accessories.resolveCoinBackUrl();
   const cardsAdapter: Board3dCardsAdapter = useMemo(
     () =>
       createBoard3dCardsAdapter({
@@ -166,10 +169,19 @@ export function Board3DCanvas(props: Board3DCanvasProps) {
         deckBoxesUrl: (serverConfig as { deckBoxesUrl?: string } | null)?.deckBoxesUrl,
         coinsUrl: (serverConfig as { coinsUrl?: string } | null)?.coinsUrl,
         playmatsUrl: (serverConfig as { playmatsUrl?: string } | null)?.playmatsUrl,
+        coinBackUrl,
         showCardInfo: queueInfo,
         showCardInfoList: queueList,
       }),
-    [maps, serverConfig?.scansUrl, serverConfig?.sleevesUrl, serverConfig, queueInfo, queueList],
+    [
+      maps,
+      serverConfig?.scansUrl,
+      serverConfig?.sleevesUrl,
+      serverConfig,
+      coinBackUrl,
+      queueInfo,
+      queueList,
+    ],
   );
 
   // Keep open card info in sync with board state (e.g. Fossil Ditto Transform).

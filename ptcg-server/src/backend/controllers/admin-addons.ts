@@ -10,7 +10,37 @@ import { ApiErrorEnum } from '../common/errors';
 import { Core } from '../../game/core/core';
 import { config } from '../../config';
 
-const ALLOWED_TYPES: AddonType[] = ['card_images', 'nightly_images'];
+const ALLOWED_TYPES: AddonType[] = [
+  'card_images',
+  'nightly_images',
+  'sleeves',
+  'deck_boxes',
+  'coins',
+  'playmats',
+];
+
+function clearUserUrlForAddonType(user: User, type: AddonType): void {
+  switch (type) {
+    case 'card_images':
+      user.cardImagesJsonUrl = '';
+      break;
+    case 'nightly_images':
+      user.nightlyImagesJsonUrl = '';
+      break;
+    case 'sleeves':
+      user.sleevesJsonUrl = '';
+      break;
+    case 'deck_boxes':
+      user.deckBoxesJsonUrl = '';
+      break;
+    case 'coins':
+      user.coinsJsonUrl = '';
+      break;
+    case 'playmats':
+      user.playmatsJsonUrl = '';
+      break;
+  }
+}
 
 function sanitizeUploadName(original: string): string {
   const base = pathModule.basename(original).replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -257,11 +287,7 @@ export class AdminAddons extends Controller {
       for (const install of installs) {
         const user = await User.findOne(install.userId);
         if (user) {
-          if (row.type === 'card_images') {
-            user.cardImagesJsonUrl = '';
-          } else {
-            user.nightlyImagesJsonUrl = '';
-          }
+          clearUserUrlForAddonType(user, row.type);
           await user.save();
         }
         await install.remove();

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Format, GameSettings, Rules } from 'ptcg-server';
+import { resolveDeckAccessoryPaths } from '../accessories/resolveDeckAccessoryPaths';
+import { useAccessoryMaps } from '../context/AccessoriesContext';
 import { useAuth } from '../context/AuthContext';
 import { useCoreSession } from '../context/CoreSessionContext';
 import { useSnackbar } from '../context/SnackbarContext';
@@ -38,6 +40,7 @@ export function CreateGameInviteDialog({ open, onClose, invitedClientId }: Creat
   const navigate = useNavigate();
   const { user } = useAuth();
   const { createGame } = useCoreSession();
+  const accessoryMaps = useAccessoryMaps();
   const { showSnackbar } = useSnackbar();
 
   const isAdmin = user?.roleId === 4;
@@ -167,15 +170,16 @@ export function CreateGameInviteDialog({ open, onClose, invitedClientId }: Creat
       }
       gs.rules = rules;
 
+      const cosmetics = resolveDeckAccessoryPaths(deckRes.deck, accessoryMaps);
       const gameState = await createGame(
         cards,
         toGameSettingsPayload(gs),
         invitedClientId,
         deckId,
-        deckRes.deck.sleeveImagePath,
-        deckRes.deck.deckBoxImagePath,
-        deckRes.deck.coinImagePath,
-        deckRes.deck.playmatImagePath,
+        cosmetics.sleeveImagePath,
+        cosmetics.deckBoxImagePath,
+        cosmetics.coinImagePath,
+        cosmetics.playmatImagePath,
       );
       showSnackbar(t('REACT_INVITE_GAME_STARTED'));
       onClose();
@@ -201,6 +205,7 @@ export function CreateGameInviteDialog({ open, onClose, invitedClientId }: Creat
     isAdmin,
     invitedClientId,
     createGame,
+    accessoryMaps,
     navigate,
     onClose,
     showSnackbar,

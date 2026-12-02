@@ -39,7 +39,22 @@ const emptyForm: AddonForm = {
 };
 
 function typeLabel(type: AddonType): string {
-  return type === 'card_images' ? 'Card Images JSON URL' : 'Nightly Images JSON URL';
+  switch (type) {
+    case 'card_images':
+      return 'Card Images JSON URL';
+    case 'nightly_images':
+      return 'Nightly Images JSON URL';
+    case 'sleeves':
+      return 'Sleeves JSON URL';
+    case 'deck_boxes':
+      return 'Deck Boxes JSON URL';
+    case 'coins':
+      return 'Coins JSON URL';
+    case 'playmats':
+      return 'Playmats JSON URL';
+    default:
+      return type;
+  }
 }
 
 export function AdminAddonsPage() {
@@ -142,7 +157,9 @@ export function AdminAddonsPage() {
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Add-Ons catalog</h1>
-      <p className={styles.sub}>Create installable add-ons that replace card or nightly image JSON URLs.</p>
+      <p className={styles.sub}>
+        Create installable add-ons that replace card, nightly, or accessory JSON URLs.
+      </p>
 
       <div className={styles.toolbar}>
         <ShellButton onClick={openCreate}>Add add-on</ShellButton>
@@ -220,6 +237,10 @@ export function AdminAddonsPage() {
                 >
                   <option value="card_images">Card Images JSON URL</option>
                   <option value="nightly_images">Nightly Images JSON URL</option>
+                  <option value="sleeves">Sleeves JSON URL</option>
+                  <option value="deck_boxes">Deck Boxes JSON URL</option>
+                  <option value="coins">Coins JSON URL</option>
+                  <option value="playmats">Playmats JSON URL</option>
                 </select>
               </div>
               <div className={styles.field}>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Card, CardList, Player } from 'ptcg-server';
+import { useAccessories } from '../../context/AccessoriesContext';
 import { useCardImageMaps, useDeckCardScanUrl } from '../../context/CardImagesContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
@@ -70,11 +71,13 @@ function useStableGameActions(actions: Board3dGameActions): Board3dGameActions {
 export function Board2DCanvas(props: Board2DCanvasProps) {
   const [cardPrompt, setCardPrompt] = useState<CardPromptState>(null);
   const maps = useCardImageMaps();
+  const accessories = useAccessories();
   const { serverConfig, cardsInfo } = useAuth();
   const settings = useSettings();
   const getScanUrl = useDeckCardScanUrl(serverConfig?.scansUrl);
   const gameActionsStable = useStableGameActions(props.gameActions);
   const onBoardIdleReady = props.onBoardIdleReady;
+  const coinBackUrl = accessories.resolveCoinBackUrl();
 
   useEffect(() => {
     onBoardIdleReady?.(() => Promise.resolve());
@@ -108,10 +111,19 @@ export function Board2DCanvas(props: Board2DCanvasProps) {
         deckBoxesUrl: (serverConfig as { deckBoxesUrl?: string } | null)?.deckBoxesUrl,
         coinsUrl: (serverConfig as { coinsUrl?: string } | null)?.coinsUrl,
         playmatsUrl: (serverConfig as { playmatsUrl?: string } | null)?.playmatsUrl,
+        coinBackUrl,
         showCardInfo: queueInfo,
         showCardInfoList: queueList,
       }),
-    [maps, serverConfig?.scansUrl, serverConfig?.sleevesUrl, serverConfig, queueInfo, queueList],
+    [
+      maps,
+      serverConfig?.scansUrl,
+      serverConfig?.sleevesUrl,
+      serverConfig,
+      coinBackUrl,
+      queueInfo,
+      queueList,
+    ],
   );
 
   // Keep open card info in sync with board state (e.g. Fossil Ditto Transform).

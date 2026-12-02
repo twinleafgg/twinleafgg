@@ -1,4 +1,10 @@
-export type AddonType = 'card_images' | 'nightly_images';
+export type AddonType =
+  | 'card_images'
+  | 'nightly_images'
+  | 'sleeves'
+  | 'deck_boxes'
+  | 'coins'
+  | 'playmats';
 
 export interface AddonCatalogItem {
   id: number;

@@ -12,14 +12,13 @@ import { listSleeves, type PlayerSleeveItem } from '../../api/sleeveApi';
 import { LiveTabList, LiveTabPill } from '../../components/ui/LiveTabPill';
 import { ShellButton } from '../../components/ui/ShellButton';
 import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
-import { useAuth } from '../../context/AuthContext';
+import { useAccessories } from '../../context/AccessoriesContext';
 import { useSnackbar } from '../../context/SnackbarContext';
 import { ArchetypeIcon } from '../../games/ArchetypeIcon';
 import {
   ArchetypeSelectDialog,
   type ArchetypeSlotValue,
 } from '../../games/ArchetypeSelectDialog';
-import { resolveAssetUrl } from '../../utils/assetUrl';
 import { publicAssetUrl } from '../../utils/publicAssetUrl';
 import {
   CustomizePreviewScene,
@@ -42,11 +41,6 @@ type CustomizeTab = FocusTarget | 'archetypes';
 type SortMode = 'default' | 'name_asc' | 'name_desc';
 
 type SortableItem = { name: string; sortOrder: number };
-
-function templateUrl(template: string | undefined, imagePath: string, fallback: string): string {
-  const t = template && template.includes('{path}') ? template : fallback;
-  return resolveAssetUrl(t.replace('{path}', imagePath));
-}
 
 function cycleIndex(length: number, current: number, delta: number): number {
   if (length <= 0) return 0;
@@ -130,7 +124,7 @@ export function DeckCustomizePage() {
   const deckId = Number(deckIdParam);
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
-  const { serverConfig } = useAuth();
+  const accessories = useAccessories();
 
   const [tab, setTab] = useState<CustomizeTab>('deck_boxes');
   const [previewMode, setPreviewMode] = useState<PreviewMode>('all');
@@ -162,14 +156,6 @@ export function DeckCustomizePage() {
   const [coins, setCoins] = useState<PlayerCoinItem[]>([]);
   const [playmats, setPlaymats] = useState<PlayerPlaymatItem[]>([]);
   const [boxThumbs, setBoxThumbs] = useState<Record<string, string>>({});
-
-  const sleevesUrl =
-    (serverConfig as { sleevesUrl?: string } | null)?.sleevesUrl ?? '/sleeves/{path}';
-  const deckBoxesUrl =
-    (serverConfig as { deckBoxesUrl?: string } | null)?.deckBoxesUrl ?? '/deck-boxes/{path}';
-  const coinsUrl = (serverConfig as { coinsUrl?: string } | null)?.coinsUrl ?? '/coins/{path}';
-  const playmatsUrl =
-    (serverConfig as { playmatsUrl?: string } | null)?.playmatsUrl ?? '/playmats/{path}';
 
   const load = useCallback(async () => {
     if (!Number.isFinite(deckId)) {
@@ -256,19 +242,19 @@ export function DeckCustomizePage() {
   );
 
   const boxTextureUrl = selectedBox
-    ? templateUrl(deckBoxesUrl, selectedBox.imagePath, '/deck-boxes/{path}')
+    ? accessories.resolveDeckBoxUrl(selectedBox.identifier)
     : '';
 
   const sleevePreviewUrl = selectedSleeve
-    ? templateUrl(sleevesUrl, selectedSleeve.imagePath, '/sleeves/{path}')
+    ? accessories.resolveSleeveUrl(selectedSleeve.identifier)
     : publicAssetUrl('assets/cardback.png');
 
   const coinPreviewUrl = selectedCoin
-    ? templateUrl(coinsUrl, selectedCoin.imagePath, '/coins/{path}')
+    ? accessories.resolveCoinUrl(selectedCoin.identifier)
     : '';
 
   const playmatPreviewUrl = selectedPlaymat
-    ? templateUrl(playmatsUrl, selectedPlaymat.imagePath, '/playmats/{path}')
+    ? accessories.resolvePlaymatUrl(selectedPlaymat.identifier)
     : '';
 
   useEffect(() => {
@@ -278,7 +264,7 @@ export function DeckCustomizePage() {
     void (async () => {
       const next: Record<string, string> = {};
       for (const box of deckBoxes) {
-        const url = templateUrl(deckBoxesUrl, box.imagePath, '/deck-boxes/{path}');
+        const url = accessories.resolveDeckBoxUrl(box.identifier);
         try {
           const dataUrl = await renderDeckBoxThumbnail(url);
           if (cancelled) return;
@@ -294,7 +280,7 @@ export function DeckCustomizePage() {
     return () => {
       cancelled = true;
     };
-  }, [deckBoxes, deckBoxesUrl]);
+  }, [deckBoxes, accessories]);
 
   const previewFocus: FocusTarget = tab === 'archetypes' ? 'deck_boxes' : tab;
 
@@ -726,7 +712,7 @@ export function DeckCustomizePage() {
           <ul className={styles.grid}>
             {sortedBoxes.map((box, i) => {
               const active = box.identifier === (deckBoxIdentifier ?? selectedBox?.identifier);
-              const atlas = templateUrl(deckBoxesUrl, box.imagePath, '/deck-boxes/{path}');
+              const atlas = accessories.resolveDeckBoxUrl(box.identifier);
               const thumb = boxThumbs[box.identifier] ?? atlas;
               return (
                 <li key={box.identifier}>
@@ -764,7 +750,7 @@ export function DeckCustomizePage() {
             </li>
             {sortedSleeves.map((sleeve, i) => {
               const active = sleeve.identifier === sleeveIdentifier;
-              const thumb = templateUrl(sleevesUrl, sleeve.imagePath, '/sleeves/{path}');
+              const thumb = accessories.resolveSleeveUrl(sleeve.identifier);
               return (
                 <li key={sleeve.identifier}>
                   <button
@@ -787,7 +773,7 @@ export function DeckCustomizePage() {
           <ul className={styles.grid}>
             {sortedCoins.map((coin, i) => {
               const active = coin.identifier === (coinIdentifier ?? selectedCoin?.identifier);
-              const thumb = templateUrl(coinsUrl, coin.imagePath, '/coins/{path}');
+              const thumb = accessories.resolveCoinUrl(coin.identifier);
               return (
                 <li key={coin.identifier}>
                   <button
@@ -810,7 +796,7 @@ export function DeckCustomizePage() {
           <ul className={styles.grid}>
             {sortedPlaymats.map((playmat, i) => {
               const active = playmat.identifier === (playmatIdentifier ?? selectedPlaymat?.identifier);
-              const thumb = templateUrl(playmatsUrl, playmat.imagePath, '/playmats/{path}');
+              const thumb = accessories.resolvePlaymatUrl(playmat.identifier);
               return (
                 <li key={playmat.identifier}>
                   <button

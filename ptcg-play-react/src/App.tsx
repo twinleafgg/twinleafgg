@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AccessoriesProvider } from './context/AccessoriesContext';
 import { CardImagesProvider } from './context/CardImagesContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { SnackbarProvider } from './context/SnackbarContext';
@@ -68,6 +69,7 @@ export default function App() {
       <AuthProvider>
         <SettingsProvider>
         <CardImagesProvider>
+        <AccessoriesProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -126,6 +128,7 @@ export default function App() {
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
+        </AccessoriesProvider>
         </CardImagesProvider>
         </SettingsProvider>
       </AuthProvider>

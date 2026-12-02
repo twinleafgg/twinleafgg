@@ -11,6 +11,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Format, type Archetype } from 'ptcg-server';
 import { formatOptionLabel } from '../deck-editor/formatLabelI18n';
+import { resolveDeckAccessoryPaths } from '../accessories/resolveDeckAccessoryPaths';
+import { useAccessoryMaps } from '../context/AccessoriesContext';
 import { useCoreSession } from '../context/CoreSessionContext';
 import { useSettings } from '../context/SettingsContext';
 import { getDeck, getDeckList } from '../api/deckApi';
@@ -109,6 +111,7 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
   const navigate = useNavigate();
   const { hiddenFormats } = useSettings();
   const { connected, joinMatchmaking, leaveMatchmaking } = useCoreSession();
+  const accessoryMaps = useAccessoryMaps();
   const visibleMatchFormats = useMemo(
     () => MATCH_FORMAT_VALUES.filter((f) => !hiddenFormats.includes(f)),
     [hiddenFormats],
@@ -271,16 +274,29 @@ export function MatchmakingLobby({ onError }: MatchmakingLobbyProps) {
           : deck.cards && deck.cards.length > 0
             ? deck.cards
             : [];
+      const cosmetics = resolveDeckAccessoryPaths(
+        {
+          sleeveIdentifier: full.deck.sleeveIdentifier ?? deck.sleeveIdentifier,
+          deckBoxIdentifier: full.deck.deckBoxIdentifier ?? deck.deckBoxIdentifier,
+          coinIdentifier: full.deck.coinIdentifier ?? deck.coinIdentifier,
+          playmatIdentifier: full.deck.playmatIdentifier ?? deck.playmatIdentifier,
+          sleeveImagePath: full.deck.sleeveImagePath ?? deck.sleeveImagePath,
+          deckBoxImagePath: full.deck.deckBoxImagePath ?? deck.deckBoxImagePath,
+          coinImagePath: full.deck.coinImagePath ?? deck.coinImagePath,
+          playmatImagePath: full.deck.playmatImagePath ?? deck.playmatImagePath,
+        },
+        accessoryMaps,
+      );
       await joinMatchmaking(
         selectedFormat,
         cards,
         full.deck.artworks ?? deck.artworks,
         deck.id,
-        full.deck.sleeveImagePath ?? deck.sleeveImagePath,
+        cosmetics.sleeveImagePath,
         undefined,
-        full.deck.deckBoxImagePath ?? deck.deckBoxImagePath,
-        full.deck.coinImagePath ?? deck.coinImagePath,
-        full.deck.playmatImagePath ?? deck.playmatImagePath,
+        cosmetics.deckBoxImagePath,
+        cosmetics.coinImagePath,
+        cosmetics.playmatImagePath,
       );
       setInQueue(true);
     } catch (e) {
