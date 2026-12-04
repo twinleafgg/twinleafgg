@@ -671,6 +671,8 @@
   "REACT_GAMES_LOBBY_CTA_SELECT": "Choisir le format",
   "REACT_GAMES_LOBBY_CTA_FIND": "Lancer le matchmaking",
   "REACT_GAMES_LOBBY_CTA_LEAVE": "Quitter la file",
+  "REACT_GAMES_LOBBY_CTA_CANCEL": "Annuler",
+  "REACT_GAMES_LOBBY_SEARCHING": "Recherche d'une partie",
   "REACT_GAMES_LOBBY_NO_FORMATS": "Aucun format de matchmaking disponible.",
   "REACT_GAMES_LOBBY_FOOTER_PICK": "Sélectionnez un format pour lancer le matchmaking.",
   "REACT_GAMES_LOBBY_FOOTER_NO_DECK": "Aucun deck disponible pour {{format}}. Créez ou activez un deck pour ce format.",

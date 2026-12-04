@@ -949,6 +949,8 @@
   "REACT_GAMES_LOBBY_CTA_SELECT": "Select format",
   "REACT_GAMES_LOBBY_CTA_FIND": "Begin Matchmaking",
   "REACT_GAMES_LOBBY_CTA_LEAVE": "Leave queue",
+  "REACT_GAMES_LOBBY_CTA_CANCEL": "Cancel",
+  "REACT_GAMES_LOBBY_SEARCHING": "Searching for match",
   "DECK_LIST_LOADING": "Loading decks…",
   "DECK_NEW_NAME_PLACEHOLDER": "New deck name",
   "REACT_ERROR_DELETE_DECK": "Delete failed",

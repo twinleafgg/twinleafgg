@@ -187,6 +187,8 @@
   "REACT_GAMES_LOBBY_CTA_SELECT": "フォーマットを選択",
   "REACT_GAMES_LOBBY_CTA_FIND": "マッチメイキングを開始",
   "REACT_GAMES_LOBBY_CTA_LEAVE": "キューを退出",
+  "REACT_GAMES_LOBBY_CTA_CANCEL": "キャンセル",
+  "REACT_GAMES_LOBBY_SEARCHING": "マッチを検索中",
   "REACT_GAMES_LOBBY_NO_FORMATS": "利用できるマッチメイキングフォーマットがありません。",
   "REACT_GAMES_LOBBY_FOOTER_PICK": "マッチメイキングを始めるフォーマットを選択してください。",
   "REACT_GAMES_LOBBY_FOOTER_NO_DECK": "{{format}} 用のデッキがありません。このフォーマットのデッキを作成または有効にしてください。",

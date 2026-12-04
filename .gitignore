@@ -77,3 +77,5 @@ ptcg-server/implementedCardIds.json
 ptcg-server/generate-implemented-card-ids-json.js
 fetch-set-cards.sh
 fetch-all-sets.sh
+Twinleaf-DigitalOcean-Optimization-Report.pdf
+invoice.csv

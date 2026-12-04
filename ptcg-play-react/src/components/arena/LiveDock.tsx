@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { playSfx } from '../../sfx';
+import { PokeballIcon } from '../icons/PokeballIcon';
 import styles from './LiveDock.module.css';
 
 function DockIcon({ kind }: { kind: 'home' | 'games' | 'deck' | 'rank' | 'friends' }) {
@@ -21,13 +22,7 @@ function DockIcon({ kind }: { kind: 'home' | 'games' | 'deck' | 'rank' | 'friend
         </svg>
       );
     case 'games':
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="8" />
-          <path d="M4 12h16" />
-          <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-        </svg>
-      );
+      return <PokeballIcon size={22} strokeWidth={1.8} />;
     case 'deck':
       return (
         <svg {...common}>

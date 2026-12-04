@@ -145,6 +145,183 @@
   pointer-events: none;
 }
 
+.formatHidden {
+  opacity: 0 !important;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.formatExiting {
+  animation: lpFormatExit 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation-delay: var(--lp-delay, 0ms);
+  pointer-events: none;
+}
+
+.pagerExiting {
+  animation: lpFormatExit 0.18s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+.sectionSearching {
+  position: relative;
+}
+
+.gridDuringEnter {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.searchStage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: stretch;
+  gap: 18px;
+  padding: 4px 12px 0;
+}
+
+.searchStageEntering .searchStatus,
+.searchStageEntering .searchSpinnerRow {
+  animation: lpSearchChromeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.18s;
+}
+
+.searchStageEntering .searchSpinnerRow {
+  animation-delay: 0.28s;
+}
+
+.searchStageLeaving {
+  animation: lpSearchChromeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+.searchStatus {
+  flex-shrink: 0;
+  margin: 0;
+  font-family: var(--tl-font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(210, 222, 236, 0.88);
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.heroSlot {
+  /*
+   * Fill leftover column height under status / above spinner, but keep the
+   * tall Standard/Nightly portrait ratio so width shrinks instead of squashing.
+   */
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: min(440px, 92%);
+  align-self: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.heroFormat {
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: var(--lp-hero-ar, 0.55);
+  min-height: 0;
+  cursor: default;
+  will-change: transform;
+}
+
+.heroFormat:hover {
+  transform: none;
+}
+
+.searchSpinnerRow {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(360px, 100%);
+  margin-top: 4px;
+}
+
+.searchSpinnerLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(200, 214, 230, 0.35),
+    transparent
+  );
+}
+
+.searchSpinner {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: rgba(232, 213, 163, 0.95);
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
+}
+
+.searchSpinnerIcon {
+  animation: lpPokeballSpin 1.1s linear infinite;
+}
+
+@keyframes lpFormatExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes lpSearchChromeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lpSearchChromeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes lpPokeballSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .largeArt {
   position: absolute;
   inset: 0;
@@ -381,6 +558,11 @@
   animation-delay: var(--lp-delay, 0ms);
 }
 
+.reveal .smallPager {
+  animation: lpDissolveIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: 0.12s;
+}
+
 .reveal .footer {
   animation: lpDissolveIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: var(--lp-delay, 0ms);
@@ -413,14 +595,29 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal .largeCard,
   .reveal .smallCard,
-  .reveal .footer {
+  .reveal .smallPager,
+  .reveal .footer,
+  .formatExiting,
+  .pagerExiting,
+  .searchStageEntering .searchStatus,
+  .searchStageEntering .searchSpinnerRow {
     animation: none;
     opacity: 1;
     transform: none;
   }
 
+  .searchStageLeaving {
+    animation: none;
+    opacity: 0;
+  }
+
+  .searchSpinnerIcon {
+    animation: none;
+  }
+
   .largeCard:hover:not(.disabled):not(.locked),
   .smallCard:hover:not(.disabled):not(.locked),
+  .heroFormat:hover,
   .playCta:hover:not(:disabled),
   .leaveCta:hover:not(:disabled) {
     transform: none;
@@ -439,6 +636,10 @@
 
   .largeCard {
     min-height: 220px;
+  }
+
+  .heroFormat {
+    min-height: 0;
   }
 
   .smallStack {

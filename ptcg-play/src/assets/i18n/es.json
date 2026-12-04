@@ -284,6 +284,8 @@
   "REACT_GAMES_LOBBY_CTA_SELECT": "Seleccionar formato",
   "REACT_GAMES_LOBBY_CTA_FIND": "Iniciar emparejamiento",
   "REACT_GAMES_LOBBY_CTA_LEAVE": "Salir de la cola",
+  "REACT_GAMES_LOBBY_CTA_CANCEL": "Cancelar",
+  "REACT_GAMES_LOBBY_SEARCHING": "Buscando partida",
   "REACT_GAMES_LOBBY_NO_FORMATS": "No hay formatos de emparejamiento disponibles.",
   "REACT_GAMES_LOBBY_FOOTER_PICK": "Selecciona un formato para empezar el emparejamiento.",
   "REACT_GAMES_LOBBY_FOOTER_NO_DECK": "No hay mazo disponible para {{format}}. Crea o activa un mazo para este formato.",
