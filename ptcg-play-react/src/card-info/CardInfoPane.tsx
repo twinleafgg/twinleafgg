@@ -561,6 +561,27 @@ export function CardInfoPane({
               <TrainerTypeStrip type={trainer.trainerType} className={styles.trainerStripCompact} />
             </div>
           </div>
+
+          <HoverHighlight
+            enabled={enableTrainerPlay}
+            onClick={
+              onTableAction && enableTrainerPlay ? () => onTableAction({ card, trainer: true }) : undefined
+            }
+          >
+            {getCardRuleText(card) ? (
+              <div className={styles.power}>
+                <div className={styles.powerHeader}>
+                  <div className={styles.powerName}>{card.name}</div>
+                </div>
+                <div
+                  className={styles.cardText}
+                  style={kerningStyle}
+                  dangerouslySetInnerHTML={{ __html: formattedText(getCardRuleText(card)) }}
+                />
+              </div>
+            ) : null}
+          </HoverHighlight>
+
           {getDisplayPowers(card).map((power) => (
             <HoverHighlight
               key={power.name}
@@ -618,25 +639,7 @@ export function CardInfoPane({
               </div>
             </HoverHighlight>
           ))}
-          <HoverHighlight
-            enabled={enableTrainerPlay}
-            onClick={
-              onTableAction && enableTrainerPlay ? () => onTableAction({ card, trainer: true }) : undefined
-            }
-          >
-            {getCardRuleText(card) ? (
-              <div className={styles.power}>
-                <div className={styles.powerHeader}>
-                  <div className={styles.powerName}>{card.name}</div>
-                </div>
-                <div
-                  className={styles.cardText}
-                  style={kerningStyle}
-                  dangerouslySetInnerHTML={{ __html: formattedText(getCardRuleText(card)) }}
-                />
-              </div>
-            ) : null}
-          </HoverHighlight>
+          
 
           {displayRuleBoxes.map((ruleBox, ruleIndex) => (
               <div key={`${ruleBox.name}-${ruleIndex}`} className={styles.power}>

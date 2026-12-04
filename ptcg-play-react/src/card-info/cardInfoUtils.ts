@@ -96,8 +96,33 @@ export function formatBossMonMechanics(text: string): string {
     .replace(/-(EX|GX)/g, (match, mechanic) => `-<span class=${styles.bossMon}>${mechanic}</span>`);
 }
 
+export function formatCardTextParagraphs(text: string): string {
+  var chunks: string[] = text.split('\n\n');
+  var bullets: string[];
+  var output: string = '';
+
+  for (var para of chunks) {
+    if (para.includes('•')) {
+      // Contains a bullet point
+      bullets = para.split('\n');
+      output = output.concat("<ul class='card-text-para'>");
+      for (var bullet of bullets) {
+        output = output.concat('<li>'.concat(bullet.replace('  • ', '')).concat('</li>'));
+      }
+      output = output.concat('</ul>');
+    } else {
+      // Normal paragraph
+      output = output.concat("<p class='card-text-para'>".concat(para).concat('</p>'));
+    }
+  }
+
+  return output;
+}
+
 export function formatCardText(text: string, iconSize: string): string {
-  return transformEnergyText(formatBossMonMechanics(formatReminderText(text)), iconSize);
+  return formatCardTextParagraphs(
+    transformEnergyText(formatBossMonMechanics(formatReminderText(text)), iconSize),
+  );
 }
 
 export type GroupedAlternativePrintings = {
@@ -326,11 +351,7 @@ function shouldShowAllStageAbilities(
  * CheckPokemonAttacksEffect / CheckPokemonPowersEffect / BREAK_RULE.
  * Shrine of Memories (flag only) shows every stage under the main card.
  */
-function getPriorStageCardsForDisplay(
-  mainCard: Card,
-  cardList: CardList,
-  tools: Card[],
-): Card[] {
+function getPriorStageCardsForDisplay(mainCard: Card, cardList: CardList, tools: Card[]): Card[] {
   const stack = cardList.cards.filter(
     (c) => c.superType === SuperType.POKEMON && c !== mainCard && !tools.includes(c),
   );
@@ -350,9 +371,9 @@ function isFossilDittoTransformCard(card: Card): card is PokemonCard {
   }
   const pokemon = card as PokemonCard;
   return (
-    pokemon.name === 'Ditto'
-    && pokemon.set === 'FO'
-    && pokemon.powers.some((p) => p.name === 'Transform')
+    pokemon.name === 'Ditto' &&
+    pokemon.set === 'FO' &&
+    pokemon.powers.some((p) => p.name === 'Transform')
   );
 }
 
@@ -362,8 +383,7 @@ function isBrocksNinetalesShapeshiftCard(card: Card): card is PokemonCard {
   }
   const pokemon = card as PokemonCard;
   return (
-    pokemon.name === "Brock's Ninetales"
-    && pokemon.powers.some((p) => p.name === 'Shapeshift')
+    pokemon.name === "Brock's Ninetales" && pokemon.powers.some((p) => p.name === 'Shapeshift')
   );
 }
 
@@ -392,9 +412,7 @@ export function getFossilDittoTransformCopy(
     return undefined;
   }
 
-  const owner = players.find(
-    (p) => p.active === cardList || p.bench?.some((b) => b === cardList),
-  );
+  const owner = players.find((p) => p.active === cardList || p.bench?.some((b) => b === cardList));
   if (!owner || owner.active !== cardList) {
     return undefined;
   }
@@ -402,11 +420,12 @@ export function getFossilDittoTransformCopy(
   const conditions =
     cardList instanceof PokemonCardList
       ? cardList.specialConditions
-      : ((cardList as unknown as { specialConditions?: SpecialCondition[] }).specialConditions ?? []);
+      : ((cardList as unknown as { specialConditions?: SpecialCondition[] }).specialConditions ??
+        []);
   if (
-    conditions.includes(SpecialCondition.ASLEEP)
-    || conditions.includes(SpecialCondition.CONFUSED)
-    || conditions.includes(SpecialCondition.PARALYZED)
+    conditions.includes(SpecialCondition.ASLEEP) ||
+    conditions.includes(SpecialCondition.CONFUSED) ||
+    conditions.includes(SpecialCondition.PARALYZED)
   ) {
     return undefined;
   }
@@ -416,9 +435,12 @@ export function getFossilDittoTransformCopy(
     return undefined;
   }
 
-  const defending = opponent.active?.getPokemonCard?.()
-    ?? (opponent.active?.cards
-      ? ([...opponent.active.cards].reverse().find((c) => c.superType === SuperType.POKEMON) as PokemonCard | undefined)
+  const defending =
+    opponent.active?.getPokemonCard?.() ??
+    (opponent.active?.cards
+      ? ([...opponent.active.cards].reverse().find((c) => c.superType === SuperType.POKEMON) as
+          | PokemonCard
+          | undefined)
       : undefined);
   if (!defending || defending === main) {
     return undefined;
@@ -455,11 +477,12 @@ export function getBrocksNinetalesShapeshiftCopy(
   const conditions =
     cardList instanceof PokemonCardList
       ? cardList.specialConditions
-      : ((cardList as unknown as { specialConditions?: SpecialCondition[] }).specialConditions ?? []);
+      : ((cardList as unknown as { specialConditions?: SpecialCondition[] }).specialConditions ??
+        []);
   if (
-    conditions.includes(SpecialCondition.ASLEEP)
-    || conditions.includes(SpecialCondition.CONFUSED)
-    || conditions.includes(SpecialCondition.PARALYZED)
+    conditions.includes(SpecialCondition.ASLEEP) ||
+    conditions.includes(SpecialCondition.CONFUSED) ||
+    conditions.includes(SpecialCondition.PARALYZED)
   ) {
     return undefined;
   }
@@ -469,10 +492,10 @@ export function getBrocksNinetalesShapeshiftCopy(
   // normal evolve stack (e.g. Brock's Vulpix), not Shapeshift attachments.
   const attached = cardList.cards.filter(
     (c): c is PokemonCard =>
-      c.superType === SuperType.POKEMON
-      && c !== main
-      && !tools.includes(c)
-      && (c as PokemonCard).stage !== Stage.BASIC,
+      c.superType === SuperType.POKEMON &&
+      c !== main &&
+      !tools.includes(c) &&
+      (c as PokemonCard).stage !== Stage.BASIC,
   );
   if (attached.length === 0) {
     return undefined;
@@ -492,8 +515,8 @@ export function getInPlayTransformCopy(
   players?: Player[],
 ): PokemonCard | undefined {
   return (
-    getFossilDittoTransformCopy(card, cardList, players)
-    ?? getBrocksNinetalesShapeshiftCopy(card, cardList, players)
+    getFossilDittoTransformCopy(card, cardList, players) ??
+    getBrocksNinetalesShapeshiftCopy(card, cardList, players)
   );
 }
 
@@ -738,7 +761,7 @@ export function getDisplayRuleBoxes(card: Card, _?: CardList): RuleBox[] {
       name: 'Prism Star Rule',
       isRuleBox: true,
       text:
-        "You can't have more than 1 Prism Star card with the same name in your deck. " +
+        "You can't have more than 1 Prism Star card with the same name in your deck.\n\n" +
         'If a Prism Star card would go to the discard pile, put it in the Lost Zone instead.',
     });
   }

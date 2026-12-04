@@ -227,7 +227,7 @@
 
 .power,
 .attack {
-  margin: 8px 0;
+  /* margin: 8px 0; */
   padding: 8px;
 }
 
@@ -286,10 +286,6 @@
   font-weight: 700;
 }
 
-.attackHeader+.cardText {
-  padding-top: 8px;
-}
-
 .stats {
   border-radius: 8px;
   display: flex;
@@ -331,6 +327,17 @@
 
 .cardText {
   white-space: pre-wrap;
+}
+
+.cardText p {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.cardText ul {
+  margin-top: 0;
+  margin-bottom: 8px;
+  padding-left: 1em;
 }
 
 .swapButtonContainer {
