@@ -96,10 +96,10 @@ export class Klara extends TrainerCard {
   public setNumber: string = '145';
   public name: string = 'Klara';
   public fullName: string = 'Klara CRE';
-  public text: string = `Choose 1 or both:
-
-• Put up to 2 Pokémon from your discard pile into your hand.
-• Put up to 2 basic Energy cards from your discard pile into your hand.`;
+  public text: string =
+    'Choose 1 or both:\n\n' +
+    '  • Put up to 2 Pokémon from your discard pile into your hand.\n' +
+    '  • Put up to 2 basic Energy cards from your discard pile into your hand.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

@@ -25,10 +25,10 @@ export class RescueStretcher extends TrainerCard {
   public setNumber: string = '130';
   public name: string = 'Rescue Stretcher';
   public fullName: string = 'Rescue Stretcher GRI';
-  public text: string = `Choose 1:
-
-  • Put a Pokémon from your discard pile into your hand.
-  • Shuffle 3 Pokémon from your discard pile into your deck.`;
+  public text: string =
+    'Choose 1:\n\n' +
+    '  • Put a Pokémon from your discard pile into your hand.\n' +
+    '  • Shuffle 3 Pokémon from your discard pile into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     // Need a Pokémon in the discard pile

@@ -23,9 +23,9 @@ export class FossilExcavationMap extends TrainerCard {
   public name: string = 'Fossil Excavation Map';
   public fullName: string = 'Fossil Excavation Map FLI';
   public text: string =
-    'Choose 1:\n' +
-    '• Search your deck for an Unidentified Fossil card, reveal it, and put it into your hand. Then, shuffle your deck.\n' +
-    '• Put an Unidentified Fossil card from your discard pile into your hand.';
+    'Choose 1:\n\n' +
+    '  • Search your deck for an Unidentified Fossil card, reveal it, and put it into your hand. Then, shuffle your deck.\n' +
+    '  • Put an Unidentified Fossil card from your discard pile into your hand.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const hasFossilInDiscard = player.discard.cards.some(

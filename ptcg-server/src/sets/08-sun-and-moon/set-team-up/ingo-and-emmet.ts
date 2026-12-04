@@ -20,9 +20,9 @@ export class IngoAndEmmet extends TrainerCard {
   public name: string = 'Ingo & Emmet';
   public fullName: string = 'Ingo & Emmet TEU';
   public text: string =
-    'Look at the top card of your deck, and then choose 1:\n' +
-    '\n- Discard your hand and draw 5 cards.' +
-    '\n- Discard your hand and draw 5 cards from the bottom of your deck.';
+    'Look at the top card of your deck, and then choose 1:\n\n' +
+    '  • Discard your hand and draw 5 cards.\n' +
+    '  • Discard your hand and draw 5 cards from the bottom of your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

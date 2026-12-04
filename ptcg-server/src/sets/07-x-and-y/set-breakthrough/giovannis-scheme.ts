@@ -4,7 +4,10 @@ import { TrainerCard } from '../../../game/store/card/trainer-card';
 import { DealDamageEffect } from '../../../game/store/effects/attack-effects';
 import { Effect } from '../../../game/store/effects/effect';
 import { EndTurnEffect } from '../../../game/store/effects/game-phase-effects';
-import { DRAW_CARDS_UNTIL_CARDS_IN_HAND, SELECT_PROMPT_WITH_OPTIONS } from '../../../game/store/prefabs/prefabs';
+import {
+  DRAW_CARDS_UNTIL_CARDS_IN_HAND,
+  SELECT_PROMPT_WITH_OPTIONS,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 export class GiovannisScheme extends TrainerCard {
@@ -15,7 +18,9 @@ export class GiovannisScheme extends TrainerCard {
   public name: string = "Giovanni's Scheme";
   public fullName: string = "Giovanni's Scheme BKT";
   public text: string =
-    "Choose 1:\n• Draw cards until you have 5 cards in your hand.\n• During this turn, your Pokémon's attacks do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance). You may play only 1 Supporter card during your turn (before your attack).";
+    'Choose 1:\n\n  ' +
+    '  • Draw cards until you have 5 cards in your hand.\n' +
+    "  • During this turn, your Pokémon's attacks do 20 more damage to your opponent's Active Pokémon (before applying Weakness and Resistance).";
 
   private readonly GIOVANNIS_SCHEME_MARKER = 'GIOVANNIS_SCHEME_MARKER';
 

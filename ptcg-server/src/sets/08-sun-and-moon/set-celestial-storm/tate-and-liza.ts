@@ -17,9 +17,9 @@ export class TateAndLiza extends TrainerCard {
   public name: string = 'Tate & Liza';
   public fullName: string = 'Tate & Liza CES';
   public text: string =
-    'Choose 1:' +
-    '• Shuffle your hand into your deck. Then, draw 5 cards.' +
-    '• Switch your Active Pokémon with 1 of your Benched Pokémon.';
+    'Choose 1:\n\n' +
+    '  • Shuffle your hand into your deck. Then, draw 5 cards.\n' +
+    '  • Switch your Active Pokémon with 1 of your Benched Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

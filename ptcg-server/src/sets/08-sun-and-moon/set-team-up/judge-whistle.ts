@@ -16,10 +16,10 @@ export class JudgeWhistle extends TrainerCard {
   public setNumber: string = '146';
   public name: string = 'Judge Whistle';
   public fullName: string = 'Judge Whistle TEU';
-  public text: string = `Choose 1:
-
-  • Draw a card.
-  • Put a Judge card from your discard pile into your hand.`;
+  public text: string =
+    'Choose 1:\n\n' +
+    '  • Draw a card.\n' +
+    '  • Put a Judge card from your discard pile into your hand.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     // Need a Judge in the discard pile or a card to draw

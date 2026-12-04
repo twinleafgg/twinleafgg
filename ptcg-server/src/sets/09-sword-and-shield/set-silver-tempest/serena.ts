@@ -31,8 +31,8 @@ export class Serena extends TrainerCard {
   public fullName: string = 'Serena SIT';
   public text: string =
     'Choose 1:\n\n' +
-    '• Discard up to 3 cards from your hand. (You must discard at least 1 card.) If you do, draw cards until you have 5 cards in your hand.\n' +
-    "• Switch 1 of your opponent's Benched Pokémon V with their Active Pokémon. Shuffle the other cards back into your deck.";
+    '  • Discard up to 3 cards from your hand. (You must discard at least 1 card.) If you do, draw cards until you have 5 cards in your hand.\n' +
+    "  • Switch 1 of your opponent's Benched Pokémon V with their Active Pokémon. Shuffle the other cards back into your deck.";
 
   public canPlay(_store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -41,8 +41,7 @@ export class Serena extends TrainerCard {
 
     const opponent = StateUtils.getOpponent(state, player);
 
-    const hasDiscardDraw =
-      player.hand.cards.length >= 1 && player.deck.cards.length > 0;
+    const hasDiscardDraw = player.hand.cards.length >= 1 && player.deck.cards.length > 0;
 
     const hasBench = opponent.bench.some((b) => b.cards.length > 0);
     const hasVPokeBench = opponent.bench.some(
@@ -67,7 +66,10 @@ export class Serena extends TrainerCard {
         throw new GameError(GameMessage.SUPPORTER_ALREADY_PLAYED);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       // We will discard this card after prompt confirmation
       effect.preventDefault = true;
 
@@ -88,7 +90,10 @@ export class Serena extends TrainerCard {
               ),
               (selected) => {
                 cards = selected || [];
-                MOVE_CARDS(store, state, player.hand, player.discard, { cards: cards, sourceCard: this });
+                MOVE_CARDS(store, state, player.hand, player.discard, {
+                  cards: cards,
+                  sourceCard: this,
+                });
 
                 DRAW_CARDS(store, state, player, Math.max(5 - player.hand.cards.length, 0));
                 return state;

@@ -10,7 +10,11 @@ import { TrainerEffect } from '../../../game/store/effects/play-card-effects';
 import { ChooseCardsPrompt } from '../../../game/store/prompts/choose-cards-prompt';
 import { PokemonCard } from '../../../game/store/card/pokemon-card';
 import { GameError, Player } from '../../../game';
-import { MOVE_CARDS, SHOW_CARDS_TO_PLAYER, SHUFFLE_DECK } from '../../../game/store/prefabs/prefabs';
+import {
+  MOVE_CARDS,
+  SHOW_CARDS_TO_PLAYER,
+  SHUFFLE_DECK,
+} from '../../../game/store/prefabs/prefabs';
 import { CLEAN_UP_SUPPORTER, WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 function* playCard(
@@ -129,12 +133,12 @@ export class RoseannesBackup extends TrainerCard {
   public setNumber: string = '148';
   public name: string = "Roseanne's Backup";
   public fullName: string = "Roseanne's Backup BRS";
-  public text: string = `Choose 1 or more:
-
-  • Shuffle a Pokémon from your discard pile into your deck.
-  • Shuffle a Pokémon Tool card from your discard pile into your deck.
-  • Shuffle a Stadium card from your discard pile into your deck.
-  • Shuffle an Energy card from your discard pile into your deck.`;
+  public text: string =
+    'Choose 1 or more:\n\n' +
+    '  • Shuffle a Pokémon from your discard pile into your deck.\n' +
+    '  • Shuffle a Pokémon Tool card from your discard pile into your deck.\n' +
+    '  • Shuffle a Stadium card from your discard pile into your deck.\n' +
+    '  • Shuffle an Energy card from your discard pile into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

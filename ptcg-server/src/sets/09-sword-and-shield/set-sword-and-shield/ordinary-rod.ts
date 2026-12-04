@@ -95,10 +95,10 @@ export class OrdinaryRod extends TrainerCard {
   public setNumber: string = '171';
   public name: string = 'Ordinary Rod';
   public fullName: string = 'Ordinary Rod SSH';
-  public text: string = `Choose 1 or both:
-
-  • Shuffle up to 2 Pokémon from your discard pile into your deck.
-  • Shuffle up to 2 basic Energy cards from your discard pile into your deck.`;
+  public text: string =
+    'Choose 1 or both:\n\n' +
+    '  • Shuffle up to 2 Pokémon from your discard pile into your deck.\n' +
+    '  • Shuffle up to 2 basic Energy cards from your discard pile into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const pokemonAndEnergyInDiscardPile = player.discard.cards.filter(

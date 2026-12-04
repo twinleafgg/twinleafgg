@@ -56,10 +56,17 @@ function* playCard(
     },
   );
   if (cards.length > 0) {
-    MOVE_CARDS(store, state, player.discard, player.deck, { cards: cards, sourceCard: effect.trainerCard });
+    MOVE_CARDS(store, state, player.discard, player.deck, {
+      cards: cards,
+      sourceCard: effect.trainerCard,
+    });
   }
   const cardList = StateUtils.findCardList(state, effect.trainerCard);
-  if (cardList) MOVE_CARDS(store, state, cardList, player.discard, { cards: [effect.trainerCard], sourceCard: effect.trainerCard });
+  if (cardList)
+    MOVE_CARDS(store, state, cardList, player.discard, {
+      cards: [effect.trainerCard],
+      sourceCard: effect.trainerCard,
+    });
   return store.prompt(state, new ShuffleDeckPrompt(player.id), (order) => {
     player.deck.applyOrder(order);
   });
@@ -73,10 +80,10 @@ export class GreatHaulNet extends TrainerCard {
   public fullName: string = 'Big Catch Net M4';
   public cardImage: string = 'assets/cardback.png';
   public setNumber: string = '78';
-  public text: string = `Choose 1 or both:
-
-  • Shuffle up to 3 [W] Pokémon from your discard pile into your deck.
-  • Shuffle up to 3 Basic [W] Energy cards from your discard pile into your deck.`;
+  public text: string =
+    'Choose 1 or both:\n\n' +
+    '  • Shuffle up to 3 [W] Pokémon from your discard pile into your deck.\n' +
+    '  • Shuffle up to 3 Basic [W] Energy cards from your discard pile into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const blocked: number[] = [];

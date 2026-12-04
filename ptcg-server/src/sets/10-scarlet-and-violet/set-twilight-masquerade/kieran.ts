@@ -35,10 +35,10 @@ export class Kieran extends TrainerCard {
 
   private readonly KIERAN_MARKER = 'KIERAN_MARKER';
 
-  public text: string = `Choose 1:
-  
-    • Switch your Active Pokémon with 1 of your Benched Pokémon.
-    • Your Pokémon's attacks do 30 more damage to your opponent's Active Pokémon ex and Pokémon V this turn.`;
+  public text: string =
+    'Choose 1:\n\n' +
+    '  • Switch your Active Pokémon with 1 of your Benched Pokémon.\n' +
+    "  • Your Pokémon's attacks do 30 more damage to your opponent's Active Pokémon ex and Pokémon V this turn.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -81,7 +81,10 @@ export class Kieran extends TrainerCard {
         throw new GameError(GameMessage.SUPPORTER_ALREADY_PLAYED);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       // We will discard this card after prompt confirmation
       effect.preventDefault = true;
 
