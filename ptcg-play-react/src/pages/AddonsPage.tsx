@@ -6,6 +6,7 @@ import { LivePageShell } from '../components/arena';
 import { TwinleafCtaButton } from '../components/ui/TwinleafCtaButton';
 import { useAccessoriesRefresh } from '../context/AccessoriesContext';
 import { useCardImagesRefresh } from '../context/CardImagesContext';
+import { useHoloTexturesRefresh } from '../context/HoloTexturesContext';
 import { useSnackbar } from '../context/SnackbarContext';
 import {
   applyCustomCardImagesUrl,
@@ -13,6 +14,10 @@ import {
   clearCustomCardImages,
   clearNightlyCardImages,
 } from '../settings/cardImagesApply';
+import {
+  applyHoloTexturesUrl,
+  clearHoloTexturesLocally,
+} from '../settings/holoTexturesApply';
 import {
   RESET_COINS_JSON_URL,
   RESET_DECK_BOXES_JSON_URL,
@@ -34,6 +39,8 @@ function typeLabel(type: AddonType, t: (key: string) => string): string {
       return t('ADDONS_TYPE_CARD_IMAGES');
     case 'nightly_images':
       return t('ADDONS_TYPE_NIGHTLY_IMAGES');
+    case 'holo_textures':
+      return t('ADDONS_TYPE_HOLO_TEXTURES');
     case 'sleeves':
       return t('ADDONS_TYPE_SLEEVES');
     case 'deck_boxes':
@@ -60,6 +67,7 @@ export function AddonsPage() {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const refreshCardImages = useCardImagesRefresh();
+  const refreshHoloTextures = useHoloTexturesRefresh();
   const refreshAccessories = useAccessoriesRefresh();
   const [addons, setAddons] = useState<AddonCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -113,6 +121,10 @@ export function AddonsPage() {
           await applyNightlyCardImagesLocally(res.jsonUrl);
           refreshCardImages();
           break;
+        case 'holo_textures':
+          await applyHoloTexturesUrl(res.jsonUrl, false);
+          refreshHoloTextures();
+          break;
         case 'sleeves':
           await applySleevesJsonUrl(res.jsonUrl, false);
           refreshAccessories();
@@ -153,6 +165,10 @@ export function AddonsPage() {
         case 'nightly_images':
           clearNightlyCardImages();
           refreshCardImages();
+          break;
+        case 'holo_textures':
+          clearHoloTexturesLocally();
+          refreshHoloTextures();
           break;
         case 'sleeves':
           await applySleevesJsonUrl(RESET_SLEEVES_JSON_URL, false);

@@ -3,6 +3,7 @@ import { BaseEntity, Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, U
 export type AddonType =
   | 'card_images'
   | 'nightly_images'
+  | 'holo_textures'
   | 'sleeves'
   | 'deck_boxes'
   | 'coins'

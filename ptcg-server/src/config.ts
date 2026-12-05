@@ -109,6 +109,8 @@ export const config = {
       'https://www.serebii.net',
       'https://www.pokemonproxies.com',
       'https://cdn.artofpkm.com',
+      'https://cdn.malie.io',
+      'https://malie.io',
     ]
   },
   email: {

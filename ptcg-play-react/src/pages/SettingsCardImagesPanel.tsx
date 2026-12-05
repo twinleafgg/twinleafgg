@@ -4,6 +4,7 @@ import {
   getCardImagesUrl,
   getCoinsJsonUrl,
   getDeckBoxesJsonUrl,
+  getHoloTexturesUrl,
   getNightlyImagesUrl,
   getPlaymatsJsonUrl,
   getSleevesJsonUrl,
@@ -12,12 +13,17 @@ import type { ProfileJsonUrlResponse } from '../types/responses';
 import { useAccessoriesRefresh } from '../context/AccessoriesContext';
 import { useAuth } from '../context/AuthContext';
 import { useCardImagesRefresh } from '../context/CardImagesContext';
+import { useHoloTexturesRefresh } from '../context/HoloTexturesContext';
 import { useSnackbar } from '../context/SnackbarContext';
 import {
   RESET_CARD_IMAGES_JSON_URL,
   applyCustomCardImagesUrl,
   applyNightlyCardImagesUrl,
 } from '../settings/cardImagesApply';
+import {
+  applyHoloTexturesUrl,
+  clearHoloTextures,
+} from '../settings/holoTexturesApply';
 import {
   RESET_COINS_JSON_URL,
   RESET_DECK_BOXES_JSON_URL,
@@ -35,6 +41,7 @@ export function SettingsCardImagesPanel() {
   const { t } = useTranslation();
   const { isAuthenticated, user } = useAuth();
   const refreshCardImages = useCardImagesRefresh();
+  const refreshHoloTextures = useHoloTexturesRefresh();
   const refreshAccessories = useAccessoriesRefresh();
   const { showSnackbar } = useSnackbar();
 
@@ -43,6 +50,7 @@ export function SettingsCardImagesPanel() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [jsonUrl, setJsonUrl] = useState('');
+  const [holoTexturesJsonUrl, setHoloTexturesJsonUrl] = useState('');
   const [nightlyImagesJsonUrl, setNightlyImagesJsonUrl] = useState('');
   const [sleevesUrl, setSleevesUrl] = useState('');
   const [deckBoxesUrl, setDeckBoxesUrl] = useState('');
@@ -57,6 +65,7 @@ export function SettingsCardImagesPanel() {
       try {
         const requests: Promise<ProfileJsonUrlResponse>[] = [
           getCardImagesUrl().catch(() => ({ ok: false, jsonUrl: '' })),
+          getHoloTexturesUrl().catch(() => ({ ok: false, jsonUrl: '' })),
           getSleevesJsonUrl().catch(() => ({ ok: false, jsonUrl: '' })),
           getDeckBoxesJsonUrl().catch(() => ({ ok: false, jsonUrl: '' })),
           getCoinsJsonUrl().catch(() => ({ ok: false, jsonUrl: '' })),
@@ -74,12 +83,15 @@ export function SettingsCardImagesPanel() {
         if (responses[0]?.jsonUrl) {
           setJsonUrl(responses[0].jsonUrl);
         }
-        setSleevesUrl(responses[1]?.jsonUrl || RESET_SLEEVES_JSON_URL);
-        setDeckBoxesUrl(responses[2]?.jsonUrl || RESET_DECK_BOXES_JSON_URL);
-        setCoinsUrl(responses[3]?.jsonUrl || RESET_COINS_JSON_URL);
-        setPlaymatsUrl(responses[4]?.jsonUrl || RESET_PLAYMATS_JSON_URL);
-        if (isAdmin && responses[5]?.jsonUrl) {
-          setNightlyImagesJsonUrl(responses[5].jsonUrl);
+        if (responses[1]?.jsonUrl) {
+          setHoloTexturesJsonUrl(responses[1].jsonUrl);
+        }
+        setSleevesUrl(responses[2]?.jsonUrl || RESET_SLEEVES_JSON_URL);
+        setDeckBoxesUrl(responses[3]?.jsonUrl || RESET_DECK_BOXES_JSON_URL);
+        setCoinsUrl(responses[4]?.jsonUrl || RESET_COINS_JSON_URL);
+        setPlaymatsUrl(responses[5]?.jsonUrl || RESET_PLAYMATS_JSON_URL);
+        if (isAdmin && responses[6]?.jsonUrl) {
+          setNightlyImagesJsonUrl(responses[6].jsonUrl);
         }
       } finally {
         if (!cancelled) {
@@ -126,6 +138,40 @@ export function SettingsCardImagesPanel() {
       setBusy(false);
     }
   }, [isAuthenticated, refreshCardImages, showSnackbar, t]);
+
+  const onSaveHoloTextures = useCallback(async () => {
+    if (!holoTexturesJsonUrl.trim()) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await applyHoloTexturesUrl(holoTexturesJsonUrl.trim(), isAuthenticated);
+      refreshHoloTextures();
+      showSnackbar(t('PROFILE_CHANGE_HOLO_TEXTURES_SUCCESS'));
+    } catch {
+      showSnackbar(t('PROFILE_CHANGE_HOLO_TEXTURES_ERROR', { message: 'Did not work' }), {
+        variant: 'error',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }, [holoTexturesJsonUrl, isAuthenticated, refreshHoloTextures, showSnackbar, t]);
+
+  const onResetHoloTextures = useCallback(async () => {
+    setBusy(true);
+    try {
+      await clearHoloTextures(isAuthenticated);
+      setHoloTexturesJsonUrl('');
+      refreshHoloTextures();
+      showSnackbar(t('PROFILE_RESET_HOLO_TEXTURES_SUCCESS'));
+    } catch {
+      showSnackbar(t('PROFILE_RESET_HOLO_TEXTURES_ERROR', { message: 'Reset failed' }), {
+        variant: 'error',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }, [isAuthenticated, refreshHoloTextures, showSnackbar, t]);
 
   const onSaveNightly = useCallback(async () => {
     if (!nightlyImagesJsonUrl.trim()) {
@@ -244,6 +290,41 @@ export function SettingsCardImagesPanel() {
           ) : null}
         </div>
       </div>
+
+      <section className={styles.imagesSection}>
+        <h2 className={styles.sectionTitle}>{t('PROFILE_HOLO_TEXTURES_SECTION')}</h2>
+        <p className={styles.hint}>{t('PROFILE_HOLO_TEXTURES_DESCRIPTION')}</p>
+        <TextField
+          id="settings-holo-textures-json-url"
+          label={t('LABEL_JSON_URL')}
+          type="url"
+          value={holoTexturesJsonUrl}
+          onChange={(e) => setHoloTexturesJsonUrl(e.target.value)}
+          disabled={disabled}
+        />
+        <div className={styles.imagesActions}>
+          <div className={styles.imagesActionsLeft}>
+            <button
+              type="button"
+              className={styles.btn}
+              disabled={disabled}
+              onClick={() => void onResetHoloTextures()}
+            >
+              {t('PROMPT_RESET')}
+            </button>
+          </div>
+          <div className={styles.imagesActionsRight}>
+            <button
+              type="button"
+              className={styles.btnPrimary}
+              disabled={disabled || !holoTexturesJsonUrl.trim()}
+              onClick={() => void onSaveHoloTextures()}
+            >
+              {t('BUTTON_SAVE')}
+            </button>
+          </div>
+        </div>
+      </section>
 
       <section className={styles.imagesSection}>
         <h2 className={styles.sectionTitle}>{t('PROFILE_ACCESSORIES_SECTION')}</h2>

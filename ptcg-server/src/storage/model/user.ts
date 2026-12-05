@@ -46,6 +46,9 @@ export class User extends BaseEntity {
   public nightlyImagesJsonUrl: string = '';
 
   @Column({ nullable: true })
+  public holoTexturesJsonUrl: string = '';
+
+  @Column({ nullable: true })
   public sleevesJsonUrl: string = '';
 
   @Column({ nullable: true })

@@ -33,6 +33,14 @@ export function setNightlyImagesUrl(jsonUrl: string): Promise<{ ok: boolean }> {
   return apiPost<{ ok: boolean }>('/v1/profile/setNightlyImagesUrl', { jsonUrl });
 }
 
+export function getHoloTexturesUrl(): Promise<ProfileJsonUrlResponse> {
+  return apiGet<ProfileJsonUrlResponse>('/v1/profile/holoTexturesUrl');
+}
+
+export function setHoloTexturesUrl(jsonUrl: string): Promise<{ ok: boolean }> {
+  return apiPost<{ ok: boolean }>('/v1/profile/setHoloTexturesUrl', { jsonUrl });
+}
+
 export function getSleevesJsonUrl(): Promise<ProfileJsonUrlResponse> {
   return apiGet<ProfileJsonUrlResponse>('/v1/profile/sleevesJsonUrl');
 }

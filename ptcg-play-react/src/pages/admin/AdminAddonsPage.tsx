@@ -44,6 +44,8 @@ function typeLabel(type: AddonType): string {
       return 'Card Images JSON URL';
     case 'nightly_images':
       return 'Nightly Images JSON URL';
+    case 'holo_textures':
+      return 'Holo Textures JSON URL';
     case 'sleeves':
       return 'Sleeves JSON URL';
     case 'deck_boxes':
@@ -237,6 +239,7 @@ export function AdminAddonsPage() {
                 >
                   <option value="card_images">Card Images JSON URL</option>
                   <option value="nightly_images">Nightly Images JSON URL</option>
+                  <option value="holo_textures">Holo Textures JSON URL</option>
                   <option value="sleeves">Sleeves JSON URL</option>
                   <option value="deck_boxes">Deck Boxes JSON URL</option>
                   <option value="coins">Coins JSON URL</option>

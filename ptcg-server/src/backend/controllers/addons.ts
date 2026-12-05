@@ -69,6 +69,9 @@ function applyUrlForType(user: User, type: AddonType, jsonUrl: string): void {
     case 'nightly_images':
       user.nightlyImagesJsonUrl = jsonUrl;
       break;
+    case 'holo_textures':
+      user.holoTexturesJsonUrl = jsonUrl;
+      break;
     case 'sleeves':
       user.sleevesJsonUrl = jsonUrl;
       break;

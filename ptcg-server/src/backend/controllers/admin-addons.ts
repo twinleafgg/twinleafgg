@@ -13,6 +13,7 @@ import { config } from '../../config';
 const ALLOWED_TYPES: AddonType[] = [
   'card_images',
   'nightly_images',
+  'holo_textures',
   'sleeves',
   'deck_boxes',
   'coins',
@@ -26,6 +27,9 @@ function clearUserUrlForAddonType(user: User, type: AddonType): void {
       break;
     case 'nightly_images':
       user.nightlyImagesJsonUrl = '';
+      break;
+    case 'holo_textures':
+      user.holoTexturesJsonUrl = '';
       break;
     case 'sleeves':
       user.sleevesJsonUrl = '';

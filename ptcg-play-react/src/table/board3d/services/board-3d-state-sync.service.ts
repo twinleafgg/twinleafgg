@@ -26,6 +26,12 @@ import { Board3dStackService } from './board-3d-stack.service';
 import { Board3dPrizeService } from './board-3d-prize.service';
 import { ZONE_POSITIONS, getBenchPositions } from '../board-3d-zone-positions';
 import { apply3dCardHolo } from '../board-3d-holo-apply';
+import {
+  holoLayerUrlsForCard,
+  readHoloTexturesFromStorage,
+} from '../../../deck-editor/resolveHoloTextureUrl';
+import { appConfig } from '../../../env/config';
+import { readClientSettingsSnapshot } from '../../../settings/settingsStorage';
 import type {
   Board3dBoardCardSnapshot,
   Board3dHandSlotSnapshot,
@@ -617,6 +623,11 @@ export class Board3dStateSyncService {
     adminRevealPrizes: boolean,
   ): string[] {
     const urls: string[] = [];
+    const { holoEnabled } = readClientSettingsSnapshot();
+    const holoMap = readHoloTexturesFromStorage();
+    const pushHolo = (card: Card) => {
+      urls.push(...holoLayerUrlsForCard(card, holoEnabled, holoMap, appConfig.apiUrl));
+    };
     const collectFromCardList = (cardList: CardList, isOwner: boolean, revealPrize = false) => {
       if (!cardList || !cardList.cards.length) return;
       const isFaceDown = revealPrize
@@ -633,10 +644,13 @@ export class Board3dStateSyncService {
         if (mainCard) {
           const url = this.cardsAdapter.getScanUrlFor3D(mainCard, cardList);
           if (url && url.trim()) urls.push(url);
+          pushHolo(mainCard);
         }
       } else {
-        const url = this.cardsAdapter.getScanUrlFor3D(cardList.cards[0], cardList);
+        const card = cardList.cards[0];
+        const url = this.cardsAdapter.getScanUrlFor3D(card, cardList);
         if (url && url.trim()) urls.push(url);
+        pushHolo(card);
       }
     };
 

@@ -56,6 +56,36 @@
   z-index: 1;
 }
 
+/*
+ * Match `.img` scale(1.014) so etch/mask register with the scan.
+ * Without this, soft-light etch ghosts a pixel or two off the art.
+ */
+/* Etch ridges under the scroll — same mask + transform as the sheen. */
+.holoEtch {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  /* fill: Malie etch is a full-card plate; cover can crop/shift vs the scan. */
+  object-fit: fill;
+  object-position: center;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.65;
+  transform: scale(1.014);
+  transform-origin: center center;
+}
+
+/* In DOM to fetch with the scan; hidden until the processed mask is ready. */
+.holoEtchPending {
+  opacity: 0;
+}
+
+/* Scrolling sheen; masked via inline mask-image (bundled variant or processed foil). */
 .holoOverlay {
   display: block;
   position: absolute;
@@ -69,15 +99,45 @@
   background: linear-gradient(
     110deg,
     transparent 35%,
-    rgba(146, 242, 242, 0.5),
-    rgba(255, 255, 255, 0.6),
-    rgba(214, 207, 241, 0.5),
+    rgba(146, 242, 242, 0.28),
+    rgba(255, 255, 255, 0.34),
+    rgba(214, 207, 241, 0.28),
     transparent 65%
   );
   background-size: 300% 300%;
   mix-blend-mode: soft-light;
-  /* mask-image / mask-size applied inline from CardFace (per-variant URL). */
+  opacity: 0.85;
   will-change: background-position;
+  transform: scale(1.014);
+  transform-origin: center center;
+}
+
+/*
+ * Custom Malie foil: hotter scroll + pinned iridescent wash (both masked).
+ * Soft-light alone was nearly invisible on dark foil art.
+ */
+.holoOverlayCustom {
+  opacity: 0.92;
+  mix-blend-mode: soft-light;
+  background-image:
+    linear-gradient(
+      110deg,
+      transparent 32%,
+      rgba(40, 230, 230, 0.6),
+      rgba(255, 255, 255, 0.78),
+      rgba(180, 120, 255, 0.6),
+      transparent 68%
+    ),
+    linear-gradient(
+      75deg,
+      rgba(40, 220, 230, 0.24),
+      rgba(120, 190, 255, 0.2),
+      rgba(180, 130, 255, 0.22),
+      rgba(230, 140, 255, 0.2),
+      rgba(80, 240, 210, 0.24)
+    );
+  background-size: 300% 300%, 100% 100%;
+  animation-name: holoGradientScrollCustom;
 }
 
 @keyframes holoGradientScroll {
@@ -87,6 +147,16 @@
 
   to {
     background-position: 0% 0%;
+  }
+}
+
+@keyframes holoGradientScrollCustom {
+  from {
+    background-position: 100% 100%, center;
+  }
+
+  to {
+    background-position: 0% 0%, center;
   }
 }
 

@@ -8,6 +8,12 @@ import { apply3dCardHolo } from '../board-3d-holo-apply';
 import type { Board3dHandSlotSnapshot } from '../board3dSceneModel';
 import { BOARD3D_HAND_SCALE, BOARD3D_OPPONENT_HAND_SCALE } from '../board3d-constants';
 import { TWINLEAF_BOARD_LAYOUT_SCALE } from '../twinleafBoardLayout';
+import {
+  holoLayerUrlsForCard,
+  readHoloTexturesFromStorage,
+} from '../../../deck-editor/resolveHoloTextureUrl';
+import { appConfig } from '../../../env/config';
+import { readClientSettingsSnapshot } from '../../../settings/settingsStorage';
 
 /**
  * Bottom (near) player hand row Z.
@@ -38,6 +44,21 @@ export class Board3dHandService {
   private opponentHandGroup: Group;
   private isUpdating: boolean = false;
   private isUpdatingOpponent: boolean = false;
+
+  /** Scan URLs + custom foil/etch, so holo layers warm with card art. */
+  private preloadHandTextures(cards: Card[], hand: CardList): void {
+    if (cards.length === 0) {
+      return;
+    }
+    const { holoEnabled } = readClientSettingsSnapshot();
+    const holoMap = readHoloTexturesFromStorage();
+    const urls = cards.flatMap((c) => {
+      const scan = this.cardsAdapter.getScanUrlFor3D(c, hand);
+      const holo = holoLayerUrlsForCard(c, holoEnabled, holoMap, appConfig.apiUrl);
+      return [scan, ...holo].filter((url): url is string => !!url && !!url.trim());
+    });
+    this.assetLoader.preloadCardTextures(urls);
+  }
   /** When true, hand card groups are parented via R3F (portal); defer dispose until drain. */
   private r3fDeclarativeHand = false;
   private pendingR3fHandDisposals: Board3dCard[] = [];
@@ -105,12 +126,9 @@ export class Board3dHandService {
     try {
       const cards = hand.cards;
 
-      // Preload hand card textures (fire-and-forget for owner's face-up cards)
-      if (isOwner && cards.length > 0) {
-        const urls = cards
-          .map(c => this.cardsAdapter.getScanUrlFor3D(c, hand))
-          .filter((url): url is string => !!url && !!url.trim());
-        this.assetLoader.preloadCardTextures(urls);
+      // Preload hand card scans + foil/etch (fire-and-forget for owner's face-up cards)
+      if (isOwner) {
+        this.preloadHandTextures(cards, hand);
       }
 
       // Ensure handGroup is attached before operations
@@ -181,11 +199,8 @@ export class Board3dHandService {
     try {
       const cards = hand.cards;
 
-      if (isVisible && cards.length > 0) {
-        const urls = cards
-          .map(c => this.cardsAdapter.getScanUrlFor3D(c, hand))
-          .filter((url): url is string => !!url && !!url.trim());
-        this.assetLoader.preloadCardTextures(urls);
+      if (isVisible) {
+        this.preloadHandTextures(cards, hand);
       }
 
       if (!attachRoot.children.includes(this.opponentHandGroup)) {
@@ -236,11 +251,8 @@ export class Board3dHandService {
         handSlot.add(this.handGroup);
       }
       const cards = hand.cards;
-      if (isOwner && cards.length > 0) {
-        const urls = cards
-          .map(c => this.cardsAdapter.getScanUrlFor3D(c, hand))
-          .filter((url): url is string => !!url && !!url.trim());
-        this.assetLoader.preloadCardTextures(urls);
+      if (isOwner) {
+        this.preloadHandTextures(cards, hand);
       }
 
       const previousLocal = new Map<number, Vector3>();

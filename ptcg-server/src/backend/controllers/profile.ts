@@ -207,6 +207,46 @@ export class Profile extends Controller {
     }
   }
 
+  @Get('/holoTexturesUrl')
+  @AuthToken()
+  public async onGetHoloTexturesUrl(req: Request, res: Response) {
+    const userId: number = req.body.userId;
+    const user = await User.findOne(userId);
+    if (user === undefined) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.PROFILE_INVALID });
+      return;
+    }
+    res.send({ ok: true, jsonUrl: user.holoTexturesJsonUrl || '' });
+  }
+
+  @Post('/setHoloTexturesUrl')
+  @AuthToken()
+  @Validate({
+    jsonUrl: check().isString()
+  })
+  public async onSetHoloTexturesUrl(req: Request, res: Response) {
+    const userId: number = req.body.userId;
+    const body: { jsonUrl: string } = req.body;
+    const user = await User.findOne(userId);
+
+    if (user === undefined) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.PROFILE_INVALID });
+      return;
+    }
+
+    try {
+      user.holoTexturesJsonUrl = body.jsonUrl || '';
+      await user.save();
+      res.send({ ok: true });
+    } catch (error) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.SERVER_ERROR });
+      return;
+    }
+  }
+
   @Get('/nightlyImagesUrl')
   @AuthToken()
   public async onGetNightlyImagesUrl(req: Request, res: Response) {

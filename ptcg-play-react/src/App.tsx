@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from '
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AccessoriesProvider } from './context/AccessoriesContext';
 import { CardImagesProvider } from './context/CardImagesContext';
+import { HoloTexturesProvider } from './context/HoloTexturesContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { SnackbarProvider } from './context/SnackbarContext';
 import { SettingsProvider } from './context/SettingsContext';
@@ -69,6 +70,7 @@ export default function App() {
       <AuthProvider>
         <SettingsProvider>
         <CardImagesProvider>
+        <HoloTexturesProvider>
         <AccessoriesProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
@@ -129,6 +131,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </AccessoriesProvider>
+        </HoloTexturesProvider>
         </CardImagesProvider>
         </SettingsProvider>
       </AuthProvider>

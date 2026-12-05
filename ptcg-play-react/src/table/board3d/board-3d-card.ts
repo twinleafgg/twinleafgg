@@ -135,7 +135,10 @@ export class Board3dCard {
    * Iridescent holo layer (2D art mask + animated shader), aligned with 2D CardFace.
    * Pass `null` to remove.
    */
-  public setHolo(mask2d: Texture | null): void {
+  public setHolo(
+    mask2d: Texture | null,
+    options?: { luminanceMask?: boolean; etch?: Texture | null },
+  ): void {
     if (this.holoMaterial) {
       releaseBoard3dHoloMaterial(this.holoMaterial);
       this.holoMaterial = null;
@@ -148,7 +151,10 @@ export class Board3dCard {
     if (!mask2d) {
       return;
     }
-    const mat = createBoard3dHoloMaterial(mask2d);
+    const mat = createBoard3dHoloMaterial(mask2d, {
+      luminanceMask: options?.luminanceMask === true,
+      etch: options?.etch ?? null,
+    });
     this.holoMaterial = mat;
     const geom = new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT);
     this.holoMesh = new Mesh(geom, mat);

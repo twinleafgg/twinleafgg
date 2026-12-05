@@ -1,6 +1,7 @@
-import { SRGBColorSpace, TextureLoader, Texture, RepeatWrapping } from 'three';
+import { CanvasTexture, SRGBColorSpace, TextureLoader, Texture, RepeatWrapping } from 'three';
 import type { HoloVariant } from '../../../components/cards/holoVariant';
 import { holoMaskUrl } from '../../../components/cards/holoMaskUrl';
+import { processFoilImageToMaskCanvas } from '../../../components/cards/processFoilLuminanceMask';
 import { publicAssetUrl } from '../../../utils/publicAssetUrl';
 import { imageUrlNeedsCrossOrigin, isProxiedImageUrl, proxyImageUrlForWebGl } from '../../../utils/proxyImageUrl';
 import { evictBoard3dCardFaceMaterialsForTexture } from '../board3dCardShared';
@@ -197,10 +198,10 @@ export class Board3dAssetLoaderService {
 
         this.setTextureCache(resolved, texture);
         return texture;
-    } catch (error) {
-      console.warn('Failed to load card texture:', resolved, (error as Error)?.message);
-      return this.loadCardBack();
-    }
+      } catch (error) {
+        console.warn('Failed to load card texture:', resolved, (error as Error)?.message);
+        return this.loadCardBack();
+      }
     });
   }
 
@@ -381,22 +382,64 @@ export class Board3dAssetLoaderService {
    * 2D holo art mask (same assets as 2D CardFace / Angular) for the 3D shader overlay.
    */
   async load2dHoloMaskTexture(variant: HoloVariant): Promise<Texture> {
-    const url = holoMaskUrl(variant);
-    if (this.holo2dMaskByUrl.has(url)) {
-      return this.holo2dMaskByUrl.get(url)!;
+    return this.loadHoloMaskTextureFromUrl(holoMaskUrl(variant));
+  }
+
+  /**
+   * Load a holo foil/mask texture by URL (bundled asset or proxied CDN, e.g. malie.io).
+   * Same CORS path as {@link loadCardTexture}.
+   * Throws on failure — callers must not substitute the rounded card-shape mask
+   * (that would incorrectly sheen the entire card face).
+   *
+   * When `processFoilLuminance` is set, Malie RGB maps are crushed to an alpha mask.
+   * Pass `etchUrl` for cache keying / callers; mask coverage is foil-black only.
+   */
+  async loadHoloMaskTextureFromUrl(
+    maskUrl: string,
+    options?: { processFoilLuminance?: boolean; etchUrl?: string },
+  ): Promise<Texture> {
+    const resolved = resolveTextureRequestUrl(maskUrl);
+    const etchResolved = options?.etchUrl
+      ? resolveTextureRequestUrl(options.etchUrl)
+      : '';
+    const cacheKey = options?.processFoilLuminance
+      ? `foil:${resolved}|etch:${etchResolved}`
+      : resolved;
+    if (this.holo2dMaskByUrl.has(cacheKey)) {
+      return this.holo2dMaskByUrl.get(cacheKey)!;
     }
     return this.withConcurrencyLimit(async () => {
-      try {
-        const texture = await this.textureLoader.loadAsync(url);
-        texture.colorSpace = SRGBColorSpace;
-        this.applyAnisotropy(texture);
-        texture.flipY = true;
-        this.holo2dMaskByUrl.set(url, texture);
-        return texture;
-      } catch (e) {
-        console.error('Failed to load 2D holo mask:', variant, e);
-        return this.loadCardMaskTexture();
+      if (this.holo2dMaskByUrl.has(cacheKey)) {
+        return this.holo2dMaskByUrl.get(cacheKey)!;
       }
+
+      const loadImg = (url: string) =>
+        new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new Image();
+          if (imageUrlNeedsCrossOrigin(url)) {
+            img.crossOrigin = 'anonymous';
+          }
+          img.referrerPolicy = 'no-referrer';
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error(`Failed to load texture: ${url}`));
+          img.src = url;
+        });
+
+      const image = await loadImg(resolved);
+      let texture: Texture;
+      if (options?.processFoilLuminance) {
+        const etchImg = etchResolved ? await loadImg(etchResolved) : null;
+        const canvas = processFoilImageToMaskCanvas(image, undefined, etchImg);
+        texture = new CanvasTexture(canvas);
+      } else {
+        texture = new Texture(image);
+        texture.needsUpdate = true;
+      }
+      texture.colorSpace = SRGBColorSpace;
+      this.applyAnisotropy(texture);
+      texture.flipY = true;
+      this.holo2dMaskByUrl.set(cacheKey, texture);
+      return texture;
     });
   }
 
@@ -501,7 +544,7 @@ export class Board3dAssetLoaderService {
       url => url && url.trim() && !this.textureCache.has(resolveTextureRequestUrl(url)),
     );
     uniqueUrls.forEach(url => {
-      this.loadCardTexture(url).catch(() => {});
+      this.loadCardTexture(url).catch(() => { });
     });
   }
 
@@ -518,7 +561,7 @@ export class Board3dAssetLoaderService {
     }
 
     const loadAll = Promise.all(
-      uniqueUrls.map(url => this.loadCardTexture(url).catch(() => {}))
+      uniqueUrls.map(url => this.loadCardTexture(url).catch(() => { }))
     );
 
     if (timeoutMs && timeoutMs > 0) {
