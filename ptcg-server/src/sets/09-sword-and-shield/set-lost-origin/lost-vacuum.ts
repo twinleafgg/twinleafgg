@@ -29,9 +29,9 @@ export class LostVacuum extends TrainerCard {
   public setNumber: string = '162';
   public name: string = 'Lost Vacuum';
   public fullName: string = 'Lost Vacuum LOR';
-  public text: string = `You can use this card only if you put another card from your hand in the Lost Zone.
-
-Choose a Pokémon Tool attached to any Pokémon, or any Stadium in play, and put it in the Lost Zone.`;
+  public text: string =
+    'You can use this card only if you put another card from your hand in the Lost Zone.\n\n' +
+    'Choose a Pokémon Tool attached to any Pokémon, or any Stadium in play, and put it in the Lost Zone.';
 
   public canPlay(_store: StoreLike, state: State, player: Player): boolean {
     const opponent = StateUtils.getOpponent(state, player);

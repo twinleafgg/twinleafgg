@@ -23,9 +23,9 @@ export class HelperBell extends TrainerCard {
   public name: string = 'Call Bell';
   public fullName: string = 'Helper Bell SSP';
 
-  public text: string = `You can use this card only if you go second, and only on your first turn.
-
-Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only if you go second, and only on your first turn.\n\n' +
+    'Search your deck for a Supporter card, reveal it, and put it into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (state.turn !== 2) {

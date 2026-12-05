@@ -26,9 +26,9 @@ export class AntheaAndConcordia extends TrainerCard {
   public fullName: string = 'Anthea & Concordia M2a';
   public extraPrizes = false;
 
-  public text: string = `You can use this card only if you have N's Darmanitan, N's Zoroark ex, N's Vanilluxe, N's Klinklang, N's Reshiram, and N's Zekrom in play.
-
-During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your N's Pokémon, take 3 more Prize cards.`;
+  public text: string =
+    "You can use this card only if you have N's Darmanitan, N's Zoroark ex, N's Vanilluxe, N's Klinklang, N's Reshiram, and N's Zekrom in play.\n\n" +
+    "During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your N's Pokémon, take 3 more Prize cards.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -86,7 +86,10 @@ During this turn, if your opponent's Active Pokémon is Knocked Out by damage fr
         throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       // We will discard this card after prompt confirmation
       effect.preventDefault = true;
 
@@ -126,7 +129,10 @@ During this turn, if your opponent's Active Pokémon is Knocked Out by damage fr
           }
         }
         this.extraPrizes = false;
-        MOVE_CARDS(store, state, attacker.supporter, attacker.discard, { cards: [this], sourceCard: this });
+        MOVE_CARDS(store, state, attacker.supporter, attacker.discard, {
+          cards: [this],
+          sourceCard: this,
+        });
       }
       return state;
     }

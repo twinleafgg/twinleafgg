@@ -29,7 +29,10 @@ function* playCard(
     throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
   }
 
-  MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: self });
+  MOVE_CARDS(store, state, player.hand, player.supporter, {
+    cards: [effect.trainerCard],
+    sourceCard: self,
+  });
   // We will discard this card after prompt confirmation
   effect.preventDefault = true;
 
@@ -137,9 +140,9 @@ export class SecretBox extends TrainerCard {
   public name: string = 'Secret Box';
   public fullName: string = 'Secret Box TWM';
 
-  public text: string = `You can use this card only if you discard 3 other cards from your hand.
-
-Search your deck for an Item card, a Pokémon Tool card, a Supporter card, and a Stadium card, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only if you discard 3 other cards from your hand.\n\n' +
+    'Search your deck for an Item card, a Pokémon Tool card, a Supporter card, and a Stadium card, reveal them, and put them into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.hand.cards.filter((c) => c !== this).length < 3) {

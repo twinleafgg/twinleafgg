@@ -16,9 +16,9 @@ export class HolonAdventurer extends TrainerCard {
   public name: string = 'Holon Adventurer';
   public fullName: string = 'Holon Adventurer HP';
 
-  public text: string = `Discard a card from your hand. If you can't discard a card from your hand, you can't play this card.
-  
-  Draw 3 cards. If you discarded a Pokémon that has δ on its card, draw 4 cards instead.`;
+  public text: string =
+    "Discard a card from your hand. If you can't discard a card from your hand, you can't play this card.\n\n" +
+    'Draw 3 cards. If you discarded a Pokémon that has δ on its card, draw 4 cards instead.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof TrainerEffect && effect.trainerCard === this) {
@@ -36,7 +36,10 @@ export class HolonAdventurer extends TrainerCard {
         throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       effect.preventDefault = true;
 
       state = store.prompt(

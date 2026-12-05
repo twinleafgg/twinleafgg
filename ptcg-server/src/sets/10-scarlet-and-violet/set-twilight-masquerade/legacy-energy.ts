@@ -8,26 +8,18 @@ import { IS_SPECIAL_ENERGY_BLOCKED } from '../../../game/store/prefabs/prefabs';
 
 export class LegacyEnergy extends EnergyCard {
   public provides: CardType[] = [CardType.COLORLESS];
-
   public energyType = EnergyType.SPECIAL;
-
   protected _tags = [CardTag.ACE_SPEC];
-
   public set: string = 'TWM';
-
   public regulationMark = 'H';
-
   public cardImage: string = 'assets/cardback.png';
-
   public setNumber: string = '167';
-
   public name = 'Legacy Energy';
-
   public fullName = 'Legacy Energy TWM';
 
-  public text: string = `As long as this card is attached to a Pokémon, it provides every type of Energy but provides only 1 Energy at a time.
-
-If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card. This effect of your Legacy Energy can't be applied more than once per game.`;
+  public text: string =
+    'As long as this card is attached to a Pokémon, it provides every type of Energy but provides only 1 Energy at a time.\n\n' +
+    "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, that player takes 1 fewer Prize card. This effect of your Legacy Energy can't be applied more than once per game.";
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof CheckProvidedEnergyEffect && effect.source.cards.includes(this)) {

@@ -24,10 +24,10 @@ export class CustomCatcher extends TrainerCard {
   public setNumber: string = '171';
   public name: string = 'Custom Catcher';
   public fullName: string = 'Custom Catcher LOT';
-  public text: string = `You may play 2 Custom Catcher cards at once.
-
-  • If you played 1 card, draw cards until you have 3 cards in your hand.
-  • If you played 2 cards, switch 1 of your opponent's Benched Pokémon with their Active Pokémon. (This effect works one time for 2 cards.)`;
+  public text: string =
+    'You may play 2 Custom Catcher cards at once.\n\n' +
+    '  • If you played 1 card, draw cards until you have 3 cards in your hand.\n' +
+    "  • If you played 2 cards, switch 1 of your opponent's Benched Pokémon with their Active Pokémon. (This effect works one time for 2 cards.)";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const opponent = StateUtils.getOpponent(state, player);

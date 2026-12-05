@@ -54,9 +54,9 @@ export class RareFossil extends TrainerCard {
   public powers: Power[] = [
     {
       name: 'Rare Fossil',
-      text: `Play this card as if it were a 70-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play.
-
-This card can't be affected by any Special Conditions, and it can't retreat.`,
+      text:
+        'Play this card as if it were a 70-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play.\n\n' +
+        "This card can't be affected by any Special Conditions, and it can't retreat.",
       useWhenInPlay: true,
       exemptFromAbilityLock: true,
       powerType: PowerType.TRAINER_ABILITY,

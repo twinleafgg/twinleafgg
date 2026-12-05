@@ -44,7 +44,10 @@ function* playCard(
 
   // We will discard this card after prompt confirmation
   effect.preventDefault = true;
-  MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: self });
+  MOVE_CARDS(store, state, player.hand, player.supporter, {
+    cards: [effect.trainerCard],
+    sourceCard: self,
+  });
 
   // Prepare card list without Canari for discard prompt
   const handTemp = new CardList();
@@ -126,9 +129,9 @@ export class Canari extends TrainerCard {
   public setNumber: string = '185';
   public name: string = 'Canari';
   public fullName: string = 'Canari M2a';
-  public text: string = `You can use this card only if you discard another card from your hand.
-  
-  Search your deck for up to 4 [L] Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only if you discard another card from your hand.\n\n' +
+    'Search your deck for up to 4 [L] Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

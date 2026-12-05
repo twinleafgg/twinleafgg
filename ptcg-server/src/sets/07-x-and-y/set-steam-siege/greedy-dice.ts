@@ -3,7 +3,13 @@ import { TrainerType } from '../../../game/store/card/card-types';
 import { TrainerCard } from '../../../game/store/card/trainer-card';
 import { Effect } from '../../../game/store/effects/effect';
 import { DrawPrizesEffect } from '../../../game/store/effects/game-effects';
-import { COIN_FLIP_PROMPT, CONFIRMATION_PROMPT, MOVE_CARDS, TAKE_SPECIFIC_PRIZES, TAKE_X_PRIZES } from '../../../game/store/prefabs/prefabs';
+import {
+  COIN_FLIP_PROMPT,
+  CONFIRMATION_PROMPT,
+  MOVE_CARDS,
+  TAKE_SPECIFIC_PRIZES,
+  TAKE_X_PRIZES,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 export class GreedyDice extends TrainerCard {
@@ -14,9 +20,7 @@ export class GreedyDice extends TrainerCard {
   public name: string = 'Greedy Dice';
   public fullName: string = 'Greedy Dice STS';
   public text: string =
-    'You can play this card only if you took it as a face-down Prize card, before you put it into your hand.' +
-    `
-    ` +
+    'You can play this card only if you took it as a face-down Prize card, before you put it into your hand.\n\n' +
     'Flip a coin. If heads, take 1 more Prize card.';
 
   public cardUsed = false;

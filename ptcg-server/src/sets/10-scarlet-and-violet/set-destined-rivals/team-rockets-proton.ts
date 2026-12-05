@@ -1,8 +1,25 @@
-import { CardTag, ChooseCardsPrompt, GameError, GameMessage, Player, Stage, State, StateUtils, StoreLike, SuperType, TrainerCard, TrainerType } from '../../../game';
+import {
+  CardTag,
+  ChooseCardsPrompt,
+  GameError,
+  GameMessage,
+  Player,
+  Stage,
+  State,
+  StateUtils,
+  StoreLike,
+  SuperType,
+  TrainerCard,
+  TrainerType,
+} from '../../../game';
 import { Effect } from '../../../game/store/effects/effect';
 import { EndTurnEffect } from '../../../game/store/effects/game-phase-effects';
 import { TrainerEffect } from '../../../game/store/effects/play-card-effects';
-import { MOVE_CARDS, SHOW_CARDS_TO_PLAYER, SHUFFLE_DECK } from '../../../game/store/prefabs/prefabs';
+import {
+  MOVE_CARDS,
+  SHOW_CARDS_TO_PLAYER,
+  SHUFFLE_DECK,
+} from '../../../game/store/prefabs/prefabs';
 
 export class TeamRocketsProton extends TrainerCard {
   protected _trainerType: TrainerType = TrainerType.SUPPORTER;
@@ -11,12 +28,12 @@ export class TeamRocketsProton extends TrainerCard {
   public set: string = 'DRI';
   public cardImage: string = 'assets/cardback.png';
   public setNumber: string = '177';
-  public name: string = 'Team Rocket\'s Proton';
-  public fullName: string = 'Team Rocket\'s Proton DRI';
+  public name: string = "Team Rocket's Proton";
+  public fullName: string = "Team Rocket's Proton DRI";
   public firstTurn = true;
-  public text: string = `If you go first, you may use this card during your first turn.
-
-Search your deck for up to 3 Basic Team Rocket's Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'If you go first, you may use this card during your first turn.\n\n' +
+    "Search your deck for up to 3 Basic Team Rocket's Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -43,7 +60,10 @@ Search your deck for up to 3 Basic Team Rocket's Pokémon, reveal them, and put 
 
       player.rocketSupporter = true;
       effect.preventDefault = true;
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
 
       const blocked = player.deck.cards
         .filter((c) => !c.hasTag(CardTag.TEAM_ROCKET))

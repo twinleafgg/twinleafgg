@@ -80,9 +80,9 @@ export class PokeVitalA extends TrainerCard {
   public name: string = 'Poké Vital A';
   public fullName: string = 'PokéVital A SFA';
 
-  public text: string = `Heal 150 damage from 1 of your Pokémon.
-
-If this card is in your discard pile, it can't be put into your deck or hand.`;
+  public text: string =
+    'Heal 150 damage from 1 of your Pokémon.\n\n' +
+    "If this card is in your discard pile, it can't be put into your deck or hand.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     let hasDamagedPokemon = false;

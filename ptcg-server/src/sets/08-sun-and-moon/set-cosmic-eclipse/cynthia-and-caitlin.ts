@@ -181,9 +181,9 @@ export class CynthiaAndCaitlin extends TrainerCard {
   public setNumber: string = '189';
   public name: string = 'Cynthia & Caitlin';
   public fullName: string = 'Cynthia & Caitlin CEC';
-  public text: string = `Put a Supporter card from your discard pile into your hand. You can't choose Cynthia & Caitlin or a card you discarded with the effect of this card.
-
-When you play this card, you may discard another card from your hand. If you do, draw 3 cards.`;
+  public text: string =
+    "Put a Supporter card from your discard pile into your hand. You can't choose Cynthia & Caitlin or a card you discarded with the effect of this card.\n\n" +
+    'When you play this card, you may discard another card from your hand. If you do, draw 3 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

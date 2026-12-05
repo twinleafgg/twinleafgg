@@ -9,7 +9,6 @@ import { StoreLike } from '../../../game/store/store-like';
 import { MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 
 export class AuroraEnergy extends EnergyCard {
-
   public provides: CardType[] = [CardType.COLORLESS];
 
   public energyType = EnergyType.SPECIAL;
@@ -27,9 +26,8 @@ export class AuroraEnergy extends EnergyCard {
   public setNumber: string = '186';
 
   public text =
-    `You can attach this card to 1 of your Pokémon only if you discard another card from your hand.
-    
-As long as this card is attached to a Pokémon, it provides every type of Energy but provides only 1 Energy at a time.`;
+    'You can attach this card to 1 of your Pokémon only if you discard another card from your hand.\n\n' +
+    'As long as this card is attached to a Pokémon, it provides every type of Energy but provides only 1 Energy at a time.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof CheckProvidedEnergyEffect && effect.source.cards.includes(this)) {
@@ -44,29 +42,38 @@ As long as this card is attached to a Pokémon, it provides every type of Energy
   }
 }
 
-function* playCard(next: Function, store: StoreLike, state: State, self: AuroraEnergy, effect: AttachEnergyEffect): IterableIterator<State> {
-
+function* playCard(
+  next: Function,
+  store: StoreLike,
+  state: State,
+  self: AuroraEnergy,
+  effect: AttachEnergyEffect,
+): IterableIterator<State> {
   const player = effect.player;
   let cards: Card[] = [];
 
-  cards = player.hand.cards.filter(c => c !== self);
+  cards = player.hand.cards.filter((c) => c !== self);
   if (cards.length < 1) {
     throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
   }
 
   const handTemp = new CardList();
-  handTemp.cards = player.hand.cards.filter(c => c !== self);
+  handTemp.cards = player.hand.cards.filter((c) => c !== self);
 
-  yield store.prompt(state, new ChooseCardsPrompt(
-    player,
-    GameMessage.CHOOSE_CARD_TO_DISCARD,
-    handTemp,
-    {},
-    { min: 1, max: 1, allowCancel: false }
-  ), selected => {
-    cards = selected || [];
-    next();
-  });
+  yield store.prompt(
+    state,
+    new ChooseCardsPrompt(
+      player,
+      GameMessage.CHOOSE_CARD_TO_DISCARD,
+      handTemp,
+      {},
+      { min: 1, max: 1, allowCancel: false },
+    ),
+    (selected) => {
+      cards = selected || [];
+      next();
+    },
+  );
 
   // Operation canceled by the user
   if (cards.length === 0) {

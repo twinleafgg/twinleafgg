@@ -59,9 +59,9 @@ export class ErikasHospitality extends TrainerCard {
   public setNumber: string = '56';
   public name: string = "Erika's Hospitality";
   public fullName: string = "Erika's Hospitality HIF";
-  public text: string = `You can play this card only if you have 4 or fewer other cards in your hand.
-
-  Draw a card for each of your opponent's Pokémon in play.`;
+  public text: string =
+    'You can play this card only if you have 4 or fewer other cards in your hand.\n\n' +
+    "Draw a card for each of your opponent's Pokémon in play.";
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof TrainerEffect && effect.trainerCard === this) {

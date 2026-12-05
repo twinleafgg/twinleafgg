@@ -17,15 +17,18 @@ export class LegendaryLavaLakeLeft extends TrainerCard {
   public setNumber: string = '94';
   public name: string = 'Legendary Pyroduct';
   public fullName: string = 'Legendary Lava Lake (Left) M6';
-  public text: string = `Evolution Pokémon in play (both yours and your opponent's) have no Abilities.`;
+  public text: string =
+    "Evolution Pokémon in play (both yours and your opponent's) have no Abilities.";
 
-  public powers = [{
-    name: 'Legendary Pyroduct',
-    text: 'You cannot play this card by itself. You must combine 2 different Legendary Pyroduct from your hand to play it as 1 Stadium card.',
-    exemptFromAbilityLock: true,
-    useFromHand: true,
-    powerType: PowerType.TRAINER_ABILITY,
-  }];
+  public powers = [
+    {
+      name: 'Legendary Pyroduct',
+      text: 'You cannot play this card by itself. You must combine 2 different Legendary Pyroduct from your hand to play it as 1 Stadium card.',
+      exemptFromAbilityLock: true,
+      useFromHand: true,
+      powerType: PowerType.TRAINER_ABILITY,
+    },
+  ];
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof TrainerPowerEffect && effect.power === this.powers[0]) {

@@ -100,9 +100,9 @@ export class Raihan extends TrainerCard {
   public setNumber: string = '152';
   public name: string = 'Raihan';
   public fullName: string = 'Raihan EVS';
-  public text: string = `You can play this card only if any of your Pokémon were Knocked Out during your opponent's last turn.
-
-Attach a basic Energy card from your discard pile to 1 of your Pokémon. If you do, search your deck for a card and put it into your hand. Then, shuffle your deck.`;
+  public text: string =
+    "You can play this card only if any of your Pokémon were Knocked Out during your opponent's last turn.\n\n" +
+    'Attach a basic Energy card from your discard pile to 1 of your Pokémon. If you do, search your deck for a card and put it into your hand. Then, shuffle your deck.';
   public readonly RAIHAN_MARKER = 'RAIHAN_MARKER';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {

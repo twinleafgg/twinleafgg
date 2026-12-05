@@ -13,15 +13,18 @@ export class LegendarySummitRight extends TrainerCard {
   public setNumber: string = '97';
   public name: string = 'Legendary Summit';
   public fullName: string = 'Legendary Summit (Right) M6';
-  public text: string = `Whenever a [C] Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card.`;
+  public text: string =
+    "Whenever a [C] Pokémon (yours or your opponent's) is Knocked Out by damage from an attack from the opponent's Pokémon, that player takes 1 fewer Prize card.";
 
-  public powers = [{
-    name: 'Legendary Summit',
-    text: 'You cannot play this card by itself. You must combine 2 different Legendary Summit from your hand to play it as 1 Stadium card.',
-    exemptFromAbilityLock: true,
-    useFromHand: true,
-    powerType: PowerType.TRAINER_ABILITY,
-  }];
+  public powers = [
+    {
+      name: 'Legendary Summit',
+      text: 'You cannot play this card by itself. You must combine 2 different Legendary Summit from your hand to play it as 1 Stadium card.',
+      exemptFromAbilityLock: true,
+      useFromHand: true,
+      powerType: PowerType.TRAINER_ABILITY,
+    },
+  ];
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof TrainerPowerEffect && effect.power === this.powers[0]) {

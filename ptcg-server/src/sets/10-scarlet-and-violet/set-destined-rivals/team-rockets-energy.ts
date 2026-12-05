@@ -9,7 +9,7 @@ import { AttachEnergyEffect, EnergyEffect } from '../../../game/store/effects/pl
 import { State } from '../../../game/store/state/state';
 import { StoreLike } from '../../../game/store/store-like';
 import { GameError, GameMessage, PlayerType } from '../../../game';
-import {IS_SPECIAL_ENERGY_BLOCKED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
+import { IS_SPECIAL_ENERGY_BLOCKED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 
 export class TeamRocketsEnergy extends EnergyCard {
   public provides: CardType[] = [CardType.COLORLESS];
@@ -22,9 +22,9 @@ export class TeamRocketsEnergy extends EnergyCard {
   public name = "Team Rocket's Energy";
   public fullName = "Team Rocket's Energy DRI";
 
-  public text = `This card can only be attached to a Team Rocket's Pokémon. If this card is attached to anything other than a Team Rocket's Pokémon, discard this card.
-
-As long as this card is attached to a Pokémon, it provides 2 in any combination of [P] Energy and [D] Energy.`;
+  public text =
+    "This card can only be attached to a Team Rocket's Pokémon. If this card is attached to anything other than a Team Rocket's Pokémon, discard this card.\n\n" +
+    'As long as this card is attached to a Pokémon, it provides 2 in any combination of [P] Energy and [D] Energy.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     // Prevent attaching to non Team Rocket's Pokemon

@@ -20,9 +20,10 @@ export class RapidStrikeStyleMustard extends TrainerCard {
   public setNumber: string = '132';
   public name: string = 'Rapid Strike Style Mustard';
   public fullName: string = 'Rapid Strike Style Mustard BST';
-  public text: string = `You can play this card only when it is the last card in your hand.
 
-Put a Rapid Strike Pokémon from your discard pile onto your Bench. If you do, draw 5 cards.`;
+  public text: string =
+    'You can play this card only when it is the last card in your hand.\n\n' +
+    'Put a Rapid Strike Pokémon from your discard pile onto your Bench. If you do, draw 5 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

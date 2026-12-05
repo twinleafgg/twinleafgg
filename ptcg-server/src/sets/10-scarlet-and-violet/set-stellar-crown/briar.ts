@@ -24,9 +24,9 @@ export class Briar extends TrainerCard {
   public name: string = 'Briar';
   public fullName: string = 'Briar SCR';
 
-  public text: string = `You can use this card only if your opponent has exactly 2 Prize cards remaining.
-
-During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Tera Pokémon, take 1 more Prize card.`;
+  public text: string =
+    'You can use this card only if your opponent has exactly 2 Prize cards remaining.\n\n' +
+    "During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Tera Pokémon, take 1 more Prize card.";
 
   public extraPrizes = false;
 
@@ -51,7 +51,10 @@ During this turn, if your opponent's Active Pokémon is Knocked Out by damage fr
         throw new GameError(GameMessage.SUPPORTER_ALREADY_PLAYED);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       // We will discard this card after prompt confirmation
       effect.preventDefault = true;
 
@@ -85,7 +88,10 @@ During this turn, if your opponent's Active Pokémon is Knocked Out by damage fr
         }
         this.extraPrizes = false;
       }
-      MOVE_CARDS(store, state, player.supporter, player.discard, { cards: [this], sourceCard: this });
+      MOVE_CARDS(store, state, player.supporter, player.discard, {
+        cards: [this],
+        sourceCard: this,
+      });
       return state;
     }
     return state;

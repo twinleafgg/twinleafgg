@@ -25,9 +25,9 @@ export class MallowAndLana extends TrainerCard {
   public setNumber: string = '198';
   public name: string = 'Mallow & Lana';
   public fullName: string = 'Mallow & Lana CEC';
-  public text: string = `Switch your Active Pokémon with 1 of your Benched Pokémon. 
-
-When you play this card, you may discard 2 other cards from your hand. If you do, heal 120 damage from the Pokémon you moved to your Bench.`;
+  public text: string =
+    'Switch your Active Pokémon with 1 of your Benched Pokémon.\n\n' +
+    'When you play this card, you may discard 2 other cards from your hand. If you do, heal 120 damage from the Pokémon you moved to your Bench.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

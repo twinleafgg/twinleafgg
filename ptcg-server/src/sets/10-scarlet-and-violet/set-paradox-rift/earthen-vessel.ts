@@ -37,7 +37,10 @@ function* playCard(
 
   // We will discard this card after prompt confirmation
   effect.preventDefault = true;
-  MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: self });
+  MOVE_CARDS(store, state, player.hand, player.supporter, {
+    cards: [effect.trainerCard],
+    sourceCard: self,
+  });
 
   // prepare card list without Junk Arm
   const handTemp = new CardList();
@@ -89,8 +92,6 @@ function* playCard(
     );
   }
 
-  
-
   return store.prompt(state, new ShuffleDeckPrompt(player.id), (order) => {
     player.deck.applyOrder(order);
   });
@@ -98,24 +99,17 @@ function* playCard(
 
 export class EarthenVessel extends TrainerCard {
   protected _trainerType: TrainerType = TrainerType.ITEM;
-
   public regulationMark = 'G';
-
   protected _tags = [CardTag.ANCIENT];
-
   public set: string = 'PAR';
-
   public cardImage: string = 'assets/cardback.png';
-
   public setNumber: string = '163';
-
   public name: string = 'Earthen Vessel';
-
   public fullName: string = 'Earthen Vessel PAR';
 
-  public text: string = `You can use this card only if you discard another card from your hand.
-
-Search your deck for up to 2 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only if you discard another card from your hand.\n\n' +
+    'Search your deck for up to 2 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.deck.cards.length === 0) {

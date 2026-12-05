@@ -84,9 +84,9 @@ export class FightingAuLait extends TrainerCard {
   public name: string = 'Fighting Au Lait';
   public fullName: string = 'Fighting Au Lait PAL';
 
-  public text: string = `You can use this card only if you have more Prize cards remaining than your opponent.
-
-Heal 60 damage from 1 of your Pokémon.`;
+  public text: string =
+    'You can use this card only if you have more Prize cards remaining than your opponent.\n\n' +
+    'Heal 60 damage from 1 of your Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const opponent = StateUtils.getOpponent(state, player);

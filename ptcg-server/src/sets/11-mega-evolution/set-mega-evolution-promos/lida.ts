@@ -133,9 +133,9 @@ export class Lida extends TrainerCard {
   public cardImage: string = 'assets/cardback.png';
   public name: string = 'Lida';
   public fullName: string = 'Lida M-P';
-  public text: string = `You can only play this card if 1 of your Mega Pokémon ex was Knocked Out during your opponent\'s last turn.
-
-Search your deck for up to 2 Basic Energy cards and attach them to 1 of your Mega Pokémon ex. Then, shuffle your deck.`;
+  public text: string =
+    "You can only play this card if 1 of your Mega Pokémon ex was Knocked Out during your opponent\'s last turn.\n\n" +
+    'Search your deck for up to 2 Basic Energy cards and attach them to 1 of your Mega Pokémon ex. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

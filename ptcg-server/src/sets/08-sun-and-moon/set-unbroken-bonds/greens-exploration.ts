@@ -17,9 +17,9 @@ export class GreensExploration extends TrainerCard {
   public setNumber: string = '175';
   public name: string = "Green's Exploration";
   public fullName: string = "Green's Exploration UNB";
-  public text: string = `You can play this card only if you have no Pokémon with Abilities in play.
-
-Search your deck for up to 2 Trainer cards, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can play this card only if you have no Pokémon with Abilities in play.\n\n' +
+    'Search your deck for up to 2 Trainer cards, reveal them, and put them into your hand. Then, shuffle your deck.';
 
   // Abilities that are blocked (the stub PowerEffect throws) do not count
   private hasPokemonWithAbilities(store: StoreLike, state: State, player: Player): boolean {
@@ -35,7 +35,10 @@ Search your deck for up to 2 Trainer cards, reveal them, and put them into your 
     try {
       store.reduceEffect(state, stubPowerEffectForActive);
 
-      if (playerActive && playerActive.powers.some((power) => power.powerType === PowerType.ABILITY)) {
+      if (
+        playerActive &&
+        playerActive.powers.some((power) => power.powerType === PowerType.ABILITY)
+      ) {
         pokemonWithAbilities.push(playerActive);
       }
     } catch {

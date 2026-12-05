@@ -18,9 +18,9 @@ export class Carmine extends TrainerCard {
   public name: string = 'Carmine';
   public fullName: string = 'Carmine TWM';
 
-  public text: string = `If you go first, you can use this card on your first turn.
-
-Discard your hand and draw 5 cards.`;
+  public text: string =
+    'If you go first, you can use this card on your first turn.\n\n' +
+    'Discard your hand and draw 5 cards.';
 
   public firstTurn = true;
 

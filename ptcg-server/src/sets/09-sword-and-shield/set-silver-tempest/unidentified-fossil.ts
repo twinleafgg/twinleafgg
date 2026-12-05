@@ -50,9 +50,9 @@ export class UnidentifiedFossil extends TrainerCard {
   public powers: Power[] = [
     {
       name: 'Unidentified Fossil',
-      text: `Play this card as if it were a 60-HP [C] Basic Pokémon. At any time during your turn (before your attack), you may discard this card from play.
-
-This card can't retreat.`,
+      text:
+        'Play this card as if it were a 60-HP [C] Basic Pokémon. At any time during your turn (before your attack), you may discard this card from play.\n\n' +
+        "This card can't retreat.",
       useWhenInPlay: true,
       exemptFromAbilityLock: true,
       isFossil: true,

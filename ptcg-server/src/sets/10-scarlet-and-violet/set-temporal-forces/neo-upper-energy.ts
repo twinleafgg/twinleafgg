@@ -16,9 +16,9 @@ export class NeoUpperEnergy extends EnergyCard {
   public name = 'Neo Upper Energy';
   public fullName = 'Neo Upper Energy TEF';
 
-  public text = `As long as this card is attached to a Pokémon, it provides [C] Energy.
-
-If this card is attached to a Stage 2 Pokémon, this card provides every type of Energy but provides only 2 Energy at a time.`;
+  public text =
+    'As long as this card is attached to a Pokémon, it provides [C] Energy.\n\n' +
+    'If this card is attached to a Stage 2 Pokémon, this card provides every type of Energy but provides only 2 Energy at a time.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof CheckProvidedEnergyEffect && effect.source.cards.includes(this)) {

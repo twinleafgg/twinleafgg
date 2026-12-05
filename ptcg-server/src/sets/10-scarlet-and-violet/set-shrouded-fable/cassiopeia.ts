@@ -19,9 +19,9 @@ export class Cassiopeia extends TrainerCard {
   public name: string = 'Cassiopeia';
   public fullName: string = 'Cassiopeia SFA';
 
-  public text: string = `You can play this card only when it is the last card in your hand.
-
-Search your deck for up to 2 cards and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can play this card only when it is the last card in your hand.\n\n' +
+    'Search your deck for up to 2 cards and put them into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

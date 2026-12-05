@@ -19,7 +19,7 @@ import { AddSpecialConditionsEffect } from '../../../game/store/effects/attack-e
 import { Effect } from '../../../game/store/effects/effect';
 import { KnockOutEffect, RetreatEffect } from '../../../game/store/effects/game-effects';
 import { PlayItemEffect } from '../../../game/store/effects/play-card-effects';
-import {WAS_POWER_USED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
+import { WAS_POWER_USED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 
 export class SnorlaxDoll extends TrainerCard {
   protected _trainerType = TrainerType.ITEM;
@@ -53,9 +53,9 @@ export class SnorlaxDoll extends TrainerCard {
   public powers: Power[] = [
     {
       name: 'Snorlax Doll',
-      text: `If this card is in your hand when you are setting up to play, you may put it face down in the Active Spot or on your Bench as if it were a 120-HP Basic [C] Pokémon. (You can do this only when you are setting up to play.) At any time during your turn, you may discard this card from play.
-
-This card can't be affected by any Special Conditions and can't retreat. If this card is Knocked Out, your opponent can't take any Prize cards for it.`,
+      text:
+        'If this card is in your hand when you are setting up to play, you may put it face down in the Active Spot or on your Bench as if it were a 120-HP Basic [C] Pokémon. (You can do this only when you are setting up to play.) At any time during your turn, you may discard this card from play.\n\n' +
+        "This card can't be affected by any Special Conditions and can't retreat. If this card is Knocked Out, your opponent can't take any Prize cards for it.",
       useWhenInPlay: true,
       exemptFromAbilityLock: true,
       powerType: PowerType.TRAINER_ABILITY,

@@ -14,22 +14,17 @@ import { StoreLike } from '../../../game/store/store-like';
 
 export class UTurnBoard extends TrainerCard {
   protected _trainerType: TrainerType = TrainerType.TOOL;
-
   public set: string = 'UNM';
-
   public name: string = 'U-Turn Board';
-
   public fullName: string = 'U-Turn Board UNM';
-
   public cardImage: string = 'assets/cardback.png';
-
   public setNumber: string = '211';
 
-  public readonly U_TURN_BOARD_MARKER = 'U_TURN_BOARD_MARKER';
+  public text: string =
+    'The Retreat Cost of the Pokémon this card is attached to is [C] less.\n\n' +
+    'If this card is discarded from play, put it into your hand instead of the discard pile.';
 
-  public text: string = `The Retreat Cost of the Pokémon this card is attached to is [C] less. 
-    
-    If this card is discarded from play, put it into your hand instead of the discard pile.`;
+  public readonly U_TURN_BOARD_MARKER = 'U_TURN_BOARD_MARKER';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof DiscardCardsEffect && effect.cards.includes(this)) {

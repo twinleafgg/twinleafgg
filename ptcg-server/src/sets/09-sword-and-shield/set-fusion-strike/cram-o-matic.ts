@@ -102,9 +102,9 @@ export class Creamomatic extends TrainerCard {
   public setNumber: string = '229';
   public name: string = 'Cram-o-matic';
   public fullName: string = 'Cram-o-matic FST';
-  public text: string = `You can use this card only if you discard another Item card from your hand.
-
-Flip a coin. If heads, search your deck for a card and put it into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only if you discard another Item card from your hand.\n\n' +
+    'Flip a coin. If heads, search your deck for a card and put it into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const itemCards = player.hand.cards.filter(

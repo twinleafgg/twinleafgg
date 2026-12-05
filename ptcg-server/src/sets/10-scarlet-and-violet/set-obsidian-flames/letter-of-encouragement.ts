@@ -68,9 +68,9 @@ export class LetterOfEncouragement extends TrainerCard {
   public regulationMark = 'G';
   public name: string = 'Letter of Encouragement';
   public fullName: string = 'Letter of Encouragement OBF';
-  public text: string = `You can use this card only if any of your Pokémon were Knocked Out during your opponent's last turn.
-
-Search your deck for up to 3 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    "You can use this card only if any of your Pokémon were Knocked Out during your opponent's last turn.\n\n" +
+    'Search your deck for up to 3 Basic Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.';
 
   public readonly LETTER_OF_ENCOURAGEMENT_MARKER = 'LETTER_OF_ENCOURAGEMENT_MARKER';
 

@@ -69,9 +69,9 @@ export class ZinniasResolve extends TrainerCard {
   public setNumber: string = '164';
   public name: string = "Zinnia's Resolve";
   public fullName: string = "Zinnia's Resolve EVS";
-  public text: string = `You can play this card only if you discard 2 other cards from your hand.
-
-Draw a card for each of your opponent's Pokémon in play.`;
+  public text: string =
+    'You can play this card only if you discard 2 other cards from your hand.\n\n' +
+    "Draw a card for each of your opponent's Pokémon in play.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

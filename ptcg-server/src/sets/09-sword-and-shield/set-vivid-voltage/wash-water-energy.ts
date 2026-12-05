@@ -1,9 +1,20 @@
 import { CardType, EnergyType } from '../../../game/store/card/card-types';
 import { EnergyCard } from '../../../game/store/card/energy-card';
-import { AbstractAttackEffect, ApplyWeaknessEffect, DealDamageEffect, PutDamageEffect } from '../../../game/store/effects/attack-effects';
-import { CheckPokemonTypeEffect, CheckProvidedEnergyEffect } from '../../../game/store/effects/check-effects';
+import {
+  AbstractAttackEffect,
+  ApplyWeaknessEffect,
+  DealDamageEffect,
+  PutDamageEffect,
+} from '../../../game/store/effects/attack-effects';
+import {
+  CheckPokemonTypeEffect,
+  CheckProvidedEnergyEffect,
+} from '../../../game/store/effects/check-effects';
 import { Effect } from '../../../game/store/effects/effect';
-import { IS_ATTACK_EFFECT_FROM_OPPONENTS_POKEMON, IS_SPECIAL_ENERGY_BLOCKED } from '../../../game/store/prefabs/prefabs';
+import {
+  IS_ATTACK_EFFECT_FROM_OPPONENTS_POKEMON,
+  IS_SPECIAL_ENERGY_BLOCKED,
+} from '../../../game/store/prefabs/prefabs';
 import { StateUtils } from '../../../game/store/state-utils';
 import { State } from '../../../game/store/state/state';
 import { StoreLike } from '../../../game/store/store-like';
@@ -18,12 +29,11 @@ export class WashWaterEnergy extends EnergyCard {
   public name = 'Wash Water Energy';
   public fullName = 'Wash Water Energy VIV';
 
-  public text = `As long as this card is attached to a Pokémon, it provides [W] Energy.
-    
-Prevent all effects of attacks from your opponent's Pokémon done to the [W] Pokémon this card is attached to. (Existing effects are not removed. Damage is not an effect.)`;
+  public text =
+    'As long as this card is attached to a Pokémon, it provides [W] Energy.\n\n' +
+    "Prevent all effects of attacks from your opponent's Pokémon done to the [W] Pokémon this card is attached to. (Existing effects are not removed. Damage is not an effect.)";
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
-
     if (effect instanceof CheckProvidedEnergyEffect && effect.source.cards.includes(this)) {
       effect.energyMap.push({ card: this, provides: [CardType.WATER] });
       return state;
@@ -63,5 +73,4 @@ Prevent all effects of attacks from your opponent's Pokémon done to the [W] Pok
 
     return state;
   }
-
 }

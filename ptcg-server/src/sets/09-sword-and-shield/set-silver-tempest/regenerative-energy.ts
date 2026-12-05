@@ -16,9 +16,9 @@ export class RegenerativeEnergy extends EnergyCard {
   public name = 'Regenerative Energy';
   public fullName = 'Regenerative Energy SIT';
 
-  public text = `As long as this card is attached to a Pokémon, it provides [C] Energy.
-
-Whenever you play a Pokémon from your hand to evolve the Pokémon V this card is attached to, heal 100 damage from that Pokémon.`;
+  public text =
+    'As long as this card is attached to a Pokémon, it provides [C] Energy.\n\n' +
+    'Whenever you play a Pokémon from your hand to evolve the Pokémon V this card is attached to, heal 100 damage from that Pokémon.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     // Provide energy when attached to Single Strike Pokemon

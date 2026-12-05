@@ -14,15 +14,18 @@ export class LegendaryOceanTrenchRight extends TrainerCard {
   public setNumber: string = '99';
   public name: string = 'Legendary Trench';
   public fullName: string = 'Legendary Ocean Trench (Right) M6';
-  public text: string = `Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed.`;
+  public text: string =
+    "Whenever a Pokémon (yours or your opponent's) is healed, double the amount of damage healed.";
 
-  public powers = [{
-    name: 'Legendary Trench',
-    text: 'You cannot play this card by itself. You must combine 2 different Legendary Trench from your hand to play it as 1 Stadium card.',
-    exemptFromAbilityLock: true,
-    useFromHand: true,
-    powerType: PowerType.TRAINER_ABILITY,
-  }];
+  public powers = [
+    {
+      name: 'Legendary Trench',
+      text: 'You cannot play this card by itself. You must combine 2 different Legendary Trench from your hand to play it as 1 Stadium card.',
+      exemptFromAbilityLock: true,
+      useFromHand: true,
+      powerType: PowerType.TRAINER_ABILITY,
+    },
+  ];
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof TrainerPowerEffect && effect.power === this.powers[0]) {

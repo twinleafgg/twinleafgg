@@ -20,11 +20,10 @@ export class IgnitionEnergy extends EnergyCard {
   public name = 'Ignition Energy';
   public fullName = 'Ignition Energy SV11W';
 
-  public text = `If this card is attached to 1 of your Pokémon, discard it at the end of your turn.
-
-As long as this card is attached to a Pokémon, it provides [C] Energy.
-
-If this card is attached to an Evolution Pokémon, it provides [C][C][C] Energy instead.`;
+  public text =
+    'If this card is attached to 1 of your Pokémon, discard it at the end of your turn.\n\n' +
+    'As long as this card is attached to a Pokémon, it provides [C] Energy.\n\n' +
+    'If this card is attached to an Evolution Pokémon, it provides [C][C][C] Energy instead.';
 
   public IGNITION_ENERGY_MARKER = 'IGNITION_ENERGY_MARKER';
 
@@ -38,13 +37,24 @@ If this card is attached to an Evolution Pokémon, it provides [C][C][C] Energy 
       if (!!attachedTo && attachedTo instanceof PokemonCard && attachedTo.stage == Stage.BASIC) {
         effect.energyMap.push({ card: this, provides: [CardType.COLORLESS] });
       }
-      if (!!attachedTo && attachedTo instanceof PokemonCard && attachedTo.stage !== Stage.BASIC && attachedTo.stage !== Stage.RESTORED) {
-        effect.energyMap.push({ card: this, provides: [CardType.COLORLESS, CardType.COLORLESS, CardType.COLORLESS] });
+      if (
+        !!attachedTo &&
+        attachedTo instanceof PokemonCard &&
+        attachedTo.stage !== Stage.BASIC &&
+        attachedTo.stage !== Stage.RESTORED
+      ) {
+        effect.energyMap.push({
+          card: this,
+          provides: [CardType.COLORLESS, CardType.COLORLESS, CardType.COLORLESS],
+        });
       }
       return state;
     }
 
-    if (effect instanceof BetweenTurnsEffect && effect.player.marker.hasMarker(this.IGNITION_ENERGY_MARKER, this)) {
+    if (
+      effect instanceof BetweenTurnsEffect &&
+      effect.player.marker.hasMarker(this.IGNITION_ENERGY_MARKER, this)
+    ) {
       const player = effect.player;
       player.forEachPokemon(PlayerType.BOTTOM_PLAYER, (cardList, card, target) => {
         if (cardList.cards.includes(this)) {

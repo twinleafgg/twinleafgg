@@ -101,9 +101,9 @@ export class SuperiorEnergyRetrieval extends TrainerCard {
   public name: string = 'Superior Energy Retrieval';
   public fullName: string = 'Superior Energy Retrieval PAL';
 
-  public text: string = `You can use this card only if you discard 2 other cards from your hand. 
-
-Put up to 4 Basic Energy cards from your discard pile into your hand. (You can't choose a card you discarded with the effect of this card.)`;
+  public text: string =
+    'You can use this card only if you discard 2 other cards from your hand.\n\n' +
+    "Put up to 4 Basic Energy cards from your discard pile into your hand. (You can't choose a card you discarded with the effect of this card.)";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const otherCardsInHand = player.hand.cards.filter((c) => c !== this).length;

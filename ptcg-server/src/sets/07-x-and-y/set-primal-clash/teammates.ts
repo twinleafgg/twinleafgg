@@ -1,7 +1,15 @@
 import { TrainerType } from '../../../game/store/card/card-types';
 import { Effect } from '../../../game/store/effects/effect';
 import { KnockOutEffect } from '../../../game/store/effects/game-effects';
-import { State, StoreLike, TrainerCard, GameError, GameMessage, Player, StateUtils } from '../../../game';
+import {
+  State,
+  StoreLike,
+  TrainerCard,
+  GameError,
+  GameMessage,
+  Player,
+  StateUtils,
+} from '../../../game';
 import { GamePhase } from '../../../game/store/state/state';
 import {
   MOVE_CARDS,
@@ -17,9 +25,9 @@ export class Teammates extends TrainerCard {
   public setNumber: string = '141';
   public name: string = 'Teammates';
   public fullName: string = 'Teammates PRC';
-  public text: string = `You can play this card only if 1 of your Pokémon was Knocked Out during your opponent's last turn.
-
-Search your deck for up to 2 cards and put them into your hand. Shuffle your deck afterward.`;
+  public text: string =
+    "You can play this card only if 1 of your Pokémon was Knocked Out during your opponent's last turn.\n\n" +
+    'Search your deck for up to 2 cards and put them into your hand. Shuffle your deck afterward.';
 
   public readonly TEAMMATES_MARKER = 'TEAMMATES_MARKER';
 

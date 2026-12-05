@@ -10,7 +10,10 @@ import { StateUtils } from '../../../game/store/state-utils';
 import { TrainerEffect } from '../../../game/store/effects/play-card-effects';
 import { ShuffleDeckPrompt } from '../../../game/store/prompts/shuffle-prompt';
 import { KnockOutEffect } from '../../../game/store/effects/game-effects';
-import {REMOVE_OPPONENT_LAST_TURN_MARKER_AT_END_OF_TURN, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
+import {
+  REMOVE_OPPONENT_LAST_TURN_MARKER_AT_END_OF_TURN,
+  MOVE_CARDS,
+} from '../../../game/store/prefabs/prefabs';
 
 function* playCard(
   next: Function,
@@ -62,9 +65,9 @@ export class UnfairStamp extends TrainerCard {
   public name: string = 'Unfair Stamp';
   public fullName: string = 'Unfair Stamp TWM';
 
-  public text: string = `You can use this card only if one of your Pokémon was Knocked Out during your opponent's last turn.
-
-Each player shuffles their hand into their deck. Then, you draw 5 cards, and your opponent draws 2 cards.`;
+  public text: string =
+    "You can use this card only if one of your Pokémon was Knocked Out during your opponent's last turn.\n\n" +
+    'Each player shuffles their hand into their deck. Then, you draw 5 cards, and your opponent draws 2 cards.';
 
   public readonly UNFAIR_STAMP_MARKER = 'UNFAIR_STAMP_MARKER';
 

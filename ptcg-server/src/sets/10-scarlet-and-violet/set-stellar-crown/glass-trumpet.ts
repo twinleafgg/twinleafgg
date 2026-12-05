@@ -30,9 +30,9 @@ export class GlassTrumpet extends TrainerCard {
   public name: string = 'Glass Trumpet';
   public fullName: string = 'Glass Trumpet SCR';
 
-  public text: string = `You can use this card only if you have any Tera Pokémon in play.
-
-Choose up to 2 of your Benched [C] Pokémon and attach a Basic Energy card from your discard pile to each of them.`;
+  public text: string =
+    'You can use this card only if you have any Tera Pokémon in play.\n\n' +
+    'Choose up to 2 of your Benched [C] Pokémon and attach a Basic Energy card from your discard pile to each of them.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const hasEnergyInDiscard = player.discard.cards.some(

@@ -1,9 +1,34 @@
-import { TrainerCard, TrainerType, Stage, CardType, PokemonType, CardTag, Power, PowerType, StoreLike, State, Player, PokemonCard, GamePhase, StateUtils, GameLog, GameError, GameMessage } from "../../../game";
-import { AddSpecialConditionsEffect, PutDamageEffect } from "../../../game/store/effects/attack-effects";
-import { Effect } from "../../../game/store/effects/effect";
-import { RetreatEffect } from "../../../game/store/effects/game-effects";
-import { PlayItemEffect, PlayPokemonEffect } from "../../../game/store/effects/play-card-effects";
-import { IS_ABILITY_BLOCKED, WAS_POWER_USED, MOVE_CARDS } from "../../../game/store/prefabs/prefabs";
+import {
+  TrainerCard,
+  TrainerType,
+  Stage,
+  CardType,
+  PokemonType,
+  CardTag,
+  Power,
+  PowerType,
+  StoreLike,
+  State,
+  Player,
+  PokemonCard,
+  GamePhase,
+  StateUtils,
+  GameLog,
+  GameError,
+  GameMessage,
+} from '../../../game';
+import {
+  AddSpecialConditionsEffect,
+  PutDamageEffect,
+} from '../../../game/store/effects/attack-effects';
+import { Effect } from '../../../game/store/effects/effect';
+import { RetreatEffect } from '../../../game/store/effects/game-effects';
+import { PlayItemEffect, PlayPokemonEffect } from '../../../game/store/effects/play-card-effects';
+import {
+  IS_ABILITY_BLOCKED,
+  WAS_POWER_USED,
+  MOVE_CARDS,
+} from '../../../game/store/prefabs/prefabs';
 
 export class AntiqueArmorFossil extends TrainerCard {
   protected _trainerType = TrainerType.ITEM;
@@ -27,19 +52,21 @@ export class AntiqueArmorFossil extends TrainerCard {
   public maxTools: number = 1;
   public evolvesFromBase: string[] = [];
 
-  public powers: Power[] = [{
-    name: 'Antique Armor Fossil',
-    text: `Play this card as if it were a 60-HP Basic [C] Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.`,
-    useWhenInPlay: true,
-    exemptFromAbilityLock: true,
-    isFossil: true,
-    powerType: PowerType.TRAINER_ABILITY,
-  },
-  {
-    name: 'Protective Armor',
-    powerType: PowerType.ABILITY,
-    text: "While this Pokémon is in the Active Spot, all of your Pokémon take 10 less damage from attacks from your opponent's Pokémon.",
-  }];
+  public powers: Power[] = [
+    {
+      name: 'Antique Armor Fossil',
+      text: "Play this card as if it were a 60-HP Basic [C] Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
+      useWhenInPlay: true,
+      exemptFromAbilityLock: true,
+      isFossil: true,
+      powerType: PowerType.TRAINER_ABILITY,
+    },
+    {
+      name: 'Protective Armor',
+      powerType: PowerType.ABILITY,
+      text: "While this Pokémon is in the Active Spot, all of your Pokémon take 10 less damage from attacks from your opponent's Pokémon.",
+    },
+  ];
 
   public set: string = 'PBL';
   public setNumber: string = '72';

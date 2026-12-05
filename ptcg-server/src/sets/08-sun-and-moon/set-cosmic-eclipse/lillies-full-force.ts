@@ -22,9 +22,10 @@ export class LilliesFullForce extends TrainerCard {
   public setNumber: string = '196';
   public name: string = "Lillie's Full Force";
   public fullName: string = "Lillie's Full Force CEC";
-  public text: string = `Draw 4 cards.
+  public text: string =
+    'Draw 4 cards.\n\n' +
+    'At the end of this turn, if you have 3 or more cards in your hand, shuffle cards from your hand into your deck until you have 2 cards in your hand.';
 
-At the end of this turn, if you have 3 or more cards in your hand, shuffle cards from your hand into your deck until you have 2 cards in your hand. `;
   public readonly LILLIES_FORCE_MARKER = 'LILLIES_FORCE_MARKER';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {

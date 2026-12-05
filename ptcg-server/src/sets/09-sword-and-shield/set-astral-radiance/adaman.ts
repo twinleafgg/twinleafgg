@@ -11,7 +11,11 @@ import { ChooseCardsPrompt } from '../../../game/store/prompts/choose-cards-prom
 import { CardList } from '../../../game/store/state/card-list';
 import { StateUtils } from '../../../game/store/state-utils';
 import { Player } from '../../../game';
-import { MOVE_CARDS, SHOW_CARDS_TO_PLAYER, SHUFFLE_DECK } from '../../../game/store/prefabs/prefabs';
+import {
+  MOVE_CARDS,
+  SHOW_CARDS_TO_PLAYER,
+  SHUFFLE_DECK,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 function* playCard(
@@ -108,9 +112,9 @@ export class Adaman extends TrainerCard {
   public setNumber: string = '135';
   public name: string = 'Adaman';
   public fullName: string = 'Adaman ASR';
-  public text: string = `You can use this card only if you discard 2 [M] Energy cards from your hand.
-
-Search your deck for up to 2 cards and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only if you discard 2 [M] Energy cards from your hand.\n\n' +
+    'Search your deck for up to 2 cards and put them into your hand. Then, shuffle your deck.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

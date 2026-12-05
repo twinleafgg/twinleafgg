@@ -9,9 +9,7 @@ import {
   GameMessage,
   SlotType,
 } from '../../../game';
-import {
-  ATTACH_UP_TO_X_ENERGY_FROM_DECK_TO_Y_OF_YOUR_POKEMON,
-} from '../../../game/store/prefabs/prefabs';
+import { ATTACH_UP_TO_X_ENERGY_FROM_DECK_TO_Y_OF_YOUR_POKEMON } from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 export class MirageGate extends TrainerCard {
@@ -22,9 +20,9 @@ export class MirageGate extends TrainerCard {
   public setNumber: string = '163';
   public name: string = 'Mirage Gate';
   public fullName: string = 'Mirage Gate LOR';
-  public text: string = `You can use this card only if you have 7 or more cards in the Lost Zone. 
-
-Search your deck for up to 2 basic Energy cards of different types and attach them to your Pokémon in any way you like. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only if you have 7 or more cards in the Lost Zone.\n\n' +
+    'Search your deck for up to 2 basic Energy cards of different types and attach them to your Pokémon in any way you like. Then, shuffle your deck.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.lostzone.cards.length <= 6) {

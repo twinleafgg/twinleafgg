@@ -21,9 +21,9 @@ export class SingleStrikeStyleMustard extends TrainerCard {
   public setNumber: string = '134';
   public name: string = 'Single Strike Style Mustard';
   public fullName: string = 'Single Strike Style Mustard BST';
-  public text: string = `You can play this card only when it is the last card in your hand.
-
-Search your deck for a Single Strike Pokémon and put it onto your Bench. Then, shuffle your deck. If you searched your deck in this way, draw 5 cards.`;
+  public text: string =
+    'You can play this card only when it is the last card in your hand.\n\n' +
+    'Search your deck for a Single Strike Pokémon and put it onto your Bench. Then, shuffle your deck. If you searched your deck in this way, draw 5 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -50,7 +50,10 @@ Search your deck for a Single Strike Pokémon and put it onto your Bench. Then, 
         throw new GameError(GameMessage.SUPPORTER_ALREADY_PLAYED);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       // We will discard this card after prompt confirmation
       effect.preventDefault = true;
 

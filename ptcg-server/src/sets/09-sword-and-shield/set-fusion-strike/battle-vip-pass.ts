@@ -16,9 +16,9 @@ export class BattleVIPPass extends TrainerCard {
   public setNumber: string = '225';
   public name: string = 'Battle VIP Pass';
   public fullName: string = 'Battle VIP Pass FST';
-  public text: string = `You can use this card only during your first turn.
-
-Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.`;
+  public text: string =
+    'You can use this card only during your first turn.\n\n' +
+    'Search your deck for up to 2 Basic Pokémon and put them onto your Bench. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const turn = state.turn;

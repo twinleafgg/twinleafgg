@@ -17,9 +17,9 @@ export class Kindler extends TrainerCard {
   public setNumber: string = '143';
   public name: string = 'Kindler';
   public fullName: string = 'Kindler BRS';
-  public text: string = `You can use this card only if you discard a [R] Energy card from your hand. 
-
-Look at the top 7 cards of your deck and put up to 2 of them into your hand. Shuffle the other cards back into your deck.`;
+  public text: string =
+    'You can use this card only if you discard a [R] Energy card from your hand.\n\n' +
+    'Look at the top 7 cards of your deck and put up to 2 of them into your hand. Shuffle the other cards back into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

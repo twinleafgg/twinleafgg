@@ -26,7 +26,7 @@ import { Effect } from '../../../game/store/effects/effect';
 import { PowerEffect, RetreatEffect } from '../../../game/store/effects/game-effects';
 import { PlayItemEffect, PlayPokemonEffect } from '../../../game/store/effects/play-card-effects';
 import { GamePhase } from '../../../game/store/state/state';
-import {WAS_POWER_USED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
+import { WAS_POWER_USED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 
 export class AntiqueSkullFossil extends TrainerCard {
   protected _trainerType = TrainerType.ITEM;
@@ -53,7 +53,7 @@ export class AntiqueSkullFossil extends TrainerCard {
   public powers: Power[] = [
     {
       name: 'Antique Skull Fossil',
-      text: `Play this card as if it were a 60-HP Basic [C] Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.`,
+      text: "Play this card as if it were a 60-HP Basic [C] Pokémon. This card can't be affected by any Special Conditions and can't retreat. At any time during your turn, you may discard this card from play.",
       useWhenInPlay: true,
       exemptFromAbilityLock: true,
       isFossil: true,

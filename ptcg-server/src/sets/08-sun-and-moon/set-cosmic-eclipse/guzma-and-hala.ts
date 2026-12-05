@@ -7,7 +7,11 @@ import { TrainerEffect } from '../../../game/store/effects/play-card-effects';
 import { State } from '../../../game/store/state/state';
 import { StoreLike } from '../../../game/store/store-like';
 import { SelectOptionPrompt } from '../../../game/store/prompts/select-option-prompt';
-import { MOVE_CARDS, SHOW_CARDS_TO_PLAYER, SHUFFLE_DECK } from '../../../game/store/prefabs/prefabs';
+import {
+  MOVE_CARDS,
+  SHOW_CARDS_TO_PLAYER,
+  SHUFFLE_DECK,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 function* playCard(
@@ -144,9 +148,9 @@ export class GuzmaAndHala extends TrainerCard {
   public setNumber: string = '193';
   public name: string = 'Guzma & Hala';
   public fullName: string = 'Guzma & Hala CEC';
-  public text: string = `Search your deck for a Stadium card, reveal it, and put it into your hand. Then, shuffle your deck.
-
-When you play this card, you may discard 2 other cards from your hand. If you do, you may also search for a Pokémon Tool card and a Special Energy card in this way.`;
+  public text: string =
+    'Search your deck for a Stadium card, reveal it, and put it into your hand. Then, shuffle your deck.\n\n' +
+    'When you play this card, you may discard 2 other cards from your hand. If you do, you may also search for a Pokémon Tool card and a Special Energy card in this way.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

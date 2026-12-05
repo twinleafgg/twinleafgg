@@ -23,9 +23,9 @@ export class Roxanne extends TrainerCard {
   public setNumber: string = '150';
   public name: string = 'Roxanne';
   public fullName: string = 'Roxanne ASR';
-  public text: string = `You can use this card only if your opponent has 3 or fewer Prize cards remaining.
-
-Each player shuffles their hand into their deck. Then, you draw 6 cards, and your opponent draws 2 cards.`;
+  public text: string =
+    'You can use this card only if your opponent has 3 or fewer Prize cards remaining.\n\n' +
+    'Each player shuffles their hand into their deck. Then, you draw 6 cards, and your opponent draws 2 cards.';
 
   public canPlay(_store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

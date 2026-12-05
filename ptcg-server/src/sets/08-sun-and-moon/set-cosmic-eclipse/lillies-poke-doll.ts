@@ -50,9 +50,9 @@ export class LilliesPokeDoll extends TrainerCard {
   public powers: Power[] = [
     {
       name: "Lillie's Poké Doll",
-      text: `Play this card as if it were a 30-HP [C] Basic Pokémon. At any time during your turn (before your attack), if this Pokémon is your Active Pokémon, you may discard all cards from it and put it on the bottom of your deck.
-
-This card can't retreat. If this card is Knocked Out, your opponent can't take any Prize cards for it.`,
+      text:
+        'Play this card as if it were a 30-HP [C] Basic Pokémon. At any time during your turn (before your attack), if this Pokémon is your Active Pokémon, you may discard all cards from it and put it on the bottom of your deck.\n\n' +
+        "This card can't retreat. If this card is Knocked Out, your opponent can't take any Prize cards for it.",
       useWhenInPlay: true,
       exemptFromAbilityLock: true,
       powerType: PowerType.TRAINER_ABILITY,

@@ -1,7 +1,23 @@
-import { TrainerCard, TrainerType, StoreLike, State, Player, StateUtils, SuperType, EnergyType, PlayerType, Stage, GameError, GameMessage, AttachEnergyPrompt, SlotType, CardTarget } from "../../../game";
-import { Effect } from "../../../game/store/effects/effect";
-import { TrainerEffect } from "../../../game/store/effects/play-card-effects";
-import { MOVE_CARDS } from "../../../game/store/prefabs/prefabs";
+import {
+  TrainerCard,
+  TrainerType,
+  StoreLike,
+  State,
+  Player,
+  StateUtils,
+  SuperType,
+  EnergyType,
+  PlayerType,
+  Stage,
+  GameError,
+  GameMessage,
+  AttachEnergyPrompt,
+  SlotType,
+  CardTarget,
+} from '../../../game';
+import { Effect } from '../../../game/store/effects/effect';
+import { TrainerEffect } from '../../../game/store/effects/play-card-effects';
+import { MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 
 export class RosasEncouragement extends TrainerCard {
   protected _trainerType: TrainerType = TrainerType.SUPPORTER;
@@ -11,9 +27,9 @@ export class RosasEncouragement extends TrainerCard {
   public setNumber: string = '84';
   public name: string = "Rosa's Encouragement";
   public fullName: string = "Rosa's Encouragement M3";
-  public text: string = `You can use this card only if you have more Prize cards remaining than your opponent.
-
-Attach up to 2 Basic Energy cards from your discard pile to 1 of your Stage 2 Pokémon.`;
+  public text: string =
+    'You can use this card only if you have more Prize cards remaining than your opponent.\n\n' +
+    'Attach up to 2 Basic Energy cards from your discard pile to 1 of your Stage 2 Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean | undefined {
     const opponent = StateUtils.getOpponent(state, player);

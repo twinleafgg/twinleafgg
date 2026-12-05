@@ -6,22 +6,16 @@ import { Effect } from '../../../game/store/effects/effect';
 
 export class TwinEnergy extends EnergyCard {
   public provides: CardType[] = [CardType.COLORLESS];
-
   public energyType = EnergyType.SPECIAL;
-
   public set: string = 'RCL';
-
   public name = 'Twin Energy';
-
   public fullName = 'Twin Energy RCL';
-
   public cardImage: string = 'assets/cardback.png';
-
   public setNumber: string = '174';
 
-  public text = `As long as this card is attached to a Pokémon that isn't a Pokémon V or a Pokémon-GX, it provides [C][C] Energy.
-    
-If this card is attached to a Pokémon V or a Pokémon-GX, it provides [C] Energy instead.`;
+  public text =
+    "As long as this card is attached to a Pokémon that isn't a Pokémon V or a Pokémon-GX, it provides [C][C] Energy.\n\n" +
+    'If this card is attached to a Pokémon V or a Pokémon-GX, it provides [C] Energy instead.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof CheckProvidedEnergyEffect && effect.source.cards.includes(this)) {

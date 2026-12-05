@@ -111,9 +111,9 @@ export class TechnoRadar extends TrainerCard {
   public name: string = 'Techno Radar';
   public fullName: string = 'Techno Radar PAR';
 
-  public text: string = `You can play this card only if you discard another card from your hand.
-
-    Search your deck for up to 2 Future Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can play this card only if you discard another card from your hand.\n\n' +
+    'Search your deck for up to 2 Future Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.deck.cards.length === 0) {

@@ -9,7 +9,7 @@ import {
 } from '../../../game/store/effects/check-effects';
 import { PlayerType } from '../../../game';
 import { EnergyEffect } from '../../../game/store/effects/play-card-effects';
-import {IS_SPECIAL_ENERGY_BLOCKED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
+import { IS_SPECIAL_ENERGY_BLOCKED, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 
 export class RapidStrikeEnergy extends EnergyCard {
   protected _tags = [CardTag.RAPID_STRIKE];
@@ -22,9 +22,9 @@ export class RapidStrikeEnergy extends EnergyCard {
   public name = 'Rapid Strike Energy';
   public fullName = 'Rapid Strike Energy BST';
 
-  public text = `This card can only be attached to a Rapid Strike Pokémon. If this card is attached to anything other than a Rapid Strike Pokémon, discard this card.
-
-As long as this card is attached to a Pokémon, it provides 2 in any combination of [W] Energy and [F] Energy.`;
+  public text =
+    'This card can only be attached to a Rapid Strike Pokémon. If this card is attached to anything other than a Rapid Strike Pokémon, discard this card.\n\n' +
+    'As long as this card is attached to a Pokémon, it provides 2 in any combination of [W] Energy and [F] Energy.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof CheckProvidedEnergyEffect && effect.source.cards.includes(this)) {

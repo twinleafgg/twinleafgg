@@ -7,7 +7,6 @@ import { AttachEnergyEffect } from '../../../game/store/effects/play-card-effect
 import { IS_SPECIAL_ENERGY_BLOCKED } from '../../../game/store/prefabs/prefabs';
 
 export class TherapeuticEnergy extends EnergyCard {
-
   public provides: CardType[] = [CardType.COLORLESS];
   public energyType = EnergyType.SPECIAL;
   public set: string = 'PAL';
@@ -17,12 +16,11 @@ export class TherapeuticEnergy extends EnergyCard {
   public name = 'Therapeutic Energy';
   public fullName = 'Therapeutic Energy PAL';
 
-  public text = `As long as this card is attached to a Pokémon, it provides [C] Energy.
-
-The Pokémon this card is attached to recovers from being Asleep, Confused, or Paralyzed and can't be affected by those Special Conditions.`;
+  public text =
+    'As long as this card is attached to a Pokémon, it provides [C] Energy.\n\n' +
+    "The Pokémon this card is attached to recovers from being Asleep, Confused, or Paralyzed and can't be affected by those Special Conditions.";
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
-
     if (effect instanceof AttachEnergyEffect && effect.target.cards.includes(this)) {
       if (IS_SPECIAL_ENERGY_BLOCKED(store, state, effect.player, this, effect.target)) {
         return state;
@@ -44,9 +42,13 @@ The Pokémon this card is attached to recovers from being Asleep, Confused, or P
         }
 
         const conditionsToKeep = [SpecialCondition.POISONED, SpecialCondition.BURNED];
-        const hasSpecialCondition = cardList.specialConditions.some(condition => !conditionsToKeep.includes(condition));
+        const hasSpecialCondition = cardList.specialConditions.some(
+          (condition) => !conditionsToKeep.includes(condition),
+        );
         if (hasSpecialCondition) {
-          cardList.specialConditions = cardList.specialConditions.filter(condition => conditionsToKeep.includes(condition));
+          cardList.specialConditions = cardList.specialConditions.filter((condition) =>
+            conditionsToKeep.includes(condition),
+          );
         }
       }
     }

@@ -82,9 +82,10 @@ export class Rosa extends TrainerCard {
   public setNumber: string = '204';
   public name: string = 'Rosa';
   public fullName: string = 'Rosa CEC';
-  public text: string = `You can play this card only if 1 of your Pokémon was Knocked Out during your opponent's last turn.
+  public text: string =
+    "You can play this card only if 1 of your Pokémon was Knocked Out during your opponent's last turn.\n\n" +
+    'Search your deck for a Pokémon, a Trainer card, and a basic Energy card, reveal them, and put them into your hand. Then, shuffle your deck.';
 
-Search your deck for a Pokémon, a Trainer card, and a basic Energy card, reveal them, and put them into your hand. Then, shuffle your deck.`;
   public readonly ROSA_MARKER = 'ROSA_MARKER';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {

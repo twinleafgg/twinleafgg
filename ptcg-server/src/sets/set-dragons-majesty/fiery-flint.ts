@@ -104,9 +104,9 @@ export class FieryFlint extends TrainerCard {
   public name: string = 'Fiery Flint';
   public fullName: string = 'Fiery Flint DRM';
 
-  public text: string = `You can play this card only if you discard 2 other cards from your hand.
-
-Search your deck for up to 4 [R] Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.`;
+  public text: string =
+    'You can play this card only if you discard 2 other cards from your hand.\n\n' +
+    'Search your deck for up to 4 [R] Energy cards, reveal them, and put them into your hand. Then, shuffle your deck.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (effect instanceof TrainerEffect && effect.trainerCard === this) {

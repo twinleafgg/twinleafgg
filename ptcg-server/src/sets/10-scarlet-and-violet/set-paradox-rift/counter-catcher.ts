@@ -19,9 +19,9 @@ export class CounterCatcher extends TrainerCard {
   public name: string = 'Counter Catcher';
   public fullName: string = 'Counter Catcher PAR';
 
-  public text: string = `You can play this card only if you have more Prize Cards remaining than your opponent.
-
-Switch in 1 of your opponent's Benched Pokémon to the Active Spot.`;
+  public text: string =
+    'You can play this card only if you have more Prize Cards remaining than your opponent.\n\n' +
+    "Switch in 1 of your opponent's Benched Pokémon to the Active Spot.";
 
   public readonly COUNTER_CATCHER_MARKER = 'COUNTER_CATCHER_MARKER';
 
