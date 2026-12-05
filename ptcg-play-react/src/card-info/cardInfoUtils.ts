@@ -107,7 +107,7 @@ export function formatCardTextParagraphs(text: string): string {
       bullets = para.split('\n');
       output = output.concat("<ul class='card-text-para'>");
       for (var bullet of bullets) {
-        output = output.concat('<li>'.concat(bullet.replace('  • ', '')).concat('</li>'));
+        output = output.concat('<li>'.concat(bullet.trim().replace('• ', '')).concat('</li>'));
       }
       output = output.concat('</ul>');
     } else {
