@@ -13,7 +13,7 @@ export class FriendsInSinnoh extends TrainerCard {
   public setNumber: string = '131';
   public name: string = 'Friends in Sinnoh';
   public fullName: string = 'Friends in Sinnoh CRZ 131';
-  public text: string = 'Draw 3 cards. You may play only 1 Supporter card during your turn.';
+  public text: string = 'Draw 3 cards.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

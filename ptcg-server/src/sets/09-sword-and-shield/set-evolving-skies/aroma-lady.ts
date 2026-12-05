@@ -14,7 +14,7 @@ export class AromaLady extends TrainerCard {
   public name: string = 'Aroma Lady';
   public fullName: string = 'Aroma Lady EVS';
   public text: string =
-    'Draw 2 cards. If you do, your Active Pokémon recovers from all Special Conditions. You may play only 1 Supporter card during your turn.';
+    'Draw 2 cards. If you do, your Active Pokémon recovers from all Special Conditions.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

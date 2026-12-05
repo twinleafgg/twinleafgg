@@ -13,7 +13,7 @@ export class CoachTrainer extends TrainerCard {
   public name: string = 'Coach Trainer';
   public fullName: string = 'Coach Trainer UNM';
   public text: string =
-    'Draw 2 cards. If your Active Pokémon is a TAG TEAM Pokémon, draw 2 more cards. You may play only 1 Supporter card during your turn (before your attack).';
+    'Draw 2 cards. If your Active Pokémon is a TAG TEAM Pokémon, draw 2 more cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

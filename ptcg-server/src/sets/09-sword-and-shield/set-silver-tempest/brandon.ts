@@ -21,7 +21,7 @@ export class Brandon extends TrainerCard {
   public name: string = 'Brandon';
   public fullName: string = 'Brandon SIT 151';
   public text: string =
-    "You can use this card only when it is the last card in your hand. Draw a card for each Benched Pokémon (both yours and your opponent's). You may play only 1 Supporter card during your turn.";
+    "You can use this card only when it is the last card in your hand. Draw a card for each Benched Pokémon (both yours and your opponent's).";
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

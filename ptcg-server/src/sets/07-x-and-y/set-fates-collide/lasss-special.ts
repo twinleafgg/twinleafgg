@@ -1,6 +1,14 @@
 import { Stage, TrainerType } from '../../../game/store/card/card-types';
 import { Effect } from '../../../game/store/effects/effect';
-import { State, StoreLike, TrainerCard, GameError, GameMessage, Player, StateUtils } from '../../../game';
+import {
+  State,
+  StoreLike,
+  TrainerCard,
+  GameError,
+  GameMessage,
+  Player,
+  StateUtils,
+} from '../../../game';
 import { DRAW_CARDS, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
@@ -11,8 +19,7 @@ export class LasssSpecial extends TrainerCard {
   public setNumber: string = '103';
   public name: string = "Lass's Special";
   public fullName: string = "Lass's Special FCO";
-  public text: string =
-    "Draw a card for each of your opponent's Benched Basic Pokémon. You may play only 1 Supporter card during your turn (before your attack).";
+  public text: string = "Draw a card for each of your opponent's Benched Basic Pokémon.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

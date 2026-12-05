@@ -13,7 +13,7 @@ export class BattleReporter extends TrainerCard {
   public name: string = 'Battle Reporter';
   public fullName: string = 'Battle Reporter FFI';
   public text: string =
-    'Draw cards until you have the same number of cards in your hand as your opponent. You may play only 1 Supporter card during your turn (before your attack).';
+    'Draw cards until you have the same number of cards in your hand as your opponent.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

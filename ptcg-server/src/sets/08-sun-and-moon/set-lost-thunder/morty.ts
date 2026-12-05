@@ -11,7 +11,11 @@ import {
   ChooseCardsPrompt,
 } from '../../../game';
 import { Effect } from '../../../game/store/effects/effect';
-import { SHUFFLE_DECK, MOVE_CARDS, SHOW_CARDS_TO_PLAYER } from '../../../game/store/prefabs/prefabs';
+import {
+  SHUFFLE_DECK,
+  MOVE_CARDS,
+  SHOW_CARDS_TO_PLAYER,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 export class Morty extends TrainerCard {
@@ -22,7 +26,7 @@ export class Morty extends TrainerCard {
   public name: string = 'Morty';
   public fullName: string = 'Morty LOT';
   public text: string =
-    "You can play this card only if 1 of your Psychic Pok\u00e9mon was Knocked Out during your opponent's last turn. Your opponent reveals their hand. Choose 2 cards you find there. Your opponent shuffles those cards into their deck. You may play only 1 Supporter card during your turn (before your attack).";
+    "You can play this card only if 1 of your Psychic Pok\u00e9mon was Knocked Out during your opponent's last turn. Your opponent reveals their hand. Choose 2 cards you find there. Your opponent shuffles those cards into their deck.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

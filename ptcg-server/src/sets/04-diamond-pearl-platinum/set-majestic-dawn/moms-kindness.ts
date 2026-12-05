@@ -14,9 +14,9 @@ export class MomsKindness extends TrainerCard {
   public set: string = 'MD';
   public cardImage: string = 'assets/cardback.png';
   public setNumber: string = '83';
-  public name: string = 'Mom\'s Kindness';
-  public fullName: string = 'Mom\'s Kindness MD';
-  public text: string = 'You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Draw 2 cards.';
+  public name: string = "Mom's Kindness";
+  public fullName: string = "Mom's Kindness MD";
+  public text: string = 'Draw 2 cards.';
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (WAS_TRAINER_USED(effect, this)) {
@@ -24,7 +24,10 @@ export class MomsKindness extends TrainerCard {
       if (player.supporterTurn > 0) {
         throw new GameError(GameMessage.SUPPORTER_ALREADY_PLAYED);
       }
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       effect.preventDefault = true;
       DRAW_CARDS(store, state, player, 2);
     }

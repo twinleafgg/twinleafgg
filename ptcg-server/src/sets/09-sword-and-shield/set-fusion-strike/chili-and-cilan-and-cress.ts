@@ -15,7 +15,7 @@ export class ChiliAndCilanAndCress extends TrainerCard {
   public name: string = 'Chili & Cilan & Cress';
   public fullName: string = 'Chili & Cilan & Cress FST 227';
   public text: string =
-    'Search your deck for up to 3 Fusion Strike Pokémon, reveal them, and put them into your hand. Then, shuffle your deck. You may play only 1 Supporter card during your turn.';
+    'Search your deck for up to 3 Fusion Strike Pokémon, reveal them, and put them into your hand. Then, shuffle your deck.';
   protected _tags = [CardTag.FUSION_STRIKE];
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {

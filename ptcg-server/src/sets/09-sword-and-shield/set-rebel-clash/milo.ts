@@ -21,7 +21,7 @@ export class Milo extends TrainerCard {
   public name: string = 'Milo';
   public fullName: string = 'Milo RCL';
   public text: string =
-    'Discard up to 2 cards from your hand, and draw 2 cards for each card you discarded in this way. You may play only 1 Supporter card during your turn.';
+    'Discard up to 2 cards from your hand, and draw 2 cards for each card you discarded in this way.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

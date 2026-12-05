@@ -26,7 +26,7 @@ export class Nanu extends TrainerCard {
   public name: string = 'Nanu';
   public fullName: string = 'Nanu TEU';
   public text: string =
-    'Choose a Basic Darkness Pokémon in your discard pile. Switch it with 1 of your Pokémon in play. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon. You may play only 1 Supporter card during your turn (before your attack).';
+    'Choose a Basic Darkness Pokémon in your discard pile. Switch it with 1 of your Pokémon in play. Any attached cards, damage counters, Special Conditions, turns in play, and any other effects remain on the new Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -50,7 +50,9 @@ export class Nanu extends TrainerCard {
       // Check if there's a Basic Darkness Pokemon in discard
       const hasBasicDarkInDiscard = player.discard.cards.some(
         (c) =>
-          c instanceof PokemonCard && c.stage === Stage.BASIC && pokemonHasCardType(c, CardType.DARK),
+          c instanceof PokemonCard &&
+          c.stage === Stage.BASIC &&
+          pokemonHasCardType(c, CardType.DARK),
       );
 
       if (!hasBasicDarkInDiscard) {

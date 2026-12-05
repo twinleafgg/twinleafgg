@@ -13,7 +13,7 @@ export class FriendsInGalar extends TrainerCard {
   public setNumber: string = '140';
   public name: string = 'Friends in Galar';
   public fullName: string = 'Friends in Galar BRS 140';
-  public text: string = 'Draw 3 cards. You may play only 1 Supporter card during your turn.';
+  public text: string = 'Draw 3 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

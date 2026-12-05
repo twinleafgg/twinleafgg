@@ -23,7 +23,7 @@ export class Riley extends TrainerCard {
   public name: string = 'Riley';
   public fullName: string = 'Riley LOR 166';
   public text: string =
-    'Reveal the top 5 cards of your deck and have your opponent choose 2 of them. Discard the chosen cards and put the remaining cards into your hand. You may play only 1 Supporter card during your turn.';
+    'Reveal the top 5 cards of your deck and have your opponent choose 2 of them. Discard the chosen cards and put the remaining cards into your hand.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

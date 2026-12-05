@@ -1,4 +1,13 @@
-import { GameError, GameMessage, Player, State, StateUtils, StoreLike, TrainerCard, TrainerType } from '../../../game';
+import {
+  GameError,
+  GameMessage,
+  Player,
+  State,
+  StateUtils,
+  StoreLike,
+  TrainerCard,
+  TrainerType,
+} from '../../../game';
 import { Effect } from '../../../game/store/effects/effect';
 import { DealDamageEffect } from '../../../game/store/effects/attack-effects';
 import { EndTurnEffect } from '../../../game/store/effects/game-phase-effects';
@@ -12,7 +21,7 @@ export class Iris extends TrainerCard {
   public name: string = 'Iris';
   public fullName: string = 'Iris PLB';
   public text: string =
-    "During this turn, your Pokémon's attacks do 10 more damage to the Active Pokémon for each Prize card your opponent has taken (before applying Weakness and Resistance). You may play only 1 Supporter card during your turn (before your attack).";
+    "During this turn, your Pokémon's attacks do 10 more damage to the Active Pokémon for each Prize card your opponent has taken (before applying Weakness and Resistance).";
 
   public readonly IRIS_MARKER = 'IRIS_MARKER';
 

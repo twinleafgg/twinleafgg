@@ -13,7 +13,7 @@ export class Wicke extends TrainerCard {
   public name: string = 'Wicke';
   public fullName: string = 'Wicke BUS';
   public text: string =
-    'Each player counts the cards in their hand, shuffles those cards into their deck, then draws that many cards. You may play only 1 Supporter card during your turn (before your attack).';
+    'Each player counts the cards in their hand, shuffles those cards into their deck, then draws that many cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

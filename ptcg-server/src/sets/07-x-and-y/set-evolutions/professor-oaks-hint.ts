@@ -13,8 +13,7 @@ export class ProfessorOaksHint extends TrainerCard {
   public setNumber: string = '84';
   public name: string = "Professor Oak's Hint";
   public fullName: string = "Professor Oak's Hint EVO";
-  public text: string =
-    'Draw cards until you have 7 cards in your hand. Your turn ends. You may play only 1 Supporter card during your turn (before your attack).';
+  public text: string = 'Draw cards until you have 7 cards in your hand. Your turn ends.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

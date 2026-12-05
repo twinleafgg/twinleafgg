@@ -87,7 +87,10 @@ function* playCard(
   // Shuffle the deck, then put the chosen card on top once the shuffle has resolved
   SHUFFLE_DECK(store, state, targetPlayer);
   store.waitPrompt(state, () => {
-    MOVE_CARDS(store, state, topCards, targetPlayer.deck, { cards: [chosenCard], sourceCard: self });
+    MOVE_CARDS(store, state, topCards, targetPlayer.deck, {
+      cards: [chosenCard],
+      sourceCard: self,
+    });
     // unshift to put on top (cards[0] = top)
     const idx = targetPlayer.deck.cards.indexOf(chosenCard);
     if (idx > 0) {
@@ -107,7 +110,7 @@ export class Hiker extends TrainerCard {
   public name: string = 'Hiker';
   public fullName: string = 'Hiker CES';
   public text: string =
-    "Look at the top 5 cards of either player's deck and choose 1 of them. That player shuffles the other cards back into their deck. Then, put the card you chose on top of that deck. You may play only 1 Supporter card during your turn (before your attack).";
+    "Look at the top 5 cards of either player's deck and choose 1 of them. That player shuffles the other cards back into their deck. Then, put the card you chose on top of that deck.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

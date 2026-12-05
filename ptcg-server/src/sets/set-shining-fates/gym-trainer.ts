@@ -18,7 +18,7 @@ export class GymTrainer extends TrainerCard {
   public name: string = 'Gym Trainer';
   public fullName: string = 'Gym Trainer SHF';
   public text: string =
-    "Draw 2 cards. If any of your Pokémon were Knocked Out during your opponent's last turn, draw 2 more cards. You may play only 1 Supporter card during your turn.";
+    "Draw 2 cards. If any of your Pokémon were Knocked Out during your opponent's last turn, draw 2 more cards.";
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     // Ref: set-unbroken-bonds/samson-oak.ts (conditional draw on same-type check),

@@ -23,7 +23,7 @@ export class CaraLiss extends TrainerCard {
   public name: string = 'Cara Liss';
   public fullName: string = 'Cara Liss VIV';
   public text: string =
-    'Search your deck for up to 2 Rare Fossil cards and put them onto your Bench. Then, shuffle your deck. You may play only 1 Supporter card during your turn.';
+    'Search your deck for up to 2 Rare Fossil cards and put them onto your Bench. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -41,7 +41,10 @@ export class CaraLiss extends TrainerCard {
         throw new GameError(GameMessage.SUPPORTER_ALREADY_PLAYED);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       effect.preventDefault = true;
 
       const slots = player.bench.filter((b) => b.cards.length === 0);

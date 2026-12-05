@@ -13,7 +13,7 @@ export class BlainesQuizShow extends TrainerCard {
   public name: string = "Blaine's Quiz Show";
   public fullName: string = "Blaine's Quiz Show UNM";
   public text: string =
-    'Put a Pokémon from your hand face down in front of you and tell your opponent the name of an attack it has. Your opponent guesses the name of that Pokémon, and then you reveal it. If your opponent guessed right, they draw 4 cards. If they guessed wrong, you draw 4 cards. Return the Pokémon to your hand. You may play only 1 Supporter card during your turn (before your attack).';
+    'Put a Pokémon from your hand face down in front of you and tell your opponent the name of an attack it has. Your opponent guesses the name of that Pokémon, and then you reveal it. If your opponent guessed right, they draw 4 cards. If they guessed wrong, you draw 4 cards. Return the Pokémon to your hand.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

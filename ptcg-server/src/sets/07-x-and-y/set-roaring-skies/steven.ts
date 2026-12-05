@@ -2,8 +2,22 @@ import { EnergyType, SuperType, TrainerType } from '../../../game/store/card/car
 import { EnergyCard } from '../../../game/store/card/energy-card';
 import { Effect } from '../../../game/store/effects/effect';
 import { TrainerEffect } from '../../../game/store/effects/play-card-effects';
-import { State, StoreLike, TrainerCard, GameError, GameMessage, Player, StateUtils, Card, ChooseCardsPrompt } from '../../../game';
-import { MOVE_CARDS, SHOW_CARDS_TO_PLAYER, SHUFFLE_DECK } from '../../../game/store/prefabs/prefabs';
+import {
+  State,
+  StoreLike,
+  TrainerCard,
+  GameError,
+  GameMessage,
+  Player,
+  StateUtils,
+  Card,
+  ChooseCardsPrompt,
+} from '../../../game';
+import {
+  MOVE_CARDS,
+  SHOW_CARDS_TO_PLAYER,
+  SHUFFLE_DECK,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 function* playCard(
@@ -81,7 +95,7 @@ export class Steven extends TrainerCard {
   public name: string = 'Steven';
   public fullName: string = 'Steven ROS';
   public text: string =
-    'Search your deck for a Supporter card and a basic Energy card, reveal them, and put them into your hand. Shuffle your deck afterward. You may play only 1 Supporter card during your turn (before your attack).';
+    'Search your deck for a Supporter card and a basic Energy card, reveal them, and put them into your hand. Shuffle your deck afterward.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

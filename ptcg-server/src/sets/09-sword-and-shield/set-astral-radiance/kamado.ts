@@ -15,7 +15,7 @@ export class Kamado extends TrainerCard {
   public name: string = 'Kamado';
   public fullName: string = 'Kamado ASR 149';
   public text: string =
-    "Choose a card in your hand, and discard the other cards. If you do, draw 4 cards. (If you have no other cards in your hand, you can't use this card.) You may play only 1 Supporter card during your turn.";
+    "Choose a card in your hand, and discard the other cards. If you do, draw 4 cards. (If you have no other cards in your hand, you can't use this card.)";
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -69,7 +69,10 @@ export class Kamado extends TrainerCard {
           // Discard all other cards from hand
           const cardsToDiscard = player.hand.cards.filter((c) => c !== keptCard);
           cardsToDiscard.forEach((card) => {
-            MOVE_CARDS(store, state, player.hand, player.discard, { cards: [card], sourceCard: this });
+            MOVE_CARDS(store, state, player.hand, player.discard, {
+              cards: [card],
+              sourceCard: this,
+            });
           });
 
           // Draw 4 cards

@@ -2,7 +2,11 @@ import { Card, ChooseCardsPrompt, GameError, GameMessage, State, StoreLike } fro
 import { TrainerType } from '../../../game/store/card/card-types';
 import { TrainerCard } from '../../../game/store/card/trainer-card';
 import { Effect } from '../../../game/store/effects/effect';
-import { CONFIRMATION_PROMPT, DRAW_CARDS_UNTIL_CARDS_IN_HAND, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
+import {
+  CONFIRMATION_PROMPT,
+  DRAW_CARDS_UNTIL_CARDS_IN_HAND,
+  MOVE_CARDS,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 export class VolknersPhilosophy extends TrainerCard {
@@ -10,9 +14,10 @@ export class VolknersPhilosophy extends TrainerCard {
   public set: string = 'RR';
   public cardImage: string = 'assets/cardback.png';
   public setNumber: string = '98';
-  public name: string = 'Volkner\'s Philosophy';
-  public fullName: string = 'Volkner\'s Philosophy RR';
-  public text: string = 'You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. You may discard a card from your hand. Then, draw cards until you have 6 cards in your hand. (If you can\'t draw any cards, you can\'t play this card.)';
+  public name: string = "Volkner's Philosophy";
+  public fullName: string = "Volkner's Philosophy RR";
+  public text: string =
+    "You may discard a card from your hand. Then, draw cards until you have 6 cards in your hand. (If you can't draw any cards, you can't play this card.)";
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (WAS_TRAINER_USED(effect, this)) {
@@ -26,7 +31,10 @@ export class VolknersPhilosophy extends TrainerCard {
         throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       effect.preventDefault = true;
 
       const drawUntilSix = () => {
@@ -38,26 +46,36 @@ export class VolknersPhilosophy extends TrainerCard {
         return state;
       }
 
-      return CONFIRMATION_PROMPT(store, state, player, result => {
-        if (!result) {
-          drawUntilSix();
-          return;
-        }
-
-        store.prompt(state, new ChooseCardsPrompt(
-          player,
-          GameMessage.CHOOSE_CARD_TO_DISCARD,
-          player.hand,
-          {},
-          { min: 1, max: 1, allowCancel: false }
-        ), selected => {
-          const cards: Card[] = selected || [];
-          if (cards.length > 0) {
-            MOVE_CARDS(store, state, player.hand, player.discard, { cards, sourceCard: this });
+      return CONFIRMATION_PROMPT(
+        store,
+        state,
+        player,
+        (result) => {
+          if (!result) {
+            drawUntilSix();
+            return;
           }
-          drawUntilSix();
-        });
-      }, GameMessage.WANT_TO_DISCARD_CARDS);
+
+          store.prompt(
+            state,
+            new ChooseCardsPrompt(
+              player,
+              GameMessage.CHOOSE_CARD_TO_DISCARD,
+              player.hand,
+              {},
+              { min: 1, max: 1, allowCancel: false },
+            ),
+            (selected) => {
+              const cards: Card[] = selected || [];
+              if (cards.length > 0) {
+                MOVE_CARDS(store, state, player.hand, player.discard, { cards, sourceCard: this });
+              }
+              drawUntilSix();
+            },
+          );
+        },
+        GameMessage.WANT_TO_DISCARD_CARDS,
+      );
     }
 
     return state;

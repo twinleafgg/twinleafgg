@@ -1,7 +1,17 @@
 import { TrainerType } from '../../../game/store/card/card-types';
 import { Effect } from '../../../game/store/effects/effect';
 import { HealEffect } from '../../../game/store/effects/game-effects';
-import { State, StoreLike, TrainerCard, GameError, GameMessage, Player, ChoosePokemonPrompt, PlayerType, SlotType } from '../../../game';
+import {
+  State,
+  StoreLike,
+  TrainerCard,
+  GameError,
+  GameMessage,
+  Player,
+  ChoosePokemonPrompt,
+  PlayerType,
+  SlotType,
+} from '../../../game';
 import { MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
@@ -13,7 +23,7 @@ export class Olympia extends TrainerCard {
   public name: string = 'Olympia';
   public fullName: string = 'Olympia GEN';
   public text: string =
-    'Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, heal 30 damage from the Pokémon you moved to your Bench. You may play only 1 Supporter card during your turn (before your attack).';
+    'Switch your Active Pokémon with 1 of your Benched Pokémon. If you do, heal 30 damage from the Pokémon you moved to your Bench.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

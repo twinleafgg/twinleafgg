@@ -25,7 +25,7 @@ export class Siebold extends TrainerCard {
   public name: string = 'Siebold';
   public fullName: string = 'Siebold CRE';
   public text: string =
-    'Choose up to 2 of your Rapid Strike Pokémon and heal 60 damage from each of them. You may play only 1 Supporter card during your turn.';
+    'Choose up to 2 of your Rapid Strike Pokémon and heal 60 damage from each of them.';
   protected _tags = [CardTag.RAPID_STRIKE];
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {

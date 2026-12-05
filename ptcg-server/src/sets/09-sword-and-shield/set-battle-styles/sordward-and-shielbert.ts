@@ -65,7 +65,10 @@ function* playCard(
 
   if (opponentAllows) {
     // Opponent says yes: put the trainer card into player's hand
-    MOVE_CARDS(store, state, player.discard, player.hand, { cards: [selectedCard], sourceCard: self });
+    MOVE_CARDS(store, state, player.discard, player.hand, {
+      cards: [selectedCard],
+      sourceCard: self,
+    });
   } else {
     // Opponent says no: draw 3 cards instead
     DRAW_CARDS(store, state, player, 3);
@@ -82,7 +85,7 @@ export class SordwardAndShielbert extends TrainerCard {
   public name: string = 'Sordward & Shielbert';
   public fullName: string = 'Sordward & Shielbert BST';
   public text: string =
-    'Choose a Trainer card from your discard pile. Then, ask your opponent if you may put it into your hand. If yes, put that card into your hand. If no, draw 3 cards. You may play only 1 Supporter card during your turn.';
+    'Choose a Trainer card from your discard pile. Then, ask your opponent if you may put it into your hand. If yes, put that card into your hand. If no, draw 3 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -94,7 +97,10 @@ export class SordwardAndShielbert extends TrainerCard {
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (WAS_TRAINER_USED(effect, this)) {
       const player = effect.player;
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       effect.preventDefault = true;
       const generator = playCard(() => generator.next(), store, state, effect, this);
       return generator.next().value;

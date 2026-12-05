@@ -14,7 +14,7 @@ export class Doctor extends TrainerCard {
   public name: string = 'Doctor';
   public fullName: string = 'Doctor CRE';
   public text: string =
-    "Draw 2 cards. If your opponent's Active Pokémon is a Pokémon VMAX, draw 2 more cards. You may play only 1 Supporter card during your turn.";
+    "Draw 2 cards. If your opponent's Active Pokémon is a Pokémon VMAX, draw 2 more cards.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

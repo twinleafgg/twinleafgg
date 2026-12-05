@@ -12,8 +12,7 @@ export class LeagueStaff extends TrainerCard {
   public setNumber: string = '153';
   public name: string = 'League Staff';
   public fullName: string = 'League Staff VIV';
-  public text: string =
-    'Draw 2 cards. If Wyndon Stadium is in play, draw 2 more cards. You may play only 1 Supporter card during your turn.';
+  public text: string = 'Draw 2 cards. If Wyndon Stadium is in play, draw 2 more cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

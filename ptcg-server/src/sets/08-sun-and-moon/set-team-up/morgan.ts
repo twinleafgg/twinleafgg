@@ -23,7 +23,7 @@ export class Morgan extends TrainerCard {
   public name: string = 'Morgan';
   public fullName: string = 'Morgan TEU';
   public text: string =
-    'You can play this card only if you discard Dana, Evelyn, and Nita from your hand. Look at the top 12 cards of your deck and attach any number of Energy cards you find there to your Pokémon in any way you like. Shuffle the other cards back into your deck. You may play only 1 Supporter card during your turn (before your attack).';
+    'You can play this card only if you discard Dana, Evelyn, and Nita from your hand. Look at the top 12 cards of your deck and attach any number of Energy cards you find there to your Pokémon in any way you like. Shuffle the other cards back into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

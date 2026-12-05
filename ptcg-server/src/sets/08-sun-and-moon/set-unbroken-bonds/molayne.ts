@@ -1,16 +1,30 @@
 import { TrainerCard } from '../../../game/store/card/trainer-card';
 import { CardType, EnergyType, SuperType, TrainerType } from '../../../game/store/card/card-types';
-import { StoreLike, State, Player, GameError, GameMessage, StateUtils, EnergyCard } from '../../../game';
+import {
+  StoreLike,
+  State,
+  Player,
+  GameError,
+  GameMessage,
+  StateUtils,
+  EnergyCard,
+} from '../../../game';
 import { Effect } from '../../../game/store/effects/effect';
 import { TrainerEffect } from '../../../game/store/effects/play-card-effects';
 import { ChooseCardsPrompt } from '../../../game/store/prompts/choose-cards-prompt';
 import { Card } from '../../../game/store/card/card';
-import { SHUFFLE_DECK, MOVE_CARDS, SHOW_CARDS_TO_PLAYER } from '../../../game/store/prefabs/prefabs';
+import {
+  SHUFFLE_DECK,
+  MOVE_CARDS,
+  SHOW_CARDS_TO_PLAYER,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 function isBasicMetalEnergy(c: Card): boolean {
   return (
-    c instanceof EnergyCard && c.energyType === EnergyType.BASIC && c.provides.includes(CardType.METAL)
+    c instanceof EnergyCard &&
+    c.energyType === EnergyType.BASIC &&
+    c.provides.includes(CardType.METAL)
   );
 }
 
@@ -71,7 +85,10 @@ function* playCard(
     },
   );
 
-  MOVE_CARDS(store, state, player.hand, player.discard, { cards: discardedCards, sourceCard: self });
+  MOVE_CARDS(store, state, player.hand, player.discard, {
+    cards: discardedCards,
+    sourceCard: self,
+  });
 
   // Step 2: Choose a Trainer card from discard pile to shuffle into deck
   let chosenCards: Card[] = [];
@@ -106,7 +123,7 @@ export class Molayne extends TrainerCard {
   public name: string = 'Molayne';
   public fullName: string = 'Molayne UNB';
   public text: string =
-    'You can play this card only if you discard 2 [M] Energy cards from your hand. Shuffle a Trainer card from your discard pile into your deck. You may play only 1 Supporter card during your turn (before your attack).';
+    'You can play this card only if you discard 2 [M] Energy cards from your hand. Shuffle a Trainer card from your discard pile into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

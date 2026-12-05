@@ -11,8 +11,7 @@ export class Channeler extends TrainerCard {
   public setNumber: string = '190';
   public name: string = 'Channeler';
   public fullName: string = 'Channeler UNM';
-  public text: string =
-    'Remove all effects of attacks on you and each of your Pokémon. You may play only 1 Supporter card during your turn (before your attack).';
+  public text: string = 'Remove all effects of attacks on you and each of your Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

@@ -27,7 +27,7 @@ export class NsResolve extends TrainerCard {
   public name: string = "N's Resolve";
   public fullName: string = "N's Resolve CEC";
   public text: string =
-    'Discard the top 6 cards of your deck. If any of those cards are basic Energy cards, attach them to 1 of your Benched Dragon Pokémon. You may play only 1 Supporter card during your turn (before your attack).';
+    'Discard the top 6 cards of your deck. If any of those cards are basic Energy cards, attach them to 1 of your Benched Dragon Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

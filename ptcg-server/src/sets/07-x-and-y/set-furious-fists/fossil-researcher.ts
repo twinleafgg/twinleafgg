@@ -1,11 +1,4 @@
-import {
-  ChooseCardsPrompt,
-  GameError,
-  GameMessage,
-  Player,
-  State,
-  StoreLike,
-} from '../../../game';
+import { ChooseCardsPrompt, GameError, GameMessage, Player, State, StoreLike } from '../../../game';
 import { TrainerType } from '../../../game/store/card/card-types';
 import { PokemonCard } from '../../../game/store/card/pokemon-card';
 import { TrainerCard } from '../../../game/store/card/trainer-card';
@@ -22,7 +15,7 @@ export class FossilResearcher extends TrainerCard {
   public name: string = 'Fossil Researcher';
   public fullName: string = 'Fossil Researcher FFI';
   public text: string =
-    'Search your deck for up to 2 in any combination of Amaura or Tyrunt and put them onto your bench. Shuffle your deck afterward. You may play only 1 Supporter card during your turn (before your attack).';
+    'Search your deck for up to 2 in any combination of Amaura or Tyrunt and put them onto your bench. Shuffle your deck afterward.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

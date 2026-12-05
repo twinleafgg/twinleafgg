@@ -49,7 +49,10 @@ function* playCard(
     throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
   }
 
-  MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: self });
+  MOVE_CARDS(store, state, player.hand, player.supporter, {
+    cards: [effect.trainerCard],
+    sourceCard: self,
+  });
   effect.preventDefault = true;
 
   // Player chooses which of opponent's Pokemon to take energy from
@@ -104,8 +107,7 @@ export class TeamYellGrunt extends TrainerCard {
   public setNumber: string = '184';
   public name: string = 'Team Yell Grunt';
   public fullName: string = 'Team Yell Grunt SSH';
-  public text: string =
-    "Put an Energy attached to 1 of your opponent's Pokémon into their hand. You may play only 1 Supporter card during your turn.";
+  public text: string = "Put an Energy attached to 1 of your opponent's Pokémon into their hand.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

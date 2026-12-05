@@ -24,7 +24,7 @@ export class ProfessorLaventon extends TrainerCard {
   public name: string = 'Professor Laventon';
   public fullName: string = 'Professor Laventon SIT 162';
   public text: string =
-    'Put up to 3 Pokémon that have "Hisuian" in their names from your discard pile into your hand. You may play only 1 Supporter card during your turn.';
+    'Put up to 3 Pokémon that have "Hisuian" in their names from your discard pile into your hand.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

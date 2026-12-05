@@ -11,8 +11,7 @@ export class Looker extends TrainerCard {
   public setNumber: string = '126';
   public name: string = 'Looker';
   public fullName: string = 'Looker UPR';
-  public text: string =
-    'Draw 3 cards from the bottom of your deck. You may play only 1 Supporter card during your turn (before your attack).';
+  public text: string = 'Draw 3 cards from the bottom of your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -27,7 +26,10 @@ export class Looker extends TrainerCard {
 
       const bottomCards = GET_CARDS_ON_BOTTOM_OF_DECK(player, 3);
       if (bottomCards.length > 0) {
-        MOVE_CARDS(store, state, player.deck, player.hand, { cards: bottomCards, sourceCard: this });
+        MOVE_CARDS(store, state, player.deck, player.hand, {
+          cards: bottomCards,
+          sourceCard: this,
+        });
       }
     }
 

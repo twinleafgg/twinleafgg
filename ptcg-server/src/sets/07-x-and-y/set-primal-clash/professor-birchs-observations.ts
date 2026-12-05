@@ -1,7 +1,11 @@
 import { TrainerType } from '../../../game/store/card/card-types';
 import { Effect } from '../../../game/store/effects/effect';
 import { State, StoreLike, TrainerCard, Player } from '../../../game';
-import { COIN_FLIP_PROMPT, DRAW_CARDS, SHUFFLE_HAND_INTO_DECK_THEN_DRAW } from '../../../game/store/prefabs/prefabs';
+import {
+  COIN_FLIP_PROMPT,
+  DRAW_CARDS,
+  SHUFFLE_HAND_INTO_DECK_THEN_DRAW,
+} from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 export class ProfessorBirchsObservations extends TrainerCard {
@@ -12,7 +16,7 @@ export class ProfessorBirchsObservations extends TrainerCard {
   public name: string = "Professor Birch's Observations";
   public fullName: string = "Professor Birch's Observations PRC";
   public text: string =
-    'Shuffle your hand into your deck and flip a coin. If heads, draw 7 cards. If tails, draw 4 cards. You may play only 1 Supporter card during your turn (before your attack).';
+    'Shuffle your hand into your deck and flip a coin. If heads, draw 7 cards. If tails, draw 4 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     return player.supporterTurn === 0;

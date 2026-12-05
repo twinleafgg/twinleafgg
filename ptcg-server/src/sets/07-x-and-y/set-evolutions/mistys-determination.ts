@@ -85,7 +85,7 @@ export class MistysDetermination extends TrainerCard {
   public name: string = "Misty's Determination";
   public fullName: string = "Misty's Determination EVO";
   public text: string =
-    'Discard a card from your hand. If you do, look at the top 8 cards of your deck and put 1 of them into your hand. Shuffle the other cards back into your deck. You may play only 1 Supporter card during your turn (before your attack).';
+    'Discard a card from your hand. If you do, look at the top 8 cards of your deck and put 1 of them into your hand. Shuffle the other cards back into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

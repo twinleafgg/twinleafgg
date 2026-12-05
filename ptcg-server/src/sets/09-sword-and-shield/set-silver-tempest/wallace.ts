@@ -13,7 +13,7 @@ export class Wallace extends TrainerCard {
   public name: string = 'Wallace';
   public fullName: string = 'Wallace SIT 166';
   public text: string =
-    'Draw 3 cards. Your opponent may draw a card. If they do, draw 1 more card. You may play only 1 Supporter card during your turn.';
+    'Draw 3 cards. Your opponent may draw a card. If they do, draw 1 more card.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

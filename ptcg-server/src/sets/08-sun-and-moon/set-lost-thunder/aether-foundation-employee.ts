@@ -20,7 +20,7 @@ export class AetherFoundationEmployee extends TrainerCard {
   public name: string = 'Aether Foundation Employee';
   public fullName: string = 'Aether Foundation Employee LOT';
   public text: string =
-    'Put 3 Pok\u00e9mon that have "Alolan" in their names from your discard pile into your hand. You may play only 1 Supporter card during your turn (before your attack).';
+    'Put 3 Pok\u00e9mon that have "Alolan" in their names from your discard pile into your hand.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

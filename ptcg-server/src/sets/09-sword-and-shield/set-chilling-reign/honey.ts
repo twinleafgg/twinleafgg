@@ -13,8 +13,7 @@ export class Honey extends TrainerCard {
   public setNumber: string = '142';
   public name: string = 'Honey';
   public fullName: string = 'Honey CRE';
-  public text: string =
-    "Draw a card for each of your opponent's Benched Pokémon V. You may play only 1 Supporter card during your turn.";
+  public text: string = "Draw a card for each of your opponent's Benched Pokémon V.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

@@ -16,7 +16,7 @@ export class UltraForestKartenvoy extends TrainerCard {
   public name: string = 'Ultra Forest Kartenvoy';
   public fullName: string = 'Ultra Forest Kartenvoy UNB';
   public text: string =
-    "During this turn, damage from your Ultra Beasts' attacks isn't affected by any effects on your opponent's Active Pokémon. You may play only 1 Supporter card during your turn (before your attack).";
+    "During this turn, damage from your Ultra Beasts' attacks isn't affected by any effects on your opponent's Active Pokémon.";
   public readonly KARTENVOY_MARKER = 'ULTRA_FOREST_KARTENVOY_MARKER';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {

@@ -1,7 +1,16 @@
 import { TrainerType } from '../../../game/store/card/card-types';
 import { Effect } from '../../../game/store/effects/effect';
 import { HealEffect } from '../../../game/store/effects/game-effects';
-import { State, StoreLike, TrainerCard, GameMessage, Player, PlayerType, SlotType, ChoosePokemonPrompt } from '../../../game';
+import {
+  State,
+  StoreLike,
+  TrainerCard,
+  GameMessage,
+  Player,
+  PlayerType,
+  SlotType,
+  ChoosePokemonPrompt,
+} from '../../../game';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
 export class PokemonCenterLady extends TrainerCard {
@@ -11,8 +20,7 @@ export class PokemonCenterLady extends TrainerCard {
   public setNumber: string = '93';
   public name: string = 'Pokémon Center Lady';
   public fullName: string = 'Pokémon Center Lady FLF';
-  public text: string =
-    'Heal 60 damage and remove all Special Conditions from 1 of your Pokémon. You may play only 1 Supporter card during your turn (before your attack).';
+  public text: string = 'Heal 60 damage and remove all Special Conditions from 1 of your Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     return player.supporterTurn === 0;

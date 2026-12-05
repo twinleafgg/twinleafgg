@@ -1,6 +1,16 @@
 import { TrainerCard } from '../../../game/store/card/trainer-card';
 import { TrainerType } from '../../../game/store/card/card-types';
-import { StoreLike, State, Player, GameMessage, ChoosePokemonPrompt, PlayerType, SlotType, GameError, CardTarget } from '../../../game';
+import {
+  StoreLike,
+  State,
+  Player,
+  GameMessage,
+  ChoosePokemonPrompt,
+  PlayerType,
+  SlotType,
+  GameError,
+  CardTarget,
+} from '../../../game';
 import { Effect } from '../../../game/store/effects/effect';
 import { MOVE_POKEMON_OFF_BOARD } from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
@@ -13,7 +23,7 @@ export class GiovannisExile extends TrainerCard {
   public name: string = "Giovanni's Exile";
   public fullName: string = "Giovanni's Exile UNB";
   public text: string =
-    'Discard up to 2 of your Benched Pokémon that have no damage counters on them and all cards attached to them. You may play only 1 Supporter card during your turn (before your attack).';
+    'Discard up to 2 of your Benched Pokémon that have no damage counters on them and all cards attached to them.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

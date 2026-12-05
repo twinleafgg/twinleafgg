@@ -13,8 +13,7 @@ export class Zisu extends TrainerCard {
   public setNumber: string = '159';
   public name: string = 'Zisu';
   public fullName: string = 'Zisu ASR 159';
-  public text: string =
-    'Draw cards until you have 1 more card in your hand than your opponent. You may play only 1 Supporter card during your turn.';
+  public text: string = 'Draw cards until you have 1 more card in your hand than your opponent.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

@@ -12,8 +12,7 @@ export class Tierno extends TrainerCard {
   public setNumber: string = '107';
   public name: string = 'Tierno';
   public fullName: string = 'Tierno PHF';
-  public text: string =
-    'Draw 3 cards. You may play only 1 Supporter card during your turn (before your attack).';
+  public text: string = 'Draw 3 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

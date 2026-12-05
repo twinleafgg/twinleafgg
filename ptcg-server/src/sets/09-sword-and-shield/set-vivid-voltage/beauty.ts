@@ -13,7 +13,7 @@ export class Beauty extends TrainerCard {
   public name: string = 'Beauty';
   public fullName: string = 'Beauty VIV';
   public text: string =
-    'If you go first, you may play this card during your first turn. Draw 2 cards. You may play only 1 Supporter card during your turn.';
+    'If you go first, you may play this card during your first turn. Draw 2 cards.';
   public firstTurn = true;
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {

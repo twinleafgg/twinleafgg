@@ -14,7 +14,7 @@ export class Kabu extends TrainerCard {
   public name: string = 'Kabu';
   public fullName: string = 'Kabu DAA';
   public text: string =
-    'Shuffle your hand into your deck. Then, draw 4 cards. If your Active Pokémon is your only Pokémon in play, draw 8 cards instead. You may play only 1 Supporter card during your turn.';
+    'Shuffle your hand into your deck. Then, draw 4 cards. If your Active Pokémon is your only Pokémon in play, draw 8 cards instead.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

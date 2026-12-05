@@ -16,7 +16,7 @@ export class PokeKid extends TrainerCard {
   public name: string = 'Poké Kid';
   public fullName: string = 'Poké Kid SSH';
   public text: string =
-    'Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck. You may play only 1 Supporter card during your turn.';
+    'Search your deck for a Pokémon, reveal it, and put it into your hand. Then, shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

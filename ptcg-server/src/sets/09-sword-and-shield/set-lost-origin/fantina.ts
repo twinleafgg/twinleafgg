@@ -24,7 +24,7 @@ export class Fantina extends TrainerCard {
   public name: string = 'Fantina';
   public fullName: string = 'Fantina LOR 157';
   public text: string =
-    "You can use this card only if you have 10 or more cards in the Lost Zone. During your opponent's next turn, all of your Pokémon take 120 less damage from attacks from your opponent's Pokémon V (after applying Weakness and Resistance). (This includes Pokémon that come into play during that turn.) You may play only 1 Supporter card during your turn.";
+    "You can use this card only if you have 10 or more cards in the Lost Zone. During your opponent's next turn, all of your Pokémon take 120 less damage from attacks from your opponent's Pokémon V (after applying Weakness and Resistance). (This includes Pokémon that come into play during that turn.)";
   public readonly FANTINA_MARKER = 'FANTINA_LOR_MARKER';
   public readonly CLEAR_FANTINA_MARKER = 'FANTINA_LOR_CLEAR_MARKER';
 
@@ -51,7 +51,10 @@ export class Fantina extends TrainerCard {
         throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
 
       // Mark the player's side to take 120 less damage from V Pokemon during opponent's next turn
       player.marker.addMarker(this.FANTINA_MARKER, this);

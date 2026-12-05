@@ -13,7 +13,7 @@ export class Iscan extends TrainerCard {
   public name: string = 'Iscan';
   public fullName: string = 'Iscan LOR 158';
   public text: string =
-    'Draw 2 cards. If your Active Pokémon has "Hisuian" in its name, draw 2 more cards. You may play only 1 Supporter card during your turn.';
+    'Draw 2 cards. If your Active Pokémon has "Hisuian" in its name, draw 2 more cards.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -30,7 +30,10 @@ export class Iscan extends TrainerCard {
         throw new GameError(GameMessage.SUPPORTER_ALREADY_PLAYED);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
 
       // Draw 2 cards
       DRAW_CARDS(store, state, player, 2);

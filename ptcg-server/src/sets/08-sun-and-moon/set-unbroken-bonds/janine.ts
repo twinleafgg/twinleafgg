@@ -19,7 +19,10 @@ function* playCard(
 
   // Move to supporter zone, prevent default discard
   effect.preventDefault = true;
-  MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: self });
+  MOVE_CARDS(store, state, player.hand, player.supporter, {
+    cards: [effect.trainerCard],
+    sourceCard: self,
+  });
 
   // Look at the top 4 cards
   const topCards = new CardList();
@@ -62,7 +65,7 @@ export class Janine extends TrainerCard {
   public name: string = 'Janine';
   public fullName: string = 'Janine UNB';
   public text: string =
-    'Look at the top 4 cards of your deck and put 2 of them into your hand. Shuffle the other cards back into your deck. You may play only 1 Supporter card during your turn (before your attack).';
+    'Look at the top 4 cards of your deck and put 2 of them into your hand. Shuffle the other cards back into your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

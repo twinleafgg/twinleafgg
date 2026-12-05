@@ -12,7 +12,7 @@ export class Whitney extends TrainerCard {
   public name: string = 'Whitney';
   public fullName: string = 'Whitney LOT';
   public text: string =
-    'Draw a card. Then, draw 2 cards for each other Whitney in your discard pile. You may play only 1 Supporter card during your turn (before your attack).';
+    'Draw a card. Then, draw 2 cards for each other Whitney in your discard pile.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

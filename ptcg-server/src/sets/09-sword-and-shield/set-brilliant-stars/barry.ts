@@ -13,7 +13,7 @@ export class Barry extends TrainerCard {
   public setNumber: string = '130';
   public name: string = 'Barry';
   public fullName: string = 'Barry BRS 130';
-  public text: string = 'Draw 3 cards. You may play only 1 Supporter card during your turn.';
+  public text: string = 'Draw 3 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

@@ -1,6 +1,15 @@
 import { TrainerType } from '../../../game/store/card/card-types';
 import { Effect } from '../../../game/store/effects/effect';
-import { State, StoreLike, TrainerCard, GameMessage, Player, Card, ChooseCardsPrompt, StateUtils } from '../../../game';
+import {
+  State,
+  StoreLike,
+  TrainerCard,
+  GameMessage,
+  Player,
+  Card,
+  ChooseCardsPrompt,
+  StateUtils,
+} from '../../../game';
 import { DRAW_CARDS, MOVE_CARDS, SHOW_CARDS_TO_PLAYER } from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
@@ -12,7 +21,7 @@ export class PsychicsThirdEye extends TrainerCard {
   public name: string = "Psychic's Third Eye";
   public fullName: string = "Psychic's Third Eye BKP";
   public text: string =
-    'Your opponent reveals his or her hand. Discard as many cards as you like from your hand. Then, draw that many cards. You may play only 1 Supporter card during your turn (before your attack).';
+    'Your opponent reveals his or her hand. Discard as many cards as you like from your hand. Then, draw that many cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     return player.supporterTurn === 0;

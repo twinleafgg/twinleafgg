@@ -14,7 +14,7 @@ export class Lana extends TrainerCard {
   public name: string = 'Lana';
   public fullName: string = 'Lana BUS';
   public text: string =
-    'Heal 50 damage from each of your Pokémon that has any [W] Energy attached to it. You may play only 1 Supporter card during your turn (before your attack).';
+    'Heal 50 damage from each of your Pokémon that has any [W] Energy attached to it.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

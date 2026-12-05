@@ -18,7 +18,8 @@ export class ProfessorRowan extends TrainerCard {
   public setNumber: string = '112';
   public name: string = 'Professor Rowan';
   public fullName: string = 'Professor Rowan DP';
-  public text: string = 'You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Choose 1 card in your hand and shuffle the rest of your cards into your deck. Then, draw 4 cards. (If this is the only card in your hand, you can\'t play this card.)';
+  public text: string =
+    "Choose 1 card in your hand and shuffle the rest of your cards into your deck. Then, draw 4 cards. (If this is the only card in your hand, you can't play this card.)";
 
   public reduceEffect(store: StoreLike, state: State, effect: Effect): State {
     if (WAS_TRAINER_USED(effect, this)) {
@@ -30,24 +31,31 @@ export class ProfessorRowan extends TrainerCard {
         throw new GameError(GameMessage.CANNOT_PLAY_THIS_CARD);
       }
 
-      MOVE_CARDS(store, state, player.hand, player.supporter, { cards: [effect.trainerCard], sourceCard: this });
+      MOVE_CARDS(store, state, player.hand, player.supporter, {
+        cards: [effect.trainerCard],
+        sourceCard: this,
+      });
       effect.preventDefault = true;
 
-      return store.prompt(state, new ChooseCardsPrompt(
-        player,
-        GameMessage.CHOOSE_CARD_TO_HAND,
-        player.hand,
-        {},
-        { min: 1, max: 1, allowCancel: false }
-      ), selected => {
-        const kept = selected || [];
-        const cards = player.hand.cards.filter(c => !kept.includes(c));
-        if (cards.length > 0) {
-          MOVE_CARDS(store, state, player.hand, player.deck, { cards, sourceCard: this });
-        }
-        SHUFFLE_DECK(store, state, player);
-        DRAW_CARDS(store, state, player, 4);
-      });
+      return store.prompt(
+        state,
+        new ChooseCardsPrompt(
+          player,
+          GameMessage.CHOOSE_CARD_TO_HAND,
+          player.hand,
+          {},
+          { min: 1, max: 1, allowCancel: false },
+        ),
+        (selected) => {
+          const kept = selected || [];
+          const cards = player.hand.cards.filter((c) => !kept.includes(c));
+          if (cards.length > 0) {
+            MOVE_CARDS(store, state, player.hand, player.deck, { cards, sourceCard: this });
+          }
+          SHUFFLE_DECK(store, state, player);
+          DRAW_CARDS(store, state, player, 4);
+        },
+      );
     }
 
     return state;

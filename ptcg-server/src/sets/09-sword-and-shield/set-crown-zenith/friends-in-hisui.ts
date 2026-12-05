@@ -13,7 +13,7 @@ export class FriendsInHisui extends TrainerCard {
   public setNumber: string = '130';
   public name: string = 'Friends in Hisui';
   public fullName: string = 'Friends in Hisui CRZ 130';
-  public text: string = 'Draw 3 cards. You may play only 1 Supporter card during your turn.';
+  public text: string = 'Draw 3 cards.';
 
   public canPlay(_store: StoreLike, _state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

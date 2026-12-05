@@ -12,7 +12,7 @@ export class Kahili extends TrainerCard {
   public name: string = 'Kahili';
   public fullName: string = 'Kahili LOT';
   public text: string =
-    "Draw 2 cards. Then, flip a coin. If heads, if you played this Kahili from your hand, put this card into your hand instead of the discard pile. If you have no cards in your deck, you can't play this card. You may play only 1 Supporter card during your turn (before your attack).";
+    "Draw 2 cards. Then, flip a coin. If heads, if you played this Kahili from your hand, put this card into your hand instead of the discard pile. If you have no cards in your deck, you can't play this card.";
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

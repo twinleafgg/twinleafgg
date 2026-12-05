@@ -1,7 +1,14 @@
 import { TrainerCard } from '../../../game/store/card/trainer-card';
 import { TrainerType, EnergyType } from '../../../game/store/card/card-types';
 import { EnergyCard } from '../../../game/store/card/energy-card';
-import { StoreLike, State, StateUtils, ChooseCardsPrompt, GameMessage, Player } from '../../../game';
+import {
+  StoreLike,
+  State,
+  StateUtils,
+  ChooseCardsPrompt,
+  GameMessage,
+  Player,
+} from '../../../game';
 import { Effect } from '../../../game/store/effects/effect';
 import { MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
@@ -15,7 +22,7 @@ export class Sidney extends TrainerCard {
   public name: string = 'Sidney';
   public fullName: string = 'Sidney FST 241';
   public text: string =
-    'Your opponent reveals their hand. Discard up to 2 in any combination of Pokémon Tool cards, Special Energy cards, and Stadium cards from it. You may play only 1 Supporter card during your turn.';
+    'Your opponent reveals their hand. Discard up to 2 in any combination of Pokémon Tool cards, Special Energy cards, and Stadium cards from it.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

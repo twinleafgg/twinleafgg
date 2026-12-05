@@ -25,7 +25,7 @@ export class BrocksTraining extends TrainerCard {
   public name: string = "Brock's Training";
   public fullName: string = "Brock's Training HIF";
   public text: string =
-    'Attach an Energy card from your hand to 1 of your Geodude, Graveler, Golem, Onix-GX, Cubone, Rhyhorn, Rhydon, or Sudowoodo. You may play only 1 Supporter card during your turn (before your attack).';
+    'Attach an Energy card from your hand to 1 of your Geodude, Graveler, Golem, Onix-GX, Cubone, Rhyhorn, Rhydon, or Sudowoodo.';
 
   private readonly VALID_POKEMON_NAMES = [
     'Geodude',

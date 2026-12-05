@@ -85,12 +85,17 @@ function* playCard(
   if (attached.length > 0) {
     for (const transfer of attached) {
       const target = StateUtils.getTarget(state, player, transfer.to);
-      MOVE_CARDS(store, state, player.discard, target, { cards: [transfer.card], sourceCard: self });
+      MOVE_CARDS(store, state, player.discard, target, {
+        cards: [transfer.card],
+        sourceCard: self,
+      });
     }
 
     // Discard entire hand
     const handCards = player.hand.cards.slice();
-    handCards.forEach((c) => MOVE_CARDS(store, state, player.hand, player.discard, { cards: [c], sourceCard: self }));
+    handCards.forEach((c) =>
+      MOVE_CARDS(store, state, player.hand, player.discard, { cards: [c], sourceCard: self }),
+    );
   }
 
   MOVE_CARDS(store, state, player.supporter, player.discard, { cards: [self], sourceCard: self });
@@ -106,7 +111,7 @@ export class Rose extends TrainerCard {
   public name: string = 'Rose';
   public fullName: string = 'Rose DAA';
   public text: string =
-    'Attach up to 2 basic Energy cards from your discard pile to 1 of your Pokémon VMAX. If you attached any Energy cards in this way, discard your hand. You may play only 1 Supporter card during your turn.';
+    'Attach up to 2 basic Energy cards from your discard pile to 1 of your Pokémon VMAX. If you attached any Energy cards in this way, discard your hand.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

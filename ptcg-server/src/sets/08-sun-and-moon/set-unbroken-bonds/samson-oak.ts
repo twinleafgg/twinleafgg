@@ -14,7 +14,7 @@ export class SamsonOak extends TrainerCard {
   public name: string = 'Samson Oak';
   public fullName: string = 'Samson Oak UNB';
   public text: string =
-    'Draw 2 cards. If both Active Pokémon are the same type, draw 2 more cards. You may play only 1 Supporter card during your turn (before your attack).';
+    'Draw 2 cards. If both Active Pokémon are the same type, draw 2 more cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
@@ -41,7 +41,9 @@ export class SamsonOak extends TrainerCard {
       const checkOpponentType = new CheckPokemonTypeEffect(opponent.active);
       store.reduceEffect(state, checkOpponentType);
 
-      const sameType = checkPlayerType.cardTypes.some((t) => checkOpponentType.cardTypes.includes(t));
+      const sameType = checkPlayerType.cardTypes.some((t) =>
+        checkOpponentType.cardTypes.includes(t),
+      );
       if (sameType) {
         DRAW_CARDS(store, state, player, 2);
       }

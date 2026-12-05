@@ -17,7 +17,7 @@ export class Opal extends TrainerCard {
   public name: string = 'Opal';
   public fullName: string = 'Opal VIV';
   public text: string =
-    'Flip 2 coins. Search your deck for a number of cards up to the number of heads, put them into your hand, and shuffle your deck. You may play only 1 Supporter card during your turn.';
+    'Flip 2 coins. Search your deck for a number of cards up to the number of heads, put them into your hand, and shuffle your deck.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

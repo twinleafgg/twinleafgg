@@ -1,6 +1,16 @@
 import { TrainerType, CardType, SuperType } from '../../../game/store/card/card-types';
 import { Effect } from '../../../game/store/effects/effect';
-import { State, StoreLike, TrainerCard, GameError, GameMessage, Player, PokemonCard, ChooseCardsPrompt, pokemonHasCardType } from '../../../game';
+import {
+  State,
+  StoreLike,
+  TrainerCard,
+  GameError,
+  GameMessage,
+  Player,
+  PokemonCard,
+  ChooseCardsPrompt,
+  pokemonHasCardType,
+} from '../../../game';
 import { DRAW_CARDS, MOVE_CARDS } from '../../../game/store/prefabs/prefabs';
 import { WAS_TRAINER_USED } from '../../../game/store/prefabs/trainer-prefabs';
 
@@ -12,7 +22,7 @@ export class ArchiesAceInTheHole extends TrainerCard {
   public name: string = "Archie's Ace in the Hole";
   public fullName: string = "Archie's Ace in the Hole PRC";
   public text: string =
-    'You can play this card only when it is the last card in your hand. Put a Water Pokémon from your discard pile onto your Bench. Then, draw 5 cards. You may play only 1 Supporter card during your turn (before your attack).';
+    'You can play this card only when it is the last card in your hand. Put a Water Pokémon from your discard pile onto your Bench. Then, draw 5 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

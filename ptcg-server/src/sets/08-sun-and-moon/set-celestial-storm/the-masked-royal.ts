@@ -1,4 +1,10 @@
-import { CardType, EnergyType, Stage, SuperType, TrainerType } from '../../../game/store/card/card-types';
+import {
+  CardType,
+  EnergyType,
+  Stage,
+  SuperType,
+  TrainerType,
+} from '../../../game/store/card/card-types';
 import { EnergyCard } from '../../../game/store/card/energy-card';
 import { Effect } from '../../../game/store/effects/effect';
 import {
@@ -26,7 +32,7 @@ export class TheMaskedRoyal extends TrainerCard {
   public name: string = 'The Masked Royal';
   public fullName: string = 'The Masked Royal CES';
   public text: string =
-    'Attach a basic Energy card from your hand to one of your Stage 2 Grass, Fire, or Water Pokémon. You may play only 1 Supporter card during your turn (before your attack).';
+    'Attach a basic Energy card from your hand to one of your Stage 2 Grass, Fire, or Water Pokémon.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

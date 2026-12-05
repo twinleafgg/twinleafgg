@@ -21,7 +21,7 @@ export class SabrinasSuggestion extends TrainerCard {
   public name: string = "Sabrina's Suggestion";
   public fullName: string = "Sabrina's Suggestion TEU";
   public text: string =
-    'Your opponent reveals their hand. You may choose a Supporter card you find there and use the effect of that card as the effect of this card. You may play only 1 Supporter card during your turn (before your attack).';
+    'Your opponent reveals their hand. You may choose a Supporter card you find there and use the effect of that card as the effect of this card.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     const opponent = StateUtils.getOpponent(state, player);

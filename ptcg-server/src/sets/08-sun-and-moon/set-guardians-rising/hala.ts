@@ -12,7 +12,7 @@ export class Hala extends TrainerCard {
   public name: string = 'Hala';
   public fullName: string = 'Hala GRI';
   public text: string =
-    'Shuffle your hand into your deck. If you have used your GX attack, draw 7 cards. If not, draw 4 cards. You may play only 1 Supporter card during your turn (before your attack).';
+    'Shuffle your hand into your deck. If you have used your GX attack, draw 7 cards. If not, draw 4 cards.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {

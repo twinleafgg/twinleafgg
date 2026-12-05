@@ -28,7 +28,7 @@ export class Bea extends TrainerCard {
   public name: string = 'Bea';
   public fullName: string = 'Bea VIV';
   public text: string =
-    'Discard the top 5 cards of your deck, and attach any Energy cards you discarded in this way to your Benched Fighting Pokémon in any way you like. You may play only 1 Supporter card during your turn.';
+    'Discard the top 5 cards of your deck, and attach any Energy cards you discarded in this way to your Benched Fighting Pokémon in any way you like.';
 
   public canPlay(store: StoreLike, state: State, player: Player): boolean {
     if (player.supporterTurn > 0) {
