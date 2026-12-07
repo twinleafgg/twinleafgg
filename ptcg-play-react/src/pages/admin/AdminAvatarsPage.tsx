@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   adminCreateAvatar,
   adminDeleteAvatar,
@@ -8,12 +7,14 @@ import {
   adminUploadAvatarImage,
 } from '../../api/avatarCatalogApi';
 import { ApiError } from '../../api/apiError';
-import { ShellButton } from '../../components/ui/ShellButton';
 import { Modal } from '../../components/ui/Modal';
 import { CheckboxField } from '../../components/ui/CheckboxField';
+import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type { AvatarCatalogItem } from '../../types/battlePass';
 import { resolveAssetUrl } from '../../utils/assetUrl';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 type AvatarForm = {
@@ -33,7 +34,6 @@ const emptyForm: AvatarForm = {
 };
 
 export function AdminAvatarsPage() {
-  const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [avatars, setAvatars] = useState<AvatarCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -127,42 +127,51 @@ export function AdminAvatarsPage() {
   const showModal = creating || editing != null;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Avatar catalog</h1>
-      <p className={styles.sub}>Global unlockable and default avatars for Battle Pass rewards.</p>
+    <AdminPageShell
+      title="Avatars"
+      sub="Global unlockable and default avatars for Battle Pass rewards."
+      backHref="/admin"
+      backLabel="Admin hub"
+      actions={
+        <button type="button" className={styles.heroAction} onClick={openCreate}>
+          Add avatar
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+      {loading ? <p className={styles.loading}>Loading…</p> : null}
+      {!loading && avatars.length === 0 && !error ? (
+        <p className={styles.empty}>No avatars yet.</p>
+      ) : null}
 
-      <div className={styles.toolbar}>
-        <ShellButton onClick={openCreate}>Add avatar</ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin')}>
-          Admin hub
-        </ShellButton>
-      </div>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
-
-      <div className={styles.catalogGrid}>
-        {avatars.map((avatar) => (
-          <div key={avatar.id} className={styles.catalogCard}>
-            <img src={resolveAssetUrl(avatar.imageUrl)} alt={avatar.name} className={styles.catalogPreview} />
-            <div className={styles.catalogMeta}>
-              <strong>{avatar.name}</strong>
-              <span>
-                <code>{avatar.identifier}</code>
-              </span>
-              <span className={styles.muted}>{avatar.isDefault ? 'Default' : 'Unlockable'}</span>
+      {avatars.length > 0 ? (
+        <div className={styles.catalogGrid}>
+          {avatars.map((avatar) => (
+            <div key={avatar.id} className={styles.catalogCard}>
+              <img
+                src={resolveAssetUrl(avatar.imageUrl)}
+                alt={avatar.name}
+                className={styles.catalogPreview}
+              />
+              <div className={styles.catalogMeta}>
+                <strong>{avatar.name}</strong>
+                <span>
+                  <code>{avatar.identifier}</code>
+                </span>
+                <span className={styles.muted}>{avatar.isDefault ? 'Default' : 'Unlockable'}</span>
+              </div>
+              <div className={styles.catalogActions}>
+                <ShellButton variant="ghost" onClick={() => openEdit(avatar)}>
+                  Edit
+                </ShellButton>
+                <ShellButton variant="ghost" onClick={() => void onDelete(avatar)}>
+                  Delete
+                </ShellButton>
+              </div>
             </div>
-            <div className={styles.catalogActions}>
-              <ShellButton variant="secondary" onClick={() => openEdit(avatar)}>
-                Edit
-              </ShellButton>
-              <ShellButton variant="plain" onClick={() => void onDelete(avatar)}>
-                Delete
-              </ShellButton>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       {showModal ? (
         <div className={styles.modalOverlay}>
@@ -221,25 +230,25 @@ export function AdminAvatarsPage() {
               </CheckboxField>
             </div>
             <div className={styles.toolbar}>
-              <ShellButton
+              <TwinleafCtaButton
                 disabled={saving || !form.identifier.trim() || !form.name.trim() || !form.fileName.trim()}
                 onClick={() => void onSave()}
               >
                 {saving ? 'Saving…' : 'Save'}
-              </ShellButton>
-              <ShellButton
-                variant="secondary"
+              </TwinleafCtaButton>
+              <TwinleafCtaButton
+                variant="muted"
                 onClick={() => {
                   setCreating(false);
                   setEditing(null);
                 }}
               >
                 Cancel
-              </ShellButton>
+              </TwinleafCtaButton>
             </div>
           </Modal>
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

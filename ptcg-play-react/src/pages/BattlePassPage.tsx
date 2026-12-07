@@ -389,7 +389,6 @@ export function BattlePassPage() {
             <div className={styles.headerBg}>
               <div className={styles.headerContent}>
                 <div className={cn(styles.logoBlock, styles.enterItem)} style={{ ['--enter-delay' as string]: '0ms' }}>
-                  <p className={styles.logoEyebrow}>Twinleaf</p>
                   <h1 className={styles.logoTitle}>{season?.name ?? t('BATTLE_PASS_TITLE')}</h1>
                 </div>
 

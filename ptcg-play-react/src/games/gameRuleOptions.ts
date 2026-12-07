@@ -1,8 +1,13 @@
-import type { Rules } from 'ptcg-server';
+import { Rules } from 'ptcg-server';
 
 export interface GameRuleOption {
   key: keyof Rules;
   labelKey: string;
+}
+
+/** Defaults for invite / self-play dialogs. Supporters stay off on turn 1 unless opted in. */
+export function defaultCreateGameRules(): Rules {
+  return new Rules({ firstTurnUseSupporter: false });
 }
 
 /**

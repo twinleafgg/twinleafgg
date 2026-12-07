@@ -146,7 +146,6 @@ export function SettingsPage() {
       <div className={styles.scroll}>
         <div className={styles.contentWrap}>
           <header className={styles.hero}>
-            <p className={styles.eyebrow}>Preferences</p>
             <h1 className={styles.title}>Settings</h1>
           </header>
 

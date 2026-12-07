@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   adminCreateDeckBox,
   adminDeleteDeckBox,
@@ -8,12 +7,14 @@ import {
   adminUploadDeckBoxImage,
 } from '../../api/deckBoxAdminApi';
 import { ApiError } from '../../api/apiError';
-import { ShellButton } from '../../components/ui/ShellButton';
 import { Modal } from '../../components/ui/Modal';
 import { CheckboxField } from '../../components/ui/CheckboxField';
+import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type { DeckBoxCatalogItem } from '../../types/battlePass';
 import { resolveAssetUrl } from '../../utils/assetUrl';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 type DeckBoxForm = {
@@ -35,7 +36,6 @@ const emptyForm: DeckBoxForm = {
 };
 
 export function AdminDeckBoxesPage() {
-  const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [deckBoxes, setDeckBoxes] = useState<DeckBoxCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -130,44 +130,53 @@ export function AdminDeckBoxesPage() {
   const showModal = creating || editing != null;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Deck box catalog</h1>
-      <p className={styles.sub}>Deck boxes for deck customization and Battle Pass rewards.</p>
+    <AdminPageShell
+      title="Deck Boxes"
+      sub="Deck boxes for deck customization and Battle Pass rewards."
+      backHref="/admin"
+      backLabel="Admin hub"
+      actions={
+        <button type="button" className={styles.heroAction} onClick={openCreate}>
+          Add deck box
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+      {loading ? <p className={styles.loading}>Loading…</p> : null}
+      {!loading && deckBoxes.length === 0 && !error ? (
+        <p className={styles.empty}>No deck boxes yet.</p>
+      ) : null}
 
-      <div className={styles.toolbar}>
-        <ShellButton onClick={openCreate}>Add deck box</ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin')}>
-          Admin hub
-        </ShellButton>
-      </div>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
-
-      <div className={styles.catalogGrid}>
-        {deckBoxes.map((box) => (
-          <div key={box.id} className={styles.catalogCard}>
-            <img src={resolveAssetUrl(box.imageUrl)} alt={box.name} className={styles.catalogPreview} />
-            <div className={styles.catalogMeta}>
-              <strong>{box.name}</strong>
-              <span>
-                <code>{box.identifier}</code>
-              </span>
-              <span className={styles.muted}>
-                {box.isDefault ? 'Default' : box.requiresUnlock ? 'Requires unlock' : 'Open'}
-              </span>
+      {deckBoxes.length > 0 ? (
+        <div className={styles.catalogGrid}>
+          {deckBoxes.map((box) => (
+            <div key={box.id} className={styles.catalogCard}>
+              <img
+                src={resolveAssetUrl(box.imageUrl)}
+                alt={box.name}
+                className={styles.catalogPreview}
+              />
+              <div className={styles.catalogMeta}>
+                <strong>{box.name}</strong>
+                <span>
+                  <code>{box.identifier}</code>
+                </span>
+                <span className={styles.muted}>
+                  {box.isDefault ? 'Default' : box.requiresUnlock ? 'Requires unlock' : 'Open'}
+                </span>
+              </div>
+              <div className={styles.catalogActions}>
+                <ShellButton variant="ghost" onClick={() => openEdit(box)}>
+                  Edit
+                </ShellButton>
+                <ShellButton variant="ghost" onClick={() => void onDelete(box)}>
+                  Delete
+                </ShellButton>
+              </div>
             </div>
-            <div className={styles.catalogActions}>
-              <ShellButton variant="secondary" onClick={() => openEdit(box)}>
-                Edit
-              </ShellButton>
-              <ShellButton variant="plain" onClick={() => void onDelete(box)}>
-                Delete
-              </ShellButton>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       {showModal ? (
         <div className={styles.modalOverlay}>
@@ -237,25 +246,25 @@ export function AdminDeckBoxesPage() {
               </CheckboxField>
             </div>
             <div className={styles.toolbar}>
-              <ShellButton
+              <TwinleafCtaButton
                 disabled={saving || !form.identifier.trim() || !form.name.trim() || !form.imagePath.trim()}
                 onClick={() => void onSave()}
               >
                 {saving ? 'Saving…' : 'Save'}
-              </ShellButton>
-              <ShellButton
-                variant="secondary"
+              </TwinleafCtaButton>
+              <TwinleafCtaButton
+                variant="muted"
                 onClick={() => {
                   setCreating(false);
                   setEditing(null);
                 }}
               >
                 Cancel
-              </ShellButton>
+              </TwinleafCtaButton>
             </div>
           </Modal>
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

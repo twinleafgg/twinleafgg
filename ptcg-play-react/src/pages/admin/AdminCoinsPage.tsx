@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   adminCreateCoin,
   adminDeleteCoin,
@@ -8,12 +7,14 @@ import {
   adminUploadCoinImage,
 } from '../../api/coinAdminApi';
 import { ApiError } from '../../api/apiError';
-import { ShellButton } from '../../components/ui/ShellButton';
 import { Modal } from '../../components/ui/Modal';
 import { CheckboxField } from '../../components/ui/CheckboxField';
+import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type { CoinCatalogItem } from '../../types/battlePass';
 import { resolveAssetUrl } from '../../utils/assetUrl';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 type CoinForm = {
@@ -35,7 +36,6 @@ const emptyForm: CoinForm = {
 };
 
 export function AdminCoinsPage() {
-  const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [coins, setCoins] = useState<CoinCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -130,46 +130,53 @@ export function AdminCoinsPage() {
   const showModal = creating || editing != null;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Coin catalog</h1>
-      <p className={styles.sub}>
-        Coin fronts for flips and Battle Pass rewards. All coins share the Twinleaf back face.
-      </p>
+    <AdminPageShell
+      title="Coins"
+      sub="Coin fronts for flips and Battle Pass rewards. All coins share the Twinleaf back face."
+      backHref="/admin"
+      backLabel="Admin hub"
+      actions={
+        <button type="button" className={styles.heroAction} onClick={openCreate}>
+          Add coin
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+      {loading ? <p className={styles.loading}>Loading…</p> : null}
+      {!loading && coins.length === 0 && !error ? (
+        <p className={styles.empty}>No coins yet.</p>
+      ) : null}
 
-      <div className={styles.toolbar}>
-        <ShellButton onClick={openCreate}>Add coin</ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin')}>
-          Admin hub
-        </ShellButton>
-      </div>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
-
-      <div className={styles.catalogGrid}>
-        {coins.map((coin) => (
-          <div key={coin.id} className={styles.catalogCard}>
-            <img src={resolveAssetUrl(coin.imageUrl)} alt={coin.name} className={styles.catalogPreview} />
-            <div className={styles.catalogMeta}>
-              <strong>{coin.name}</strong>
-              <span>
-                <code>{coin.identifier}</code>
-              </span>
-              <span className={styles.muted}>
-                {coin.isDefault ? 'Default' : coin.requiresUnlock ? 'Requires unlock' : 'Open'}
-              </span>
+      {coins.length > 0 ? (
+        <div className={styles.catalogGrid}>
+          {coins.map((coin) => (
+            <div key={coin.id} className={styles.catalogCard}>
+              <img
+                src={resolveAssetUrl(coin.imageUrl)}
+                alt={coin.name}
+                className={styles.catalogPreview}
+              />
+              <div className={styles.catalogMeta}>
+                <strong>{coin.name}</strong>
+                <span>
+                  <code>{coin.identifier}</code>
+                </span>
+                <span className={styles.muted}>
+                  {coin.isDefault ? 'Default' : coin.requiresUnlock ? 'Requires unlock' : 'Open'}
+                </span>
+              </div>
+              <div className={styles.catalogActions}>
+                <ShellButton variant="ghost" onClick={() => openEdit(coin)}>
+                  Edit
+                </ShellButton>
+                <ShellButton variant="ghost" onClick={() => void onDelete(coin)}>
+                  Delete
+                </ShellButton>
+              </div>
             </div>
-            <div className={styles.catalogActions}>
-              <ShellButton variant="secondary" onClick={() => openEdit(coin)}>
-                Edit
-              </ShellButton>
-              <ShellButton variant="plain" onClick={() => void onDelete(coin)}>
-                Delete
-              </ShellButton>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       {showModal ? (
         <div className={styles.modalOverlay}>
@@ -239,25 +246,25 @@ export function AdminCoinsPage() {
               </CheckboxField>
             </div>
             <div className={styles.toolbar}>
-              <ShellButton
+              <TwinleafCtaButton
                 disabled={saving || !form.identifier.trim() || !form.name.trim() || !form.imagePath.trim()}
                 onClick={() => void onSave()}
               >
                 {saving ? 'Saving…' : 'Save'}
-              </ShellButton>
-              <ShellButton
-                variant="secondary"
+              </TwinleafCtaButton>
+              <TwinleafCtaButton
+                variant="muted"
                 onClick={() => {
                   setCreating(false);
                   setEditing(null);
                 }}
               >
                 Cancel
-              </ShellButton>
+              </TwinleafCtaButton>
             </div>
           </Modal>
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

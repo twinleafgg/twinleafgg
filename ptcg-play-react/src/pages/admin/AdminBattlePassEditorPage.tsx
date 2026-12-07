@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   adminGetSeasonRewards,
   adminReplaceSeasonRewards,
@@ -11,6 +11,7 @@ import { adminListDeckBoxes } from '../../api/deckBoxAdminApi';
 import { adminListCoins } from '../../api/coinAdminApi';
 import { ApiError } from '../../api/apiError';
 import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type {
   AvatarCatalogItem,
@@ -22,6 +23,7 @@ import type {
   SleeveCatalogItem,
 } from '../../types/battlePass';
 import { resolveAssetUrl } from '../../utils/assetUrl';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 type RewardCatalogType = 'avatar' | 'sleeve' | 'deck_box' | 'coin';
@@ -56,7 +58,6 @@ function toDraft(rewards: BattlePassReward[]): DraftReward[] {
 
 export function AdminBattlePassEditorPage() {
   const { seasonId = '' } = useParams();
-  const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [season, setSeason] = useState<BattlePassSeason | null>(null);
   const [rewards, setRewards] = useState<DraftReward[]>([]);
@@ -187,112 +188,125 @@ export function AdminBattlePassEditorPage() {
 
   if (loading) {
     return (
-      <div className={styles.page}>
-        <p className={styles.muted}>Loading season…</p>
-      </div>
+      <AdminPageShell title="Edit season" sub="Loading season…">
+        <p className={styles.loading}>Loading season…</p>
+      </AdminPageShell>
     );
   }
 
   if (!season) {
     return (
-      <div className={styles.page}>
-        <p className={styles.error}>{error ?? 'Season not found'}</p>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin/battle-pass')}>
-          Back
-        </ShellButton>
-      </div>
+      <AdminPageShell
+        title="Edit season"
+        sub={error ?? 'Season not found'}
+        backHref="/admin/battle-pass"
+        backLabel="Back to list"
+      >
+        <p className={`tl-alert ${styles.error}`}>{error ?? 'Season not found'}</p>
+      </AdminPageShell>
     );
   }
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Edit season</h1>
-      <p className={styles.sub}>
-        <code>{season.seasonId}</code>
-      </p>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-
-      <div className={styles.formGrid}>
-        <div className={styles.field}>
-          <label htmlFor="edit-name">Name</label>
-          <input
-            id="edit-name"
-            value={season.name}
-            onChange={(e) => setSeason({ ...season, name: e.target.value })}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="edit-start">Start date</label>
-          <input
-            id="edit-start"
-            type="date"
-            value={String(season.startDate).slice(0, 10)}
-            onChange={(e) => setSeason({ ...season, startDate: e.target.value })}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="edit-end">End date</label>
-          <input
-            id="edit-end"
-            type="date"
-            value={season.endDate ? String(season.endDate).slice(0, 10) : ''}
-            onChange={(e) => setSeason({ ...season, endDate: e.target.value || null })}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="edit-status">Status</label>
-          <select
-            id="edit-status"
-            value={season.status ?? 'draft'}
-            onChange={(e) => setSeason({ ...season, status: e.target.value as BattlePassSeasonStatus })}
-          >
-            <option value="draft">draft</option>
-            <option value="published">published</option>
-            <option value="archived">archived</option>
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="edit-max">Max level</label>
-          <input
-            id="edit-max"
-            type="number"
-            value={season.maxLevel}
-            onChange={(e) => setSeason({ ...season, maxLevel: Number(e.target.value) || 1 })}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="edit-base-xp">Base XP / level</label>
-          <input
-            id="edit-base-xp"
-            type="number"
-            value={season.baseXpPerLevel ?? 1000}
-            onChange={(e) => setSeason({ ...season, baseXpPerLevel: Number(e.target.value) || 0 })}
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="edit-xp-inc">XP increase / level</label>
-          <input
-            id="edit-xp-inc"
-            type="number"
-            value={season.xpIncreasePerLevel ?? 0}
-            onChange={(e) => setSeason({ ...season, xpIncreasePerLevel: Number(e.target.value) || 0 })}
-          />
-        </div>
-      </div>
-
-      <div className={styles.toolbar}>
-        <ShellButton disabled={savingMeta} onClick={() => void saveMeta()}>
+    <AdminPageShell
+      title="Edit season"
+      sub={<code>{season.seasonId}</code>}
+      backHref="/admin/battle-pass"
+      backLabel="Back to list"
+      actions={
+        <button
+          type="button"
+          className={styles.heroAction}
+          disabled={savingMeta}
+          onClick={() => void saveMeta()}
+        >
           {savingMeta ? 'Saving…' : 'Save season'}
-        </ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin/battle-pass')}>
-          Back to list
-        </ShellButton>
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+
+      <div className={styles.panel}>
+        <div className={styles.formGrid}>
+          <div className={styles.field}>
+            <label htmlFor="edit-name">Name</label>
+            <input
+              id="edit-name"
+              value={season.name}
+              onChange={(e) => setSeason({ ...season, name: e.target.value })}
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="edit-start">Start date</label>
+            <input
+              id="edit-start"
+              type="date"
+              value={String(season.startDate).slice(0, 10)}
+              onChange={(e) => setSeason({ ...season, startDate: e.target.value })}
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="edit-end">End date</label>
+            <input
+              id="edit-end"
+              type="date"
+              value={season.endDate ? String(season.endDate).slice(0, 10) : ''}
+              onChange={(e) => setSeason({ ...season, endDate: e.target.value || null })}
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="edit-status">Status</label>
+            <select
+              id="edit-status"
+              value={season.status ?? 'draft'}
+              onChange={(e) =>
+                setSeason({ ...season, status: e.target.value as BattlePassSeasonStatus })
+              }
+            >
+              <option value="draft">draft</option>
+              <option value="published">published</option>
+              <option value="archived">archived</option>
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="edit-max">Max level</label>
+            <input
+              id="edit-max"
+              type="number"
+              value={season.maxLevel}
+              onChange={(e) => setSeason({ ...season, maxLevel: Number(e.target.value) || 1 })}
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="edit-base-xp">Base XP / level</label>
+            <input
+              id="edit-base-xp"
+              type="number"
+              value={season.baseXpPerLevel ?? 1000}
+              onChange={(e) =>
+                setSeason({ ...season, baseXpPerLevel: Number(e.target.value) || 0 })
+              }
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="edit-xp-inc">XP increase / level</label>
+            <input
+              id="edit-xp-inc"
+              type="number"
+              value={season.xpIncreasePerLevel ?? 0}
+              onChange={(e) =>
+                setSeason({ ...season, xpIncreasePerLevel: Number(e.target.value) || 0 })
+              }
+            />
+          </div>
+        </div>
       </div>
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Reward track</h2>
-        <p className={styles.muted}>Avatars, sleeves, deck boxes, and coins. Save replaces the full track.</p>
+        <p className={styles.muted}>
+          Avatars, sleeves, deck boxes, and coins. Save replaces the full track.
+        </p>
 
         {rewards.map((row, index) => {
           const options = catalogOptions[row.type];
@@ -346,7 +360,9 @@ export function AdminBattlePassEditorPage() {
                     const item = e.target.value;
                     const hit = options.find((o) => o.identifier === item);
                     setRewards((rows) =>
-                      rows.map((r, i) => (i === index ? { ...r, item, name: hit?.name ?? r.name } : r))
+                      rows.map((r, i) =>
+                        i === index ? { ...r, item, name: hit?.name ?? r.name } : r
+                      )
                     );
                   }}
                 >
@@ -371,7 +387,7 @@ export function AdminBattlePassEditorPage() {
               <div className={styles.catalogActions}>
                 {preview ? <img src={preview} alt="" className={styles.rewardPreview} /> : null}
                 <ShellButton
-                  variant="plain"
+                  variant="ghost"
                   onClick={() => setRewards((rows) => rows.filter((_, i) => i !== index))}
                 >
                   Remove
@@ -382,14 +398,14 @@ export function AdminBattlePassEditorPage() {
         })}
 
         <div className={styles.toolbar}>
-          <ShellButton variant="secondary" onClick={addReward}>
+          <TwinleafCtaButton variant="muted" onClick={addReward}>
             Add reward
-          </ShellButton>
-          <ShellButton disabled={savingRewards} onClick={() => void saveRewards()}>
+          </TwinleafCtaButton>
+          <TwinleafCtaButton disabled={savingRewards} onClick={() => void saveRewards()}>
             {savingRewards ? 'Saving…' : 'Save rewards'}
-          </ShellButton>
+          </TwinleafCtaButton>
         </div>
       </section>
-    </div>
+    </AdminPageShell>
   );
 }

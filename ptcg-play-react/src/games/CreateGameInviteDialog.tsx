@@ -17,7 +17,7 @@ import { CheckboxField } from '../components/ui/CheckboxField';
 import { Modal } from '../components/ui/Modal';
 import { SelectField } from '../components/ui/SelectField';
 import { toGameSettingsPayload } from '../game/gameSettingsPayload';
-import { GAME_RULE_OPTIONS } from './gameRuleOptions';
+import { defaultCreateGameRules, GAME_RULE_OPTIONS } from './gameRuleOptions';
 import styles from './CreateGameInviteDialog.module.css';
 
 const TIME_LIMIT_OPTIONS: { value: number; labelKey: string }[] = [
@@ -56,7 +56,7 @@ export function CreateGameInviteDialog({ open, onClose, invitedClientId }: Creat
   const [sandboxAllPokemonBasic, setSandboxAllPokemonBasic] = useState(false);
   const [sandboxAttacksCostNoEnergy, setSandboxAttacksCostNoEnergy] = useState(false);
   const [sandboxRetreatCostsNoEnergy, setSandboxRetreatCostsNoEnergy] = useState(false);
-  const [rules, setRules] = useState<Rules>(() => new Rules());
+  const [rules, setRules] = useState<Rules>(() => defaultCreateGameRules());
   const [loadingDecks, setLoadingDecks] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export function CreateGameInviteDialog({ open, onClose, invitedClientId }: Creat
     setSandboxAllPokemonBasic(false);
     setSandboxAttacksCostNoEnergy(false);
     setSandboxRetreatCostsNoEnergy(false);
-    setRules(new Rules());
+    setRules(defaultCreateGameRules());
     setError(null);
     setFormat(Format.STANDARD);
     setTimeLimit(1200);

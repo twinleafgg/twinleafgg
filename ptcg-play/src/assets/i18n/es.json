@@ -197,6 +197,7 @@
   "REACT_ARCHETYPE_SELECT_TYPE_HINT": "Usa el buscador de arriba. Solo se ven dos filas a la vez; desplázate para ver más.",
   "REACT_ARCHETYPE_SELECT_NO_RESULTS": "Ningún arquetipo coincide con la búsqueda.",
   "REACT_ACCOUNT_MENU_TRIGGER_TITLE": "Menú de cuenta",
+  "REACT_ADMIN_PANEL": "Panel de administración",
   "REACT_ACCOUNT_RANK_SUMMARY": "{{tier}} · {{points}} pts",
   "REACT_PROFILE_PAGE_LOADING": "Cargando perfil…",
   "REACT_PROFILE_RANK_LINE": "{{tier}} · {{points}} puntos de ranking",

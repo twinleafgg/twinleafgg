@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   adminCreateSleeve,
   adminDeleteSleeve,
@@ -8,12 +7,14 @@ import {
   adminUploadSleeveImage,
 } from '../../api/sleeveAdminApi';
 import { ApiError } from '../../api/apiError';
-import { ShellButton } from '../../components/ui/ShellButton';
 import { Modal } from '../../components/ui/Modal';
 import { CheckboxField } from '../../components/ui/CheckboxField';
+import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type { SleeveCatalogItem } from '../../types/battlePass';
 import { resolveAssetUrl } from '../../utils/assetUrl';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 type SleeveForm = {
@@ -35,7 +36,6 @@ const emptyForm: SleeveForm = {
 };
 
 export function AdminSleevesPage() {
-  const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [sleeves, setSleeves] = useState<SleeveCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -130,44 +130,53 @@ export function AdminSleevesPage() {
   const showModal = creating || editing != null;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Sleeve catalog</h1>
-      <p className={styles.sub}>Card sleeves for decks and Battle Pass rewards.</p>
+    <AdminPageShell
+      title="Sleeves"
+      sub="Card sleeves for decks and Battle Pass rewards."
+      backHref="/admin"
+      backLabel="Admin hub"
+      actions={
+        <button type="button" className={styles.heroAction} onClick={openCreate}>
+          Add sleeve
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+      {loading ? <p className={styles.loading}>Loading…</p> : null}
+      {!loading && sleeves.length === 0 && !error ? (
+        <p className={styles.empty}>No sleeves yet.</p>
+      ) : null}
 
-      <div className={styles.toolbar}>
-        <ShellButton onClick={openCreate}>Add sleeve</ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin')}>
-          Admin hub
-        </ShellButton>
-      </div>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
-
-      <div className={styles.catalogGrid}>
-        {sleeves.map((sleeve) => (
-          <div key={sleeve.id} className={styles.catalogCard}>
-            <img src={resolveAssetUrl(sleeve.imageUrl)} alt={sleeve.name} className={styles.catalogPreview} />
-            <div className={styles.catalogMeta}>
-              <strong>{sleeve.name}</strong>
-              <span>
-                <code>{sleeve.identifier}</code>
-              </span>
-              <span className={styles.muted}>
-                {sleeve.isDefault ? 'Default' : sleeve.requiresUnlock ? 'Requires unlock' : 'Open'}
-              </span>
+      {sleeves.length > 0 ? (
+        <div className={styles.catalogGrid}>
+          {sleeves.map((sleeve) => (
+            <div key={sleeve.id} className={styles.catalogCard}>
+              <img
+                src={resolveAssetUrl(sleeve.imageUrl)}
+                alt={sleeve.name}
+                className={styles.catalogPreview}
+              />
+              <div className={styles.catalogMeta}>
+                <strong>{sleeve.name}</strong>
+                <span>
+                  <code>{sleeve.identifier}</code>
+                </span>
+                <span className={styles.muted}>
+                  {sleeve.isDefault ? 'Default' : sleeve.requiresUnlock ? 'Requires unlock' : 'Open'}
+                </span>
+              </div>
+              <div className={styles.catalogActions}>
+                <ShellButton variant="ghost" onClick={() => openEdit(sleeve)}>
+                  Edit
+                </ShellButton>
+                <ShellButton variant="ghost" onClick={() => void onDelete(sleeve)}>
+                  Delete
+                </ShellButton>
+              </div>
             </div>
-            <div className={styles.catalogActions}>
-              <ShellButton variant="secondary" onClick={() => openEdit(sleeve)}>
-                Edit
-              </ShellButton>
-              <ShellButton variant="plain" onClick={() => void onDelete(sleeve)}>
-                Delete
-              </ShellButton>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       {showModal ? (
         <div className={styles.modalOverlay}>
@@ -237,25 +246,25 @@ export function AdminSleevesPage() {
               </CheckboxField>
             </div>
             <div className={styles.toolbar}>
-              <ShellButton
+              <TwinleafCtaButton
                 disabled={saving || !form.identifier.trim() || !form.name.trim() || !form.imagePath.trim()}
                 onClick={() => void onSave()}
               >
                 {saving ? 'Saving…' : 'Save'}
-              </ShellButton>
-              <ShellButton
-                variant="secondary"
+              </TwinleafCtaButton>
+              <TwinleafCtaButton
+                variant="muted"
                 onClick={() => {
                   setCreating(false);
                   setEditing(null);
                 }}
               >
                 Cancel
-              </ShellButton>
+              </TwinleafCtaButton>
             </div>
           </Modal>
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

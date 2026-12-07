@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   adminCreatePlaymat,
   adminDeletePlaymat,
@@ -8,12 +7,14 @@ import {
   adminUploadPlaymatImage,
 } from '../../api/playmatAdminApi';
 import { ApiError } from '../../api/apiError';
-import { ShellButton } from '../../components/ui/ShellButton';
 import { Modal } from '../../components/ui/Modal';
 import { CheckboxField } from '../../components/ui/CheckboxField';
+import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type { PlaymatCatalogItem } from '../../types/battlePass';
 import { resolveAssetUrl } from '../../utils/assetUrl';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 type PlaymatForm = {
@@ -35,7 +36,6 @@ const emptyForm: PlaymatForm = {
 };
 
 export function AdminPlaymatsPage() {
-  const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [playmats, setPlaymats] = useState<PlaymatCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -130,50 +130,53 @@ export function AdminPlaymatsPage() {
   const showModal = creating || editing != null;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Playmat catalog</h1>
-      <p className={styles.sub}>
-        Playmat art for the 3D board and Battle Pass rewards. Each seat shows its own equipped mat.
-      </p>
+    <AdminPageShell
+      title="Playmats"
+      sub="Playmat art for the 3D board and Battle Pass rewards. Each seat shows its own equipped mat."
+      backHref="/admin"
+      backLabel="Admin hub"
+      actions={
+        <button type="button" className={styles.heroAction} onClick={openCreate}>
+          Add playmat
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+      {loading ? <p className={styles.loading}>Loading…</p> : null}
+      {!loading && playmats.length === 0 && !error ? (
+        <p className={styles.empty}>No playmats yet.</p>
+      ) : null}
 
-      <div className={styles.toolbar}>
-        <ShellButton onClick={openCreate}>Add playmat</ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin')}>
-          Admin hub
-        </ShellButton>
-      </div>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
-
-      <div className={styles.catalogGrid}>
-        {playmats.map((playmat) => (
-          <div key={playmat.id} className={styles.catalogCard}>
-            <img
-              src={resolveAssetUrl(playmat.imageUrl)}
-              alt={playmat.name}
-              className={styles.catalogPreview}
-            />
-            <div className={styles.catalogMeta}>
-              <strong>{playmat.name}</strong>
-              <span>
-                <code>{playmat.identifier}</code>
-              </span>
-              <span className={styles.muted}>
-                {playmat.isDefault ? 'Default' : playmat.requiresUnlock ? 'Requires unlock' : 'Open'}
-              </span>
+      {playmats.length > 0 ? (
+        <div className={styles.catalogGrid}>
+          {playmats.map((playmat) => (
+            <div key={playmat.id} className={styles.catalogCard}>
+              <img
+                src={resolveAssetUrl(playmat.imageUrl)}
+                alt={playmat.name}
+                className={styles.catalogPreview}
+              />
+              <div className={styles.catalogMeta}>
+                <strong>{playmat.name}</strong>
+                <span>
+                  <code>{playmat.identifier}</code>
+                </span>
+                <span className={styles.muted}>
+                  {playmat.isDefault ? 'Default' : playmat.requiresUnlock ? 'Requires unlock' : 'Open'}
+                </span>
+              </div>
+              <div className={styles.catalogActions}>
+                <ShellButton variant="ghost" onClick={() => openEdit(playmat)}>
+                  Edit
+                </ShellButton>
+                <ShellButton variant="ghost" onClick={() => void onDelete(playmat)}>
+                  Delete
+                </ShellButton>
+              </div>
             </div>
-            <div className={styles.catalogActions}>
-              <ShellButton variant="secondary" onClick={() => openEdit(playmat)}>
-                Edit
-              </ShellButton>
-              <ShellButton variant="plain" onClick={() => void onDelete(playmat)}>
-                Delete
-              </ShellButton>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       {showModal ? (
         <div className={styles.modalOverlay}>
@@ -243,25 +246,25 @@ export function AdminPlaymatsPage() {
               </CheckboxField>
             </div>
             <div className={styles.toolbar}>
-              <ShellButton
+              <TwinleafCtaButton
                 disabled={saving || !form.identifier.trim() || !form.name.trim() || !form.imagePath.trim()}
                 onClick={() => void onSave()}
               >
                 {saving ? 'Saving…' : 'Save'}
-              </ShellButton>
-              <ShellButton
-                variant="secondary"
+              </TwinleafCtaButton>
+              <TwinleafCtaButton
+                variant="muted"
                 onClick={() => {
                   setCreating(false);
                   setEditing(null);
                 }}
               >
                 Cancel
-              </ShellButton>
+              </TwinleafCtaButton>
             </div>
           </Modal>
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

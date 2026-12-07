@@ -79,6 +79,14 @@
   min-width: 0;
 }
 
+.nameRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .name {
   font-size: 0.88rem;
   font-weight: 700;
@@ -114,6 +122,41 @@
   letter-spacing: 0.02em;
   color: rgba(232, 213, 163, 0.9);
   white-space: nowrap;
+}
+
+.adminBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid rgba(143, 212, 152, 0.35);
+  border-radius: 2px 6px 2px 6px;
+  font-family: var(--tl-font-ui, 'Urbanist', system-ui, sans-serif);
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--tl-green, #548c5c);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.adminBadge:hover {
+  background: #5f9d68;
+  border-color: rgba(143, 212, 152, 0.55);
+  color: #fff;
+}
+
+.adminBadge:focus-visible {
+  outline: 2px solid rgba(143, 212, 152, 0.65);
+  outline-offset: 2px;
 }
 
 .brand {

@@ -6,11 +6,13 @@ import {
   adminListSeasons,
 } from '../../api/battlePassAdminApi';
 import { ApiError } from '../../api/apiError';
-import { ShellButton } from '../../components/ui/ShellButton';
 import { Modal } from '../../components/ui/Modal';
+import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type { BattlePassSeason, BattlePassSeasonStatus } from '../../types/battlePass';
 import { cn } from '../../utils/cn';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 function statusClass(status?: BattlePassSeasonStatus): string {
@@ -93,65 +95,72 @@ export function AdminBattlePassListPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Battle Pass Seasons</h1>
-      <p className={styles.sub}>Create and edit seasons, date ranges, and reward tracks.</p>
+    <AdminPageShell
+      title="Battle Pass"
+      sub="Create and edit seasons, date ranges, and reward tracks."
+      backHref="/admin"
+      backLabel="Admin hub"
+      actions={
+        <button type="button" className={styles.heroAction} onClick={() => setShowCreate(true)}>
+          New season
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+      {loading ? <p className={styles.loading}>Loading…</p> : null}
 
-      <div className={styles.toolbar}>
-        <ShellButton onClick={() => setShowCreate(true)}>New season</ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin')}>
-          Admin hub
-        </ShellButton>
-      </div>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
-
-      {!loading && seasons.length === 0 ? (
-        <p className={styles.muted}>No seasons yet.</p>
+      {!loading && seasons.length === 0 && !error ? (
+        <p className={styles.empty}>No seasons yet.</p>
       ) : null}
 
       {seasons.length > 0 ? (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>ID</th>
-              <th>Dates</th>
-              <th>Status</th>
-              <th>Rewards</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {seasons.map((season) => (
-              <tr key={season.seasonId}>
-                <td>{season.name}</td>
-                <td>
-                  <code>{season.seasonId}</code>
-                </td>
-                <td>
-                  {String(season.startDate).slice(0, 10)}
-                  {season.endDate ? ` → ${String(season.endDate).slice(0, 10)}` : ' → open'}
-                </td>
-                <td>
-                  <span className={cn(styles.badge, statusClass(season.status))}>{season.status ?? 'published'}</span>
-                </td>
-                <td>{season.rewardCount ?? 0}</td>
-                <td>
-                  <div className={styles.catalogActions}>
-                    <Link to={`/admin/battle-pass/${encodeURIComponent(season.seasonId)}`}>
-                      <ShellButton variant="secondary">Edit</ShellButton>
-                    </Link>
-                    <ShellButton variant="plain" onClick={() => void onDelete(season.seasonId, season.status)}>
-                      {season.status === 'draft' ? 'Delete' : 'Archive'}
-                    </ShellButton>
-                  </div>
-                </td>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>ID</th>
+                <th>Dates</th>
+                <th>Status</th>
+                <th>Rewards</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {seasons.map((season) => (
+                <tr key={season.seasonId}>
+                  <td>{season.name}</td>
+                  <td>
+                    <code>{season.seasonId}</code>
+                  </td>
+                  <td>
+                    {String(season.startDate).slice(0, 10)}
+                    {season.endDate ? ` → ${String(season.endDate).slice(0, 10)}` : ' → open'}
+                  </td>
+                  <td>
+                    <span className={cn(styles.badge, statusClass(season.status))}>
+                      {season.status ?? 'published'}
+                    </span>
+                  </td>
+                  <td>{season.rewardCount ?? 0}</td>
+                  <td>
+                    <div className={styles.catalogActions}>
+                      <Link to={`/admin/battle-pass/${encodeURIComponent(season.seasonId)}`}>
+                        <ShellButton variant="ghost">Edit</ShellButton>
+                      </Link>
+                      <ShellButton
+                        variant="ghost"
+                        onClick={() => void onDelete(season.seasonId, season.status)}
+                      >
+                        {season.status === 'draft' ? 'Delete' : 'Archive'}
+                      </ShellButton>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
 
       {showCreate ? (
@@ -199,7 +208,9 @@ export function AdminBattlePassListPage() {
                 <select
                   id="bp-status"
                   value={form.status}
-                  onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as BattlePassSeasonStatus }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, status: e.target.value as BattlePassSeasonStatus }))
+                  }
                 >
                   <option value="draft">draft</option>
                   <option value="published">published</option>
@@ -217,16 +228,19 @@ export function AdminBattlePassListPage() {
               </div>
             </div>
             <div className={styles.toolbar}>
-              <ShellButton disabled={creating || !form.seasonId.trim() || !form.name.trim()} onClick={() => void onCreate()}>
+              <TwinleafCtaButton
+                disabled={creating || !form.seasonId.trim() || !form.name.trim()}
+                onClick={() => void onCreate()}
+              >
                 {creating ? 'Creating…' : 'Create'}
-              </ShellButton>
-              <ShellButton variant="secondary" onClick={() => setShowCreate(false)}>
+              </TwinleafCtaButton>
+              <TwinleafCtaButton variant="muted" onClick={() => setShowCreate(false)}>
                 Cancel
-              </ShellButton>
+              </TwinleafCtaButton>
             </div>
           </Modal>
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

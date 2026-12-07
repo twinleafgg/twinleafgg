@@ -703,6 +703,7 @@
   "REACT_ARCHETYPE_SELECT_TYPE_HINT": "Use the search box above to find archetypes. Only two rows show at a time—scroll the list to see more.",
   "REACT_ARCHETYPE_SELECT_NO_RESULTS": "No archetypes match your search.",
   "REACT_ACCOUNT_MENU_TRIGGER_TITLE": "Account menu",
+  "REACT_ADMIN_PANEL": "Admin Panel",
   "REACT_ACCOUNT_RANK_SUMMARY": "{{tier}} · {{points}} pts",
   "REACT_PROFILE_PAGE_LOADING": "Loading profile…",
   "REACT_PROFILE_RANK_LINE": "{{tier}} · {{points}} ranking points",

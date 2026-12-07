@@ -25,6 +25,7 @@ import { PokeballIcon } from '../components/icons/PokeballIcon';
 import formatArtStandard from '../assets/games/me06.png';
 import formatArtNightly from '../assets/games/m7.png';
 import formatArtExpanded from '../assets/games/expanded.png';
+import formatArtGlc from '../assets/games/glc.webp';
 import { ArchetypeIcon } from './ArchetypeIcon';
 import { archetypeToSlug, gen9SpriteUrl } from './archetypeSlug';
 import { deckArchetypeForDisplay } from './deckArchetypeDisplay';
@@ -47,6 +48,7 @@ const FORMAT_ART: Partial<Record<Format, string>> = {
   [Format.STANDARD]: formatArtStandard,
   [Format.STANDARD_NIGHTLY]: formatArtNightly,
   [Format.EXPANDED]: formatArtExpanded,
+  [Format.GLC]: formatArtGlc,
 };
 
 function prefersReducedMotion(): boolean {

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   adminCreateAddon,
   adminDeleteAddon,
@@ -8,12 +7,14 @@ import {
   adminUploadAddonImage,
 } from '../../api/addonAdminApi';
 import { ApiError } from '../../api/apiError';
-import { ShellButton } from '../../components/ui/ShellButton';
 import { Modal } from '../../components/ui/Modal';
 import { CheckboxField } from '../../components/ui/CheckboxField';
+import { ShellButton } from '../../components/ui/ShellButton';
+import { TwinleafCtaButton } from '../../components/ui/TwinleafCtaButton';
 import { useSnackbar } from '../../context/SnackbarContext';
 import type { AddonCatalogItem, AddonType } from '../../types/addons';
 import { resolveAddonCoverUrl } from '../../utils/assetUrl';
+import { AdminPageShell } from './AdminPageShell';
 import styles from './AdminPages.module.css';
 
 type AddonForm = {
@@ -60,7 +61,6 @@ function typeLabel(type: AddonType): string {
 }
 
 export function AdminAddonsPage() {
-  const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [addons, setAddons] = useState<AddonCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -157,55 +157,58 @@ export function AdminAddonsPage() {
   const showModal = creating || editing != null;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Add-Ons catalog</h1>
-      <p className={styles.sub}>
-        Create installable add-ons that replace card, nightly, or accessory JSON URLs.
-      </p>
+    <AdminPageShell
+      title="Add-Ons"
+      sub="Create installable add-ons that replace card, nightly, or accessory JSON URLs."
+      backHref="/admin"
+      backLabel="Admin hub"
+      actions={
+        <button type="button" className={styles.heroAction} onClick={openCreate}>
+          Add add-on
+        </button>
+      }
+    >
+      {error ? <p className={`tl-alert ${styles.error}`}>{error}</p> : null}
+      {loading ? <p className={styles.loading}>Loading…</p> : null}
+      {!loading && addons.length === 0 && !error ? (
+        <p className={styles.empty}>No add-ons yet.</p>
+      ) : null}
 
-      <div className={styles.toolbar}>
-        <ShellButton onClick={openCreate}>Add add-on</ShellButton>
-        <ShellButton variant="secondary" onClick={() => navigate('/admin')}>
-          Admin hub
-        </ShellButton>
-      </div>
-
-      {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
-
-      <div className={styles.catalogGrid}>
-        {addons.map((addon) => (
-          <div key={addon.id} className={styles.catalogCard}>
-            {addon.imageUrl || addon.imagePath ? (
-              <img
-                src={resolveAddonCoverUrl(addon.imageUrl || addon.imagePath)}
-                alt={addon.name}
-                className={styles.catalogPreview}
-              />
-            ) : (
-              <div className={styles.catalogPreview} aria-hidden />
-            )}
-            <div className={styles.catalogMeta}>
-              <strong>{addon.name}</strong>
-              <span>
-                <code>{addon.identifier}</code>
-              </span>
-              <span className={styles.muted}>
-                {typeLabel(addon.type)}
-                {addon.isPublished ? ' · Published' : ' · Draft'}
-              </span>
+      {addons.length > 0 ? (
+        <div className={styles.catalogGrid}>
+          {addons.map((addon) => (
+            <div key={addon.id} className={styles.catalogCard}>
+              {addon.imageUrl || addon.imagePath ? (
+                <img
+                  src={resolveAddonCoverUrl(addon.imageUrl || addon.imagePath)}
+                  alt={addon.name}
+                  className={styles.catalogPreview}
+                />
+              ) : (
+                <div className={styles.catalogPreview} aria-hidden />
+              )}
+              <div className={styles.catalogMeta}>
+                <strong>{addon.name}</strong>
+                <span>
+                  <code>{addon.identifier}</code>
+                </span>
+                <span className={styles.muted}>
+                  {typeLabel(addon.type)}
+                  {addon.isPublished ? ' · Published' : ' · Draft'}
+                </span>
+              </div>
+              <div className={styles.catalogActions}>
+                <ShellButton variant="ghost" onClick={() => openEdit(addon)}>
+                  Edit
+                </ShellButton>
+                <ShellButton variant="ghost" onClick={() => void onDelete(addon)}>
+                  Delete
+                </ShellButton>
+              </div>
             </div>
-            <div className={styles.catalogActions}>
-              <ShellButton variant="secondary" onClick={() => openEdit(addon)}>
-                Edit
-              </ShellButton>
-              <ShellButton variant="plain" onClick={() => void onDelete(addon)}>
-                Delete
-              </ShellButton>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
 
       {showModal ? (
         <div className={styles.modalOverlay}>
@@ -308,7 +311,7 @@ export function AdminAddonsPage() {
               </CheckboxField>
             </div>
             <div className={styles.toolbar}>
-              <ShellButton
+              <TwinleafCtaButton
                 disabled={
                   saving ||
                   !form.identifier.trim() ||
@@ -318,20 +321,20 @@ export function AdminAddonsPage() {
                 onClick={() => void onSave()}
               >
                 {saving ? 'Saving…' : 'Save'}
-              </ShellButton>
-              <ShellButton
-                variant="secondary"
+              </TwinleafCtaButton>
+              <TwinleafCtaButton
+                variant="muted"
                 onClick={() => {
                   setCreating(false);
                   setEditing(null);
                 }}
               >
                 Cancel
-              </ShellButton>
+              </TwinleafCtaButton>
             </div>
           </Modal>
         </div>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

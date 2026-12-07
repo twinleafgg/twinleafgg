@@ -29,6 +29,8 @@ export function HubHeader({ className }: HubHeaderProps) {
     return partitionMyGames(games, clientId, user.userId).incoming.length;
   }, [games, clientId, user]);
 
+  const isAdmin = user?.roleId === 4;
+
   return (
     <header className={cn(styles.header, className)}>
       {user ? (
@@ -44,7 +46,35 @@ export function HubHeader({ className }: HubHeaderProps) {
                 <div className={styles.avatarPlaceholder} aria-hidden />
               )}
               <div className={styles.profileMeta}>
-                <span className={styles.name}>{user.name}</span>
+                <div className={styles.nameRow}>
+                  <span className={styles.name}>{user.name}</span>
+                  {isAdmin ? (
+                    <span
+                      className={styles.adminBadge}
+                      role="link"
+                      tabIndex={0}
+                      title={t('REACT_ADMIN_PANEL')}
+                      aria-label={t('REACT_ADMIN_PANEL')}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        playSfx('uiNavslide');
+                        navigate('/admin');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' && e.key !== ' ') {
+                          return;
+                        }
+                        e.preventDefault();
+                        e.stopPropagation();
+                        playSfx('uiNavslide');
+                        navigate('/admin');
+                      }}
+                    >
+                      {t('USERS_RANK_ADMIN')}
+                    </span>
+                  ) : null}
+                </div>
                 <div className={styles.rankRow}>
                   <span className={styles.rankLabel}>{String(user.rank)}</span>
                   <span className={styles.ranking}>{user.ranking.toLocaleString()}</span>

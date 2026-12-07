@@ -1011,6 +1011,7 @@
   "REACT_ARCHETYPE_SELECT_TYPE_HINT": "Utilisez la recherche ci-dessus. Deux lignes visibles à la fois — faites défiler pour voir la suite.",
   "REACT_ARCHETYPE_SELECT_NO_RESULTS": "Aucun archétype ne correspond à la recherche.",
   "REACT_ACCOUNT_MENU_TRIGGER_TITLE": "Menu du compte",
+  "REACT_ADMIN_PANEL": "Panneau d'administration",
   "REACT_ACCOUNT_RANK_SUMMARY": "{{tier}} · {{points}} pts",
   "REACT_PROFILE_PAGE_LOADING": "Chargement du profil…",
   "REACT_PROFILE_RANK_LINE": "{{tier}} · {{points}} points de classement",

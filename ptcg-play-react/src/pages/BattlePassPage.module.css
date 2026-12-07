@@ -194,15 +194,6 @@
   text-align: center;
 }
 
-.logoEyebrow {
-  margin: 0 0 6px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--tl-cyan);
-}
-
 .logoTitle {
   margin: 0;
   font-family: var(--tl-font-display);
