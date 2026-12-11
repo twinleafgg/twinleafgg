@@ -183,7 +183,10 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
   const getScanUrl = useDeckCardScanUrl(serverConfig?.scansUrl);
 
   const saveDeckWithFlatCards = useCallback(
-    async (flatNames: string[]) => {
+    async (
+      flatNames: string[],
+      cover?: { coverCard?: string; coverCrop?: DeckCoverCrop },
+    ) => {
       await saveDeck(
         deckId,
         deckName.trim(),
@@ -194,8 +197,8 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         sleeveIdentifier,
         deckBoxIdentifier,
         undefined,
-        coverCard,
-        coverCrop,
+        cover ? cover.coverCard : coverCard,
+        cover ? cover.coverCrop : coverCrop,
         playmatIdentifier,
       );
     },
@@ -445,19 +448,38 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
       setCoverCrop(crop);
       setCoverCropTarget(null);
       try {
-        const res = await setDeckCover(deckId, card.fullName, crop);
-        setCoverCard(res.deck?.coverCard || card.fullName);
-        setCoverCrop(parseCoverCrop(res.deck?.coverCrop) ?? crop);
-        showSnackbar(
-          isThemeDeck ? t('DECK_EDIT_THEME_COVER_SAVED') : t('DECK_EDIT_COVER_SAVED'),
-        );
+        if (isThemeDeck) {
+          // Theme deck covers live in their own table, so they need their own call.
+          const res = await setDeckCover(deckId, card.fullName, crop);
+          setCoverCard(res.deck?.coverCard || card.fullName);
+          setCoverCrop(parseCoverCrop(res.deck?.coverCrop) ?? crop);
+          showSnackbar(t('DECK_EDIT_THEME_COVER_SAVED'));
+        } else {
+          // Write the cover and crop with the deck itself: one request, one save path.
+          await saveDeckWithFlatCards(flatNamesFromSlots(slots), {
+            coverCard: card.fullName,
+            coverCrop: crop,
+          });
+          showSnackbar(t('DECK_EDIT_COVER_SAVED'));
+        }
       } catch (e) {
         setCoverCard(previousCard);
         setCoverCrop(previousCrop);
         setError(deckSaveErrorMessage(e, t));
       }
     },
-    [coverCropTarget, coverEditable, coverCard, coverCrop, deckId, isThemeDeck, showSnackbar, t],
+    [
+      coverCropTarget,
+      coverEditable,
+      coverCard,
+      coverCrop,
+      deckId,
+      isThemeDeck,
+      saveDeckWithFlatCards,
+      showSnackbar,
+      slots,
+      t,
+    ],
   );
 
   const onDeleteDeck = useCallback(async () => {

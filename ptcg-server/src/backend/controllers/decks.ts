@@ -263,10 +263,19 @@ export class Decks extends Controller {
     deck.cardTypes = JSON.stringify(deckUtils.getDeckType());
     deck.manualArchetype1 = body.manualArchetype1 || '';
     deck.manualArchetype2 = body.manualArchetype2 || '';
-    deck.sleeveIdentifier = body.sleeveIdentifier || '';
-    deck.deckBoxIdentifier = body.deckBoxIdentifier || '';
-    deck.coinIdentifier = body.coinIdentifier || '';
-    deck.playmatIdentifier = body.playmatIdentifier || '';
+    // Omitted identifier means "leave unchanged"; callers that clear a slot send ''.
+    if (body.sleeveIdentifier !== undefined) {
+      deck.sleeveIdentifier = body.sleeveIdentifier || '';
+    }
+    if (body.deckBoxIdentifier !== undefined) {
+      deck.deckBoxIdentifier = body.deckBoxIdentifier || '';
+    }
+    if (body.coinIdentifier !== undefined) {
+      deck.coinIdentifier = body.coinIdentifier || '';
+    }
+    if (body.playmatIdentifier !== undefined) {
+      deck.playmatIdentifier = body.playmatIdentifier || '';
+    }
     if (body.coverCard !== undefined) {
       const coverResolved = body.coverCard
         ? (cardManager.getCardByName(body.coverCard)?.fullName ?? body.coverCard)
