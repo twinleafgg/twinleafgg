@@ -6,18 +6,15 @@ import {
   DoubleSide,
   Vector3,
   Scene,
-  Texture,
   Group
 } from 'three';
 import {
   BOARD3D_CARD_SLOT_BASE_HEIGHT,
   BOARD3D_CARD_SLOT_BASE_WIDTH,
-  BOARD_3D_BENCH_GENERAL_DROP_ZONE_IDLE_OPACITY,
-  BOARD_3D_BENCH_DROP_ZONE_IDLE_OPACITY,
   BOARD3D_DROP_ZONE_SNAP_DISTANCE,
   BOARD3D_DROP_ZONE_TARGET_SCALE,
 } from './board3d-constants';
-import { PlayerType, SlotType } from 'ptcg-server';
+import { PlayerType } from 'ptcg-server';
 import gsap from 'gsap';
 
 export enum DropZoneType {
@@ -44,11 +41,9 @@ export interface DropZoneConfig {
   index: number;
   width?: number;
   height?: number;
-  texture?: Texture;
 }
 
 // Visual configuration for drop zone states
-// When texture is present, base opacity is higher to ensure visibility
 const STATE_COLORS = {
   [DropZoneState.HIDDEN]: { color: 0x0052ff, emissive: 0x0052ff, opacity: 0 },
   [DropZoneState.IDLE]: { color: 0x0052ff, emissive: 0x0052ff, opacity: 0.15 },
@@ -56,9 +51,6 @@ const STATE_COLORS = {
   [DropZoneState.INVALID]: { color: 0xff3333, emissive: 0xff3333, opacity: 0.3 },
   [DropZoneState.OCCUPIED]: { color: 0xffaa00, emissive: 0xffaa00, opacity: 0.1 }
 };
-
-// Base opacity for zones with texture at rest (non-bench zones stay subtle)
-const TEXTURE_BASE_OPACITY = 0.01;
 
 // Outline color for board spot borders (white)
 const OUTLINE_COLOR = 0xffffff;
@@ -74,7 +66,6 @@ export class Board3dDropZone {
   private config: DropZoneConfig;
   private currentState: DropZoneState = DropZoneState.HIDDEN;
   private pulseAnimation: gsap.core.Tween | null = null;
-  private hasTexture: boolean = false;
 
   constructor(config: DropZoneConfig) {
     this.config = config;
@@ -87,22 +78,14 @@ export class Board3dDropZone {
     // Create plane geometry for the drop zone
     const geometry = new PlaneGeometry(width, height);
 
-    // Store texture flag
-    this.hasTexture = !!config.texture;
-
-    // Create material with initial state — bench planes need readable idle opacity
-    const baseOpacity = this.hasTexture
-      ? this.getIdleTextureOpacity()
-      : STATE_COLORS[DropZoneState.HIDDEN].opacity;
     // Higher emissive intensity for BENCH_GENERAL zones for better visibility
     const emissiveIntensity = config.type === DropZoneType.BENCH_GENERAL ? 1.0 : 0.5;
     this.material = new MeshStandardMaterial({
-      map: config.texture || undefined,
-      color: 0xffffff, // White to show texture properly
+      color: STATE_COLORS[DropZoneState.HIDDEN].color,
       emissive: STATE_COLORS[DropZoneState.HIDDEN].emissive,
       emissiveIntensity: emissiveIntensity,
       transparent: true,
-      opacity: baseOpacity,
+      opacity: STATE_COLORS[DropZoneState.HIDDEN].opacity,
       side: DoubleSide,
       depthWrite: false
     });
@@ -165,16 +148,6 @@ export class Board3dDropZone {
     }
   }
 
-  private getIdleTextureOpacity(): number {
-    if (this.config.type === DropZoneType.BENCH) {
-      return BOARD_3D_BENCH_DROP_ZONE_IDLE_OPACITY;
-    }
-    if (this.config.type === DropZoneType.BENCH_GENERAL) {
-      return BOARD_3D_BENCH_GENERAL_DROP_ZONE_IDLE_OPACITY;
-    }
-    return TEXTURE_BASE_OPACITY;
-  }
-
   getMesh(): Mesh {
     return this.mesh;
   }
@@ -209,15 +182,10 @@ export class Board3dDropZone {
     const stateConfig = STATE_COLORS[state];
 
     // Increase opacity for BENCH_GENERAL zones in VALID state for better visibility
-    let opacity = stateConfig.opacity;
+    let targetOpacity = stateConfig.opacity;
     if (this.config.type === DropZoneType.BENCH_GENERAL && state === DropZoneState.VALID) {
-      opacity = 0.6; // Higher opacity for better visibility of large zone
+      targetOpacity = 0.6; // Higher opacity for better visibility of large zone
     }
-
-    // If texture is present, ensure minimum opacity for visibility
-    const targetOpacity = this.hasTexture
-      ? Math.max(opacity, this.getIdleTextureOpacity())
-      : opacity;
 
     if (animate) {
       gsap.to(this.material, {
@@ -226,30 +194,23 @@ export class Board3dDropZone {
         ease: 'power2.out'
       });
 
-      // Update emissive for all zones (including those with textures) to show state color
+      // Emissive + base colour carry the state (green valid, red invalid, …).
       gsap.to(this.material.emissive, {
         r: ((stateConfig.emissive >> 16) & 255) / 255,
         g: ((stateConfig.emissive >> 8) & 255) / 255,
         b: (stateConfig.emissive & 255) / 255,
         duration: 0.2
       });
-
-      // Only update base color if no texture (texture uses white color)
-      if (!this.hasTexture) {
-        gsap.to(this.material.color, {
-          r: ((stateConfig.color >> 16) & 255) / 255,
-          g: ((stateConfig.color >> 8) & 255) / 255,
-          b: (stateConfig.color & 255) / 255,
-          duration: 0.2
-        });
-      }
+      gsap.to(this.material.color, {
+        r: ((stateConfig.color >> 16) & 255) / 255,
+        g: ((stateConfig.color >> 8) & 255) / 255,
+        b: (stateConfig.color & 255) / 255,
+        duration: 0.2
+      });
     } else {
       this.material.opacity = targetOpacity;
-      // Always update emissive to show state color
       this.material.emissive.setHex(stateConfig.emissive);
-      if (!this.hasTexture) {
-        this.material.color.setHex(stateConfig.color);
-      }
+      this.material.color.setHex(stateConfig.color);
     }
 
     // Start pulse animation for valid state
@@ -325,13 +286,7 @@ export class Board3dDropZone {
    * Hide the drop zone
    */
   hide(): void {
-    // If texture is present, keep it visible at minimum opacity
-    if (this.hasTexture) {
-      this.material.opacity = this.getIdleTextureOpacity();
-      this.currentState = DropZoneState.HIDDEN;
-    } else {
-      this.setState(DropZoneState.HIDDEN);
-    }
+    this.setState(DropZoneState.HIDDEN);
   }
 
   /**

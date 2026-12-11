@@ -63,6 +63,13 @@ type ZonePadProps = {
 
 /** Match {@link RoundedBoxGeometry} radius on each playmat half. */
 const PLAYMAT_HALF_CORNER = 0.18;
+/**
+ * Height of the printed art plane over the mat slab top (y=0).
+ * The camera far plane is 2000 with a 0.1 near plane, so at the far edge of the board a
+ * 2 mm gap is below one depth-buffer step and the plane z-fights the slab (striped mat).
+ * 3 cm is visually flat and well clear of the 0.052 slot outlines.
+ */
+const PLAYMAT_ART_LIFT = 0.03;
 
 /**
  * Alpha mask so a textured plane matches the rounded slab without ShapeGeometry UV breakage.
@@ -189,7 +196,9 @@ function PlaymatHalfArt({
     tex.generateMipmaps = true;
     tex.minFilter = LinearMipmapLinearFilter;
     tex.magFilter = LinearFilter;
-    tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    // Max anisotropy: the far half is viewed at a very grazing angle, and a lower cap
+    // leaves mipmap bands (thin repeated lines) across the opponent's mat art.
+    tex.anisotropy = gl.capabilities.getMaxAnisotropy();
     tex.needsUpdate = true;
   }, [gl, tex]);
 
@@ -213,6 +222,10 @@ function PlaymatHalfArt({
         metalness: 0.02,
         transparent: true,
         depthWrite: false,
+        // Bias the art toward the camera so it never loses the depth test to the slab top.
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -4,
         // One-sided; keep facing +Y after lay-flat so both halves stay visible from above.
         side: DoubleSide,
       }),
@@ -237,7 +250,7 @@ function PlaymatHalfArt({
       geometry={geometry}
       material={material}
       rotation={rotation}
-      position={[0, 0.002, z]}
+      position={[0, PLAYMAT_ART_LIFT, z]}
       receiveShadow={false}
     />
   );
@@ -474,7 +487,8 @@ export function Board3dStaticScene({
         position={[0, TABLE_Y, BOARD_CENTER_Z]}
         receiveShadow={false}
       />
-      <mesh geometry={geometries.outer} material={materials.trim} position={[0, -0.42, BOARD_CENTER_Z]} receiveShadow={false} />
+      {/* Rim top sits 5 cm under the mat (was 1 cm) — closer and it z-fights the slab top too. */}
+      <mesh geometry={geometries.outer} material={materials.trim} position={[0, -0.46, BOARD_CENTER_Z]} receiveShadow={false} />
       <mesh
         geometry={geometries.playmatHalf}
         material={materials.playmatBottom}

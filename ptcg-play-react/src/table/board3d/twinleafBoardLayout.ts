@@ -101,7 +101,10 @@ export function twinleafUserBenchRow(count: number): Vector3[] {
 }
 
 export function twinleafOpponentBenchRow(count: number): Vector3[] {
-  return Array.from({ length: count }, (_, i) => twinleafOpponentBenchWorld(i + 1));
+  // Mirror the near row: the far seat faces the near player, so its slot 0 must sit on
+  // the opposite side of the screen (2D board rotates the top half 180° the same way).
+  // Columns stay on the Twinleaf opponent grid — only the index → column order flips.
+  return Array.from({ length: count }, (_, i) => twinleafOpponentBenchWorld(count - i));
 }
 
 /**

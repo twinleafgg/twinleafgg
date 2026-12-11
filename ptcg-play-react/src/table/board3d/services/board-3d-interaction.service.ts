@@ -8,7 +8,6 @@ import {
   Camera,
   Scene,
   Object3D,
-  Texture,
   InstancedMesh,
   type Intersection,
 } from 'three';
@@ -170,7 +169,6 @@ export class Board3dInteractionService {
   // Drop zones
   private dropZones: Board3dDropZone[] = [];
   private occupiedZones: Set<string> = new Set();
-  private slotGridTexture: Texture | null = null;
   private currentBenchSizes: { bottom: number; top: number } = { bottom: 5, top: 5 };
 
   /** Matches server {@link GameSettings} flags for sandbox bench targeting. */
@@ -2728,11 +2726,6 @@ export class Board3dInteractionService {
     this.currentBenchSizes.bottom = bottomSize;
     this.currentBenchSizes.top = topSize;
 
-    // Load aqua grid texture for slots
-    if (!this.slotGridTexture) {
-      this.slotGridTexture = await this.assetLoader.loadSlotGridTexture();
-    }
-
     // Bottom player zones
     await this.createPlayerDropZones(
       scene,
@@ -2765,7 +2758,6 @@ export class Board3dInteractionService {
       index: 0,
       width: stW,
       height: stH,
-      texture: this.slotGridTexture ?? undefined
     });
     this.dropZones.push(stadiumZone);
 
@@ -2783,18 +2775,12 @@ export class Board3dInteractionService {
     positions: typeof ZONE_POSITIONS.bottomPlayer,
     benchSize: number = 5
   ): Promise<void> {
-    // Ensure texture is loaded
-    if (!this.slotGridTexture) {
-      this.slotGridTexture = await this.assetLoader.loadSlotGridTexture();
-    }
-
     // Active zone
     const activeZone = new Board3dDropZone({
       type: DropZoneType.ACTIVE,
       position: positions.active,
       player,
       index: 0,
-      texture: this.slotGridTexture ?? undefined
     });
     this.dropZones.push(activeZone);
 
@@ -2804,7 +2790,6 @@ export class Board3dInteractionService {
       position: positions.supporter,
       player,
       index: 0,
-      texture: this.slotGridTexture ?? undefined
     });
     this.dropZones.push(supporterZone);
 
@@ -2818,7 +2803,6 @@ export class Board3dInteractionService {
         index: i,
         width: BOARD3D_BENCH_DROP_ZONE_WIDTH,
         height: BOARD3D_BENCH_DROP_ZONE_HEIGHT,
-        texture: this.slotGridTexture ?? undefined
       });
       this.dropZones.push(benchZone);
     });
@@ -2844,7 +2828,6 @@ export class Board3dInteractionService {
         index: -1, // Special index for general zone
         width: benchWidth,
         height: benchHeight,
-        texture: this.slotGridTexture ?? undefined
       });
       this.dropZones.push(generalBenchZone);
     }
@@ -2860,7 +2843,6 @@ export class Board3dInteractionService {
       index: 0,
       width: TWINLEAF_BOARD_W * 0.85 * dzScale,
       height: (TWINLEAF_BOARD_W / 2) * 0.9 * dzScale,
-      texture: this.slotGridTexture ?? undefined
     });
     this.dropZones.push(boardZone);
   }

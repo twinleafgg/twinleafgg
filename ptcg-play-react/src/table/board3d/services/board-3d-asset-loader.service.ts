@@ -1,4 +1,4 @@
-import { CanvasTexture, SRGBColorSpace, TextureLoader, Texture, RepeatWrapping } from 'three';
+import { CanvasTexture, SRGBColorSpace, TextureLoader, Texture } from 'three';
 import type { HoloVariant } from '../../../components/cards/holoVariant';
 import { holoMaskUrl } from '../../../components/cards/holoMaskUrl';
 import { processFoilImageToMaskCanvas } from '../../../components/cards/processFoilLuminanceMask';
@@ -54,8 +54,6 @@ export class Board3dAssetLoaderService {
   /** URLs that must never be LRU-evicted (board chrome). */
   private pinnedTextureUrls = new Set<string>();
   private cardBackTexture: Texture | null = null;
-  private boardGridTexture: Texture | null = null;
-  private slotGridTexture: Texture | null = null;
   private cardMaskTexture: Texture | null = null;
   private holo2dMaskByUrl: Map<string, Texture> = new Map();
   /** GPU max anisotropy; updated once the WebGL renderer is ready. */
@@ -128,14 +126,6 @@ export class Board3dAssetLoaderService {
     if (this.cardBackTexture) {
       this.cardBackTexture.anisotropy = this.maxAnisotropy;
       this.cardBackTexture.needsUpdate = true;
-    }
-    if (this.boardGridTexture) {
-      this.boardGridTexture.anisotropy = this.maxAnisotropy;
-      this.boardGridTexture.needsUpdate = true;
-    }
-    if (this.slotGridTexture) {
-      this.slotGridTexture.anisotropy = this.maxAnisotropy;
-      this.slotGridTexture.needsUpdate = true;
     }
     if (this.cardMaskTexture) {
       this.cardMaskTexture.anisotropy = this.maxAnisotropy;
@@ -298,34 +288,6 @@ export class Board3dAssetLoaderService {
   }
 
   /**
-   * Load the black grid texture for the board surface
-   */
-  async loadBoardGridTexture(): Promise<Texture> {
-    if (this.boardGridTexture) {
-      return this.boardGridTexture;
-    }
-
-    try {
-      const gridUrl = publicAssetUrl('assets/textures/black_grid.png');
-      const texture = await this.textureLoader.loadAsync(gridUrl);
-      texture.colorSpace = 'srgb';
-      this.applyAnisotropy(texture);
-      texture.flipY = false; // Don't flip for board texture
-
-      // Configure for tiling
-      texture.wrapS = RepeatWrapping;
-      texture.wrapT = RepeatWrapping;
-      texture.repeat.set(10, 10); // Tile 10x10 across the 50x50 board
-
-      this.boardGridTexture = texture;
-      return texture;
-    } catch (error) {
-      console.error('Failed to load board grid texture:', error);
-      return this.createFallbackTexture();
-    }
-  }
-
-  /**
    * Load the twinleaf board center texture
    */
   async loadBoardCenterTexture(): Promise<Texture> {
@@ -444,29 +406,6 @@ export class Board3dAssetLoaderService {
   }
 
   /**
-   * Load the aqua grid texture for board slots
-   */
-  async loadSlotGridTexture(): Promise<Texture> {
-    if (this.slotGridTexture) {
-      return this.slotGridTexture;
-    }
-
-    try {
-      const gridUrl = publicAssetUrl('assets/textures/aqua_grid.png');
-      const texture = await this.textureLoader.loadAsync(gridUrl);
-      texture.colorSpace = 'srgb';
-      this.applyAnisotropy(texture);
-      texture.flipY = false; // Don't flip for slot texture
-
-      this.slotGridTexture = texture;
-      return texture;
-    } catch (error) {
-      console.error('Failed to load slot grid texture:', error);
-      return this.createFallbackTexture();
-    }
-  }
-
-  /**
    * Create a simple fallback texture
    */
   private createFallbackTexture(): Texture {
@@ -502,16 +441,6 @@ export class Board3dAssetLoaderService {
     if (this.cardBackTexture) {
       this.cardBackTexture.dispose();
       this.cardBackTexture = null;
-    }
-
-    if (this.boardGridTexture) {
-      this.boardGridTexture.dispose();
-      this.boardGridTexture = null;
-    }
-
-    if (this.slotGridTexture) {
-      this.slotGridTexture.dispose();
-      this.slotGridTexture = null;
     }
 
     if (this.cardMaskTexture) {

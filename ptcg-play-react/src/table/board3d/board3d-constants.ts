@@ -14,10 +14,6 @@ export const BOARD_3D_CENTER_EMBLEM_SIZE = TWINLEAF_EMBLEM_SIZE;
 export const BOARD_3D_BENCH_OUTLINE_THICKNESS = 0.02;
 /** Grid overlay + non-bench slot ribbons (white). */
 export const BOARD_3D_BENCH_OUTLINE_COLOR = 0xffffff;
-/** Idle visibility for bench slot / bench-general drop planes — must be > 0 or bench reads as empty. */
-export const BOARD_3D_BENCH_DROP_ZONE_IDLE_OPACITY = 0.14;
-/** Idle visibility for the large bench-general drop plane behind the row. */
-export const BOARD_3D_BENCH_GENERAL_DROP_ZONE_IDLE_OPACITY = 0.09;
 
 /** Imperative deck bulk meshes: exclude from raycast lists ({@link Board3dInteractionService.updateInteractiveObjects}). */
 export const BOARD3D_DECK_BULK_VISUAL_UD = 'deckBulkVisualOnly' as const;

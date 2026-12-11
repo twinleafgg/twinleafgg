@@ -1617,12 +1617,8 @@ export class Board3dController {
     // Twinleaf square board surface
     const boardGeometry = new PlaneGeometry(TWINLEAF_BOARD_MESH_W, TWINLEAF_BOARD_MESH_H);
 
-    // Load black grid texture
-    // const boardTexture = await this.assetLoader.loadBoardGridTexture();
-
-    // Board material - dark grey (texture commented out)
+    // Board material - dark grey
     const boardMaterial = new MeshStandardMaterial({
-      // map: boardTexture,
       color: 0x404040, // Dark grey
       roughness: 1,
       metalness: 0.0,

@@ -14,7 +14,9 @@ import {
   TWINLEAF_EMBLEM_SIZE,
   twinleafFracToWorld,
   twinleafOpponentBenchLeftFrac,
+  twinleafOpponentBenchRow,
   twinleafUserBenchLeftFrac,
+  twinleafUserBenchRow,
   twinleafUserPrizeFrac,
   getTwinleafCoreZones,
 } from './twinleafBoardLayout';
@@ -49,6 +51,21 @@ describe('twinleafBoardLayout', () => {
       const expectedLeft = (TWINLEAF_CARD_W * (2 * i + 1)) / 2 / TWINLEAF_BOARD_W;
       expect(twinleafOpponentBenchLeftFrac(i)).toBeCloseTo(expectedLeft, 10);
     }
+  });
+
+  it('mirrors the opponent bench across the board so each seat keeps slot 0 on its own side', () => {
+    const user = twinleafUserBenchRow(5);
+    const opponent = twinleafOpponentBenchRow(5);
+    expect(user).toHaveLength(5);
+    expect(opponent).toHaveLength(5);
+    for (let i = 0; i < 5; i++) {
+      // Far seat faces the near player: slot i must sit opposite the near player's slot i,
+      // the same way the 2D board rotates the top half 180°.
+      expect(opponent[i]!.x).toBeCloseTo(-user[i]!.x, 6);
+    }
+    // Slot 0 and slot 4 swap screen sides between seats.
+    expect(opponent[0]!.x).toBeGreaterThan(0);
+    expect(user[0]!.x).toBeLessThan(0);
   });
 
   it('matches Twinleaf prize column/nudge with bench-aligned bottom row', () => {
