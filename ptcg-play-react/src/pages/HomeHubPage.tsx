@@ -116,13 +116,14 @@ const TILES = [
     wash: styles.washSpectate,
     art: spectateArt,
   },
-  {
-    to: '/quests',
-    kind: 'quests' as const,
-    nameKey: 'QUESTS_TITLE' as const,
-    desc: 'Complete objectives, unlock cards',
-    wash: styles.washRank,
-  },
+  // Quests tile hidden for now
+  // {
+  //   to: '/quests',
+  //   kind: 'quests' as const,
+  //   nameKey: 'QUESTS_TITLE' as const,
+  //   desc: 'Complete objectives, unlock cards',
+  //   wash: styles.washRank,
+  // },
   {
     to: '/addons',
     kind: 'addons' as const,
