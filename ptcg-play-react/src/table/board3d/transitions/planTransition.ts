@@ -73,6 +73,15 @@ export type TransitionStep =
       source: 'hand' | 'deck';
     }
   | {
+      kind: 'boardSwap';
+      playerId: number;
+      /**
+       * Pokémon that traded board slots (retreat / switch). One step holds every move so the
+       * cards fly at the same time: Active→bench and the bench Pokémon→Active.
+       */
+      moves: { cardId: number; from: BoardCardLocation; to: BoardCardLocation }[];
+    }
+  | {
       kind: 'attack';
       playerId: number;
       /** Damage added to the opponent's Active this tick (0 if none / self-target). */
@@ -156,6 +165,7 @@ const STEP_ORDER: TransitionStep['kind'][] = [
   'trainerToDiscard',
   'pokemonToBoard',
   'energyAttach',
+  'boardSwap',
   // attack / coinFlip are appended in log order after per-player steps
   'showCards',
 ];
@@ -452,6 +462,34 @@ function planPlayer(
     pokemonToBoard.filter((p) => p.source === 'deck').length +
     energyAttach.filter((e) => e.source === 'deck').length;
 
+  // --- Board slot swaps (retreat / switch) -----------------------------------
+  // A top Pokémon that changed slots. Retreat moves the Active down to a bench slot and
+  // that bench Pokémon up, so both moves travel in one step and cross in the air.
+  const boardSwaps: { cardId: number; from: BoardCardLocation; to: BoardCardLocation }[] = [];
+  if (!suppressBoardSteps) {
+    for (const [id, nextLoc] of N.boardCards) {
+      if (!nextLoc.isTopPokemon) {
+        continue;
+      }
+      const prev = prevOrigin(id);
+      if (prev?.zone !== 'board' || !prev.loc || prev.playerId !== playerId) {
+        continue;
+      }
+      // Only the slot's displayed Pokémon moves; its attachments travel with it.
+      if (!prev.loc.isTopPokemon) {
+        continue;
+      }
+      if (boardLocKey(prev.loc) === boardLocKey(nextLoc)) {
+        continue;
+      }
+      boardSwaps.push({
+        cardId: id,
+        from: prev.loc,
+        to: { slot: nextLoc.slot, index: nextLoc.index, isTopPokemon: true },
+      });
+    }
+  }
+
   // --- Hand bookkeeping ------------------------------------------------------
   const emptied = emptiedPrizeSlots(P, N);
   const handToDeckIds: number[] = [];
@@ -641,6 +679,10 @@ function planPlayer(
     for (const step of energyAttach) {
       steps.push(step);
     }
+  }
+
+  if (boardSwaps.length > 0) {
+    steps.push({ kind: 'boardSwap', playerId, moves: boardSwaps });
   }
 
   // Mulligan return during setup; leave-setup hand churn snaps into place.

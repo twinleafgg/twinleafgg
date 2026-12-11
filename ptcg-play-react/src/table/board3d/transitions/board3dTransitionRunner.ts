@@ -275,6 +275,9 @@ export class Board3dTransitionRunner {
           case 'energyAttach':
             await this.runEnergyAttach(step);
             break;
+          case 'boardSwap':
+            await this.runBoardSwap(step);
+            break;
           case 'attack':
             await this.runAttack(step);
             break;
@@ -850,6 +853,91 @@ export class Board3dTransitionRunner {
         if (energies) {
           await this.host.stateSync.refreshEnergyOverlayForCard(hostMeshId, energies);
         }
+      }
+      await this.render();
+    }
+  }
+
+  /**
+   * Retreat / switch: the Pokémon that trade slots fly past each other, then the synced
+   * state paints the slots as usual.
+   */
+  private async runBoardSwap(
+    step: Extract<TransitionStep, { kind: 'boardSwap' }>,
+  ): Promise<void> {
+    const seat = this.seatOf(step.playerId);
+    const meshIdFor = (loc: BoardCardLocation) => boardSlotMeshId(seat, step.playerId, loc);
+
+    // Hide every slot that takes part so the synced next state cannot snap mid-flight.
+    const slotMeshIds = new Set<string>();
+    for (const move of step.moves) {
+      slotMeshIds.add(meshIdFor(move.from));
+      slotMeshIds.add(meshIdFor(move.to));
+    }
+    for (const meshId of slotMeshIds) {
+      this.host.hideBoardEntrance(meshId);
+    }
+    await this.render();
+
+    const flights: Board3dCard[] = [];
+    try {
+      const player = this.playerOf(step.playerId);
+      const prepared = await Promise.all(
+        step.moves.map(async (move, i) => {
+          const card = findCard(player, move.cardId);
+          if (!card) {
+            return null;
+          }
+          const fromMesh = this.host.stateSync.getCardById(meshIdFor(move.from));
+          const toMesh = this.host.stateSync.getCardById(meshIdFor(move.to));
+          const start = fromMesh
+            ? fromMesh.getGroup().position.clone()
+            : this.boardSlotWorld(step.playerId, move.from);
+          const target = toMesh
+            ? toMesh.getGroup().position.clone()
+            : this.boardSlotWorld(step.playerId, move.to);
+          const startScale =
+            fromMesh?.getGroup().scale.x ??
+            (move.from.slot === 'active' ? BOARD3D_ACTIVE_SCALE : 1.0);
+          const targetScale =
+            toMesh?.getGroup().scale.x ??
+            (move.to.slot === 'active' ? BOARD3D_ACTIVE_SCALE : 1.0);
+          const flight = await this.createFlightCard(step.playerId, card, start, {
+            faceDown: false,
+            scale: startScale,
+          });
+          // Keep the flight hidden until every card is ready, so both start together.
+          flight.getGroup().visible = false;
+          flights.push(flight);
+          return {
+            card: flight.getGroup(),
+            target,
+            targetScale,
+            targetRotationY: seat === 'topPlayer' ? Math.PI : 0,
+            // Different arc heights so the two cards pass each other cleanly.
+            lift: 1.15 + (i % 2) * 0.7,
+          };
+        }),
+      );
+
+      const moves = prepared.filter(
+        (move): move is NonNullable<typeof move> => move != null,
+      );
+      if (moves.length > 0) {
+        playSfx('newactivepokemon');
+        for (const move of moves) {
+          move.card.visible = true;
+        }
+        await this.host.animationService.playBoardSlotSwap(moves);
+        this.host.markDirty();
+      }
+    } finally {
+      for (const flight of flights) {
+        flight.getGroup().removeFromParent();
+        flight.dispose();
+      }
+      for (const meshId of slotMeshIds) {
+        this.host.showBoardEntrance(meshId);
       }
       await this.render();
     }

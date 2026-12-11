@@ -616,6 +616,95 @@ export class Board3dAnimationService {
   }
 
   /**
+   * Retreat / switch: several board cards trade slots at the same time. Each card arcs to its
+   * destination, so the Active and the bench Pokémon pass each other above the board.
+   */
+  playBoardSlotSwap(
+    moves: {
+      card: Object3D;
+      /** World position where the card lands. */
+      target: Vector3;
+      targetScale: number;
+      targetRotationY: number;
+      /** Arc apex height above the straight line from start to target (keeps paths apart). */
+      lift: number;
+    }[],
+  ): Promise<void> {
+    if (moves.length === 0) {
+      return Promise.resolve();
+    }
+    const duration = 0.55;
+    return new Promise(resolve => {
+      const timeline = gsap.timeline({
+        onComplete: () => {
+          this.removeAnimation(timeline);
+          resolve();
+        },
+        onKill: () => {
+          this.removeAnimation(timeline);
+          resolve();
+        },
+      });
+
+      for (const move of moves) {
+        const { card, target, targetScale, targetRotationY, lift } = move;
+        const start = card.position.clone();
+        const control = start.clone().lerp(target, 0.5);
+        control.y = Math.max(start.y, target.y) + lift;
+        const prevRenderOrder = card.renderOrder;
+        const progress = { t: 0 };
+
+        timeline.call(() => {
+          card.renderOrder = 100;
+        }, undefined, 0);
+        timeline.to(
+          progress,
+          {
+            t: 1,
+            duration,
+            ease: 'power2.inOut',
+            onUpdate: () => {
+              const t = progress.t;
+              const u = 1 - t;
+              card.position.set(
+                u * u * start.x + 2 * u * t * control.x + t * t * target.x,
+                u * u * start.y + 2 * u * t * control.y + t * t * target.y,
+                u * u * start.z + 2 * u * t * control.z + t * t * target.z,
+              );
+            },
+          },
+          0,
+        );
+        timeline.to(
+          card.rotation,
+          { x: 0, y: targetRotationY, z: 0, duration, ease: 'power2.inOut' },
+          0,
+        );
+        timeline.to(
+          card.scale,
+          {
+            x: targetScale,
+            y: targetScale,
+            z: targetScale,
+            duration,
+            ease: 'power2.inOut',
+          },
+          0,
+        );
+        timeline.call(() => {
+          card.position.copy(target);
+          card.rotation.set(0, targetRotationY, 0);
+          card.scale.setScalar(targetScale);
+          card.renderOrder = prevRenderOrder;
+        }, undefined, duration);
+      }
+
+      this.activeAnimations.push(timeline);
+      this.updateAnimationState();
+    });
+  }
+
+  /**
    * Ability activation timing: lift render order for the spotlight cutout, then hold for the DOM overlay duration.
    */
   playAbilityActivationAnimation(card: Object3D): Promise<void> {
