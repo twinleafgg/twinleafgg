@@ -8,6 +8,7 @@ import { Effect } from "../effects/effect";
 import { shouldPreventAttackEffects, shouldPreventAttackDamage, shouldApplyDamageReduction, getActiveSurviveOnTenHpOptions, shouldKnockOutIfDamaged, getActiveRetaliateOnDamage, retaliateDamageEffect, RetaliateDamageEffect, EffectOfAttackEffect } from "../effects/effect-of-attack-effects";
 import { AttackEffect, KnockOutAttackEffect, HealEffect } from "../effects/game-effects";
 import { GameStatsTracker } from "../game-stats-tracker";
+import { markDamagedByAttack } from "../../quests/quest-tracker";
 import { TAKE_X_PRIZES, MOVE_CARDS, MOVE_POKEMON_OFF_BOARD, COIN_FLIP_PROMPT } from "../prefabs/prefabs";
 import { StateUtils } from "../state-utils";
 import { State, GamePhase } from "../state/state";
@@ -23,6 +24,9 @@ function applyPutDamage(store: StoreLike, state: State, effect: PutDamageEffect)
   }
 
   const damage = Math.max(0, effect.damage);
+  if (damage > 0) {
+    markDamagedByAttack(target, effect.player, effect.source?.getPokemonCard(), effect.attack.name, state.turn);
+  }
   target.damage += damage;
 
   if (damage > 0) {
@@ -212,6 +216,9 @@ export function attackReducer(store: StoreLike, state: State, effect: Effect): S
   if (effect instanceof AfterWeaknessAndResistanceEffect) {
     const target = effect.target;
     const damage = Math.max(0, effect.damage);
+    if (damage > 0) {
+      markDamagedByAttack(target, effect.player, effect.source?.getPokemonCard(), effect.attack.name, state.turn);
+    }
     target.damage += damage;
 
     // Track damage dealt by the attacking Pokemon
@@ -303,6 +310,9 @@ export function attackReducer(store: StoreLike, state: State, effect: Effect): S
     }
 
     const damage = Math.max(0, effect.damage);
+    if (damage > 0) {
+      markDamagedByAttack(target, effect.player, effect.source?.getPokemonCard(), effect.attack.name, state.turn);
+    }
     target.damage += damage;
 
     const targetOwner = StateUtils.findOwner(state, target);
@@ -373,6 +383,9 @@ export function attackReducer(store: StoreLike, state: State, effect: Effect): S
     }
 
     const damage = Math.max(0, effect.damage);
+    if (damage > 0) {
+      markDamagedByAttack(target, effect.player, effect.source?.getPokemonCard(), effect.attack.name, state.turn);
+    }
     target.damage += damage;
 
     if (damage > 0) {

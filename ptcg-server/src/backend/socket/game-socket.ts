@@ -16,6 +16,7 @@ import { SocketWrapper, Response } from './socket-wrapper';
 import { GameStateBroadcaster } from './game-state-broadcaster';
 import { SocketClient } from './socket-client';
 import { selfPlayFocusPlayerId } from '../../game/core/self-play-focus';
+import { findLockedQuestCards } from '../services/quest-service';
 import { Action, AddPlayerAction, AppendLogAction, AttackAction, CardTarget, ConcedeAction, GameLog, PassTurnAction, PlayCardAction, ReorderBenchAction, ReorderHandAction, RetreatAction, RetreatStartAction, UseAbilityAction, UseEnergyAbilityAction, UseStadiumAction, UseTrainerAbilityAction } from '../../game';
 
 export class GameSocket {
@@ -240,7 +241,21 @@ export class GameSocket {
     this.dispatch(params.gameId, action, response);
   }
 
-  private playGame(params: { gameId: number, deck: string[], artworks?: { code: string; artworkId?: number }[], sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string, playmatImagePath?: string }, response: Response<void>) {
+  private async playGame(params: { gameId: number, deck: string[], artworks?: { code: string; artworkId?: number }[], sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string, playmatImagePath?: string }, response: Response<void>) {
+    // The deck arrives from the client here, so quest locks must be enforced
+    // server-side before it reaches the engine.
+    try {
+      const locked = await findLockedQuestCards(this.client.user.id, params.deck ?? []);
+      if (locked.length > 0) {
+        response('error', ApiErrorEnum.CARD_LOCKED);
+        return;
+      }
+    } catch (error) {
+      console.error('Quest deck validation failed:', error);
+      response('error', ApiErrorEnum.SERVER_ERROR);
+      return;
+    }
+
     const action = new AddPlayerAction(this.client.id, this.client.user.name, params.deck, undefined, undefined, params.sleeveImagePath, params.deckBoxImagePath, params.coinImagePath, params.playmatImagePath);
     this.dispatch(params.gameId, action, response);
   }

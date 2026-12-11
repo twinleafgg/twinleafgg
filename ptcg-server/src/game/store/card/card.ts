@@ -20,6 +20,13 @@ export abstract class Card {
   public regulationMark: string = '';
 
   /**
+   * Set on quest reward printings. The printing stays unavailable to an account
+   * (deck editor, deck save, game start) until the quest is completed.
+   * See `game/quests/quest-registry.ts`.
+   */
+  public questId: string = '';
+
+  /**
    * Common properties applied to a card (Rule Box mechanics, labels, owners, etc.)
    * The engine may check these automatically to apply certain effects, for example, deck validation or taking extra Prize cards on KO.
    * Labels with associated rules text/Rule Boxes will have that text dynamically added at runtime. Do not add it manually.

@@ -66,6 +66,7 @@ import {
   ToolEffect,
 } from '../effects/play-card-effects';
 import { GameStatsTracker } from '../game-stats-tracker';
+import { markDamagedByAttack, markDamagedByOther } from '../../quests/quest-tracker';
 import { AttachEnergyOptions, AttachEnergyPrompt } from '../prompts/attach-energy-prompt';
 import { ChooseCardsPrompt, ChooseCardsOptions, matchesPromptFilter } from '../prompts/choose-cards-prompt';
 import { ChooseEnergyPrompt } from '../prompts/choose-energy-prompt';
@@ -478,6 +479,7 @@ export function MOVE_DAMAGE_COUNTERS(
           continue;
         }
         source.damage -= damageMultiple;
+        markDamagedByOther(target, state.turn);
         target.damage += damageMultiple;
       }
     },
@@ -557,6 +559,7 @@ export function MOVE_DAMAGE_FROM_YOUR_BENCH_TO_OPPONENTS_ACTIVE(
       // ...but a target that prevents effects of attacks (e.g. Mist Energy)
       // does not receive them.
       if (!moveEffect.preventDefault) {
+        markDamagedByAttack(moveEffect.target, effect.player, effect.source?.getPokemonCard(), effect.attack.name, state.turn);
         moveEffect.target.damage += moveEffect.damage;
       }
     },

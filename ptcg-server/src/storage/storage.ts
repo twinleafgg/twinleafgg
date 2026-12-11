@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Connection, createConnection, EntityManager, getConnectionManager } from 'typeorm';
 import {
   Avatar, Conversation, Deck, ThemeDeckCover, DisconnectedSession, Match, Message, Replay, GameSnapshot, User,
-  BattlePassSeason, BattlePassReward, AvatarCatalog, UserBattlePass, UserUnlockedItem,
+  BattlePassSeason, BattlePassReward, AvatarCatalog, UserBattlePass, UserUnlockedItem, UserQuestProgress,
   Friend, FriendRequest, CardArtwork, UserFavoriteCard, Sleeve, DeckBox, Coin, Playmat, MatchXpAward,
   Addon, UserAddonInstall
 } from './';
@@ -41,6 +41,7 @@ export class Storage {
       AvatarCatalog,
       UserBattlePass,
       UserUnlockedItem,
+      UserQuestProgress,
       CardArtwork,
       UserFavoriteCard,
       Sleeve,

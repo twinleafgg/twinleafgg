@@ -20,6 +20,7 @@ import { Attack } from '../card/pokemon-types';
 import { ChooseAttackPrompt } from '../prompts/choose-attack-prompt';
 import { runDelegatedCopiedAttackGenerator } from './copy-attack-delegation';
 import { blockCannotUseAttacksNextTurn } from './copy-attack-prefabs';
+import { markDamagedByAttack } from '../../quests/quest-tracker';
 
 export {
   cloneAttack,
@@ -577,6 +578,7 @@ export function THIS_ATTACKS_DAMAGE_ISNT_AFFECTED_BY_EFFECTS(
   effect.damage = 0;
 
   if (damage > 0) {
+    markDamagedByAttack(opponent.active, effect.player, effect.source?.getPokemonCard(), effect.attack.name);
     opponent.active.damage += damage;
     const afterDamage = new AfterDamageEffect(effect, damage);
     state = store.reduceEffect(state, afterDamage);

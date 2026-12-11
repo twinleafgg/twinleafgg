@@ -43,6 +43,7 @@ import { DeckBoxPreviewPage } from './pages/deck-box-preview/DeckBoxPreviewPage'
 import { AttackAbilityAnnouncePage } from './pages/attack-ability-announce/AttackAbilityAnnouncePage';
 import { DeckCustomizePage } from './pages/deck-customize/DeckCustomizePage';
 import { BattlePassPage } from './pages/BattlePassPage';
+import { QuestsPage } from './pages/QuestsPage';
 import { CubeListPage } from './cube/CubeListPage';
 import { CubeEditorPage } from './cube/CubeEditorPage';
 import { CubeDraftRoomPage } from './cube/CubeDraftRoomPage';
@@ -107,6 +108,7 @@ export default function App() {
                 <Route path="/message/:userId" element={<MessagesPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/battle-pass" element={<BattlePassPage />} />
+                <Route path="/quests" element={<QuestsPage />} />
                 <Route path="/addons" element={<AddonsPage />} />
                 <Route path="/profile" element={<ProfileMeRedirect />} />
                 <Route path="/profile/:userId" element={<ProfilePageRoute />} />

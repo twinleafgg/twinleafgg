@@ -5,10 +5,11 @@ import es from '../../../ptcg-play/src/assets/i18n/es.json';
 import jp from '../../../ptcg-play/src/assets/i18n/jp.json';
 import fr from '../../../ptcg-play/src/assets/i18n/fr.json';
 import { CUBE_EN } from '../cube/cubeStrings';
+import { QUESTS_EN } from './questsStrings';
 import { isSupportedLanguage, type SupportedLanguageCode } from './languages';
 
 const resources = {
-  en: { translation: { ...en, ...CUBE_EN } },
+  en: { translation: { ...en, ...CUBE_EN, ...QUESTS_EN } },
   es: { translation: es },
   jp: { translation: jp },
   fr: { translation: fr },

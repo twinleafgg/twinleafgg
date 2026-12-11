@@ -11,6 +11,7 @@ import { State } from "../state/state";
 import { AbstractAttackEffect, ApplyWeaknessEffect, PutDamageEffect, DealDamageEffect } from "./attack-effects";
 import { Effect } from "./effect";
 import { AttackEffect } from "./game-effects";
+import { markDamagedByAttack } from "../../quests/quest-tracker";
 
 // =============================================================================
 // Shared helpers
@@ -1273,6 +1274,7 @@ export class RetaliateDamageEffect extends EffectOfAttackEffect {
 
   applyEffect(): void {
     if (this.damage > 0) {
+      markDamagedByAttack(this.target, this.player, this.source?.getPokemonCard(), this.attack?.name);
       this.target.damage += this.damage;
     }
   }

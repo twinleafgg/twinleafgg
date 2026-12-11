@@ -26,6 +26,7 @@ import {
   Snapshots,
   ResetPassword,
   BattlePass,
+  Quests,
   Sleeves,
   DeckBoxes,
   Coins,
@@ -127,6 +128,7 @@ export class App {
     define('/v1/snapshots', Snapshots);
     define('/v1/resetPassword', ResetPassword);
     define('/v1/battlepass', BattlePass);
+    define('/v1/quests', Quests);
     define('/v1/sleeves', Sleeves);
     define('/v1/deck-boxes', DeckBoxes);
     define('/v1/coins', Coins);

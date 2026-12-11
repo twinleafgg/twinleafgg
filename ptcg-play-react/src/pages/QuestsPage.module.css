@@ -1,0 +1,165 @@
+.main {
+  padding: 28px clamp(16px, 4vw, 48px) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: #f2f5ff;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 40px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 620px;
+  color: rgba(226, 233, 255, 0.72);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.muted {
+  margin: 0;
+  color: rgba(226, 233, 255, 0.6);
+  font-size: 14px;
+}
+
+.error {
+  margin: 0;
+  color: #ff9b9b;
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.quest {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(24, 32, 58, 0.92), rgba(13, 18, 33, 0.92));
+  border: 1px solid rgba(120, 148, 220, 0.22);
+  box-shadow: 0 12px 30px rgba(4, 8, 20, 0.35);
+}
+
+.questDone {
+  border-color: rgba(126, 226, 176, 0.45);
+}
+
+.art {
+  flex: 0 0 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardImage {
+  width: 108px;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+}
+
+.cardFallback {
+  width: 108px;
+  height: 150px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  color: rgba(180, 200, 255, 0.6);
+  background: rgba(120, 148, 220, 0.12);
+  border: 1px dashed rgba(120, 148, 220, 0.35);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.questTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.badgeDone,
+.badgeLocked {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badgeDone {
+  color: #08251a;
+  background: #7ee2b0;
+}
+
+.badgeLocked {
+  color: rgba(226, 233, 255, 0.8);
+  background: rgba(120, 148, 220, 0.18);
+}
+
+.description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(226, 233, 255, 0.78);
+}
+
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(120, 148, 220, 0.18);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6f8cff, #7ee2b0);
+  transition: width 220ms ease;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: rgba(226, 233, 255, 0.66);
+}
+
+.doneNote {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7ee2b0;
+}

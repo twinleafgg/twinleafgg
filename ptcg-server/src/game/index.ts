@@ -1,6 +1,10 @@
 export * from './cards/card-manager';
 export * from './cards/deck-analyser';
 
+export * from './quests/quest-events';
+export * from './quests/quest-registry';
+export * from './quests/quest-tracker';
+
 export * from './format/printing-release-date';
 
 export * from './core/game-settings';

@@ -12,6 +12,7 @@ import { deepCompare } from '../../utils/utils';
 import { Base64 } from '../../utils';
 import { ApiErrorEnum } from '../common/errors';
 import { GameStateBroadcaster, isSocketClient, viewerFromSocketClient } from './game-state-broadcaster';
+import { findLockedQuestCards } from '../services/quest-service';
 
 export class CoreSocket {
 
@@ -113,8 +114,14 @@ export class CoreSocket {
     response('ok', this.buildCoreInfo());
   }
 
-  private createGame(params: { deck: string[], gameSettings: GameSettings, clientId?: number, artworks?: { code: string; artworkId?: number }[], deckId?: number, sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string, playmatImagePath?: string },
-    response: Response<GameState>): void {
+  private async createGame(params: { deck: string[], gameSettings: GameSettings, clientId?: number, artworks?: { code: string; artworkId?: number }[], deckId?: number, sleeveImagePath?: string, deckBoxImagePath?: string, coinImagePath?: string, playmatImagePath?: string },
+    response: Response<GameState>): Promise<void> {
+    const lockedCards = await findLockedQuestCards(this.client.user.id, params.deck ?? []);
+    if (lockedCards.length > 0) {
+      response('error', ApiErrorEnum.CARD_LOCKED);
+      return;
+    }
+
     const gameSettings = coerceGameSettings(params.gameSettings);
     // Validate that only admins can enable sandbox mode
     if (gameSettings.sandboxMode && this.client.user.roleId !== 4) {
@@ -137,7 +144,7 @@ export class CoreSocket {
     response('ok', CoreSocket.buildGameState(game, this.client));
   }
 
-  private createSelfPlayGame(
+  private async createSelfPlayGame(
     params: {
       deck: string[];
       secondDeck: string[];
@@ -154,7 +161,16 @@ export class CoreSocket {
       secondPlaymatImagePath?: string;
     },
     response: Response<GameState>,
-  ): void {
+  ): Promise<void> {
+    const lockedCards = await findLockedQuestCards(
+      this.client.user.id,
+      [...(params.deck ?? []), ...(params.secondDeck ?? [])],
+    );
+    if (lockedCards.length > 0) {
+      response('error', ApiErrorEnum.CARD_LOCKED);
+      return;
+    }
+
     const gameSettings = coerceGameSettings(params.gameSettings);
     if (gameSettings.sandboxMode && this.client.user.roleId !== 4) {
       response('error', ApiErrorEnum.ACTION_INVALID);

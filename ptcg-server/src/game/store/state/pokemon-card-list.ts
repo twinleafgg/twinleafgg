@@ -7,6 +7,7 @@ import { Marker } from './card-marker';
 import { PendingEnergyAttachDamageCounters, PendingEnergyAttachFromHandConsequence } from './pending-energy-attach-effects';
 import { State } from './state';
 import { StateUtils } from '../state-utils';
+import type { LastDamageSource } from '../../quests/quest-events';
 
 /** Filters for {@link PokemonCardList.preventDamageNextTurn} attack damage prevention. */
 export interface PreventDamageFilter {
@@ -69,6 +70,11 @@ export type StoredRetaliateOnDamage = RetaliateOnDamageOptions & {
 
 export class PokemonCardList extends CardList {
   public damage: number = 0;
+  /**
+   * How the most recent damage landed on this slot, for knockout attribution.
+   * Plain data, so it survives undo, reconnection, snapshots and replays.
+   */
+  public lastDamage?: LastDamageSource;
   public hp: number = 0;
   public specialConditions: SpecialCondition[] = [];
   public poisonDamage: number = 10;

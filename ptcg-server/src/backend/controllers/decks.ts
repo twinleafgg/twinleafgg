@@ -12,6 +12,7 @@ import { THEME_DECKS } from '../../game/store/prefabs/theme-decks';
 import { Format, CardTag, EnergyType, SuperType } from '../../game/store/card/card-types';
 import { ANY_PRINTING_ALLOWED } from '../../game/store/card/any-printing-allowed';
 import { getPrintingReleaseDate } from '../../game/format/printing-release-date';
+import { findLockedQuestCards } from '../services/quest-service';
 
 export class Decks extends Controller {
   // --- GET /list ---
@@ -223,6 +224,15 @@ export class Decks extends Controller {
     });
 
     const userId: number = req.body.userId;
+
+    // Quest reward printings are unavailable until their quest is completed.
+    const lockedQuestCards = await findLockedQuestCards(userId, resolvedCards);
+    if (lockedQuestCards.length > 0) {
+      res.status(400);
+      res.send({ error: ApiErrorEnum.CARD_LOCKED, param: lockedQuestCards[0] });
+      return;
+    }
+
     const user = await User.findOne(userId);
 
     if (user === undefined) {

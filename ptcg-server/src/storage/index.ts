@@ -6,4 +6,5 @@ export * from './avatar-catalog';
 export * from './user-battle-pass';
 export * from './match-xp-award';
 export * from './user-unlocked-item';
+export * from './user-quest-progress';
 export * from './card-artwork';

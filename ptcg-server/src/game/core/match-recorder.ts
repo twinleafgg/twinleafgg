@@ -9,6 +9,11 @@ import { User, Match, Deck, BattlePassSeason, UserBattlePass, MatchXpAward } fro
 import { RankingCalculator } from './ranking-calculator';
 import { Replay } from './replay';
 import { ReplayPlayer } from './replay.interface';
+import { applyMatchQuestEvents } from '../../backend/services/quest-service';
+import { QuestEvent } from '../quests/quest-events';
+
+/** Shortest match (in turns) that can award quest progress. */
+const QUEST_MIN_TURNS = 4;
 
 export class MatchRecorder {
 
@@ -114,6 +119,9 @@ export class MatchRecorder {
       // Award Battle Pass XP to both players
       await this.awardBattlePassXp(manager, match, state);
 
+      // Award quest progress from the events this match recorded
+      await this.awardQuestProgress(manager, match, state);
+
     } catch (error) {
       console.error('[MatchRecorder] Error saving match:', error);
     } finally {
@@ -209,6 +217,65 @@ export class MatchRecorder {
     } catch (error) {
       console.error('[MatchRecorder] Error awarding Battle Pass XP:', error);
     }
+  }
+
+  /**
+   * Quests are an account reward, so only count real games: no sandbox, no bot
+   * opponent, and long enough that a turn-1 concede cannot be used to farm
+   * progress. Self-play (Play Both Sides) counts even when it runs with sandbox
+   * toggles, because one account owns both seats; see {@link selfPlayEvents} for
+   * the seat re-attribution.
+   */
+  private async awardQuestProgress(manager: EntityManager, match: Match, state: State): Promise<void> {
+    try {
+      const selfPlay = state.gameSettings?.selfPlay === true;
+      // Sandbox is a rules-free playground, but Play Both Sides is often played
+      // with its toggles on and still belongs to one account.
+      if (state.gameSettings?.sandboxMode === true && !selfPlay) {
+        return;
+      }
+      if (state.turn < QUEST_MIN_TURNS) {
+        return;
+      }
+      const events = state.questEvents ?? [];
+      if (events.length === 0) {
+        return;
+      }
+
+      // Self-play hands both seats to the same account, so one award is enough.
+      const recipients = selfPlay ? [match.player1] : [match.player1, match.player2];
+
+      for (const user of recipients) {
+        if (this.isBotUser(user.id)) {
+          continue;
+        }
+        await applyMatchQuestEvents(manager, match.id, user.id, selfPlay ? this.selfPlayEvents(state, user.id, events) : events);
+      }
+    } catch (error) {
+      console.error('[MatchRecorder] Error awarding quest progress:', error);
+    }
+  }
+
+  /**
+   * Self-play gives the second seat a synthetic id that is not a user, so its
+   * events would never match the account that played the game. The account owns
+   * both seats, so credit every event dealt from one of them. Events whose
+   * attacker is not a current seat (e.g. a game reopened from someone else's
+   * snapshot) stay out.
+   */
+  private selfPlayEvents(state: State, userId: number, events: QuestEvent[]): QuestEvent[] {
+    const seatIds = new Set(state.players.map(player => player.id));
+    return events
+      .filter(event => seatIds.has(event.attackerPlayerId))
+      .map(event => ({ ...event, attackerPlayerId: userId }));
+  }
+
+  private isBotUser(userId: number): boolean {
+    return [this.client1, this.client2].some(client =>
+      client !== undefined
+      && client.user?.id === userId
+      && 'isFormatAllowed' in (client as unknown as object)
+    );
   }
 
   public cleanup(): void {

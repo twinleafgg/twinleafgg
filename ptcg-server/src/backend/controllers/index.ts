@@ -17,6 +17,7 @@ export * from './deck-boxes';
 export * from './coins';
 export * from './playmats';
 export * from './battlepass';
+export * from './quests';
 export * from './admin-battlepass';
 export * from './admin-addons';
 export * from './addons';

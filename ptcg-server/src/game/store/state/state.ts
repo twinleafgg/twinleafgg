@@ -3,6 +3,7 @@ import { Prompt } from '../prompts/prompt';
 import { StateLog } from './state-log';
 import { Rules } from './rules';
 import { Attack, GameSettings, PokemonCard } from '../..';
+import type { QuestEvent } from '../../quests/quest-events';
 
 export enum GamePhase {
   WAITING_FOR_PLAYERS,
@@ -48,6 +49,13 @@ export class State {
   public lastAttack: Attack | null = null;
 
   public playerLastAttack: { [playerId: number]: { attack: Attack, sourceCard: PokemonCard } } = {};
+
+  /**
+   * Facts recorded during the match that quests are evaluated against at the
+   * end of the game (see `game/quests/quest-registry.ts`). Being part of the
+   * state means undo and reconnect roll them back consistently.
+   */
+  public questEvents: QuestEvent[] = [];
 
   public isSuddenDeath?: boolean;
 

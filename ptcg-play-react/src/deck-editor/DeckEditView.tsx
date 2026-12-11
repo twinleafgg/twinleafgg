@@ -9,11 +9,24 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import type { Archetype, Card } from 'ptcg-server';
+import { ApiErrorEnum, type Archetype, type Card } from 'ptcg-server';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useSnackbar } from '../context/SnackbarContext';
 import { ApiError } from '../api/apiError';
+
+/** Deck-save errors: name the locked card instead of showing the raw error code. */
+function deckSaveErrorMessage(error: unknown, t: (key: string) => string): string {
+  if (error instanceof ApiError) {
+    if (error.code === ApiErrorEnum.CARD_LOCKED) {
+      return error.param
+        ? `${t('QUESTS_CARD_LOCKED')} (${error.param})`
+        : t('QUESTS_CARD_LOCKED');
+    }
+    return error.message;
+  }
+  return t('REACT_ERROR_SAVE_DECK');
+}
 import { deleteDeck, getDeck, saveDeck, setDeckCover } from '../api/deckApi';
 import { useDeckCardScanUrl } from '../context/CardImagesContext';
 import { DeckBuildPane } from './DeckBuildPane';
@@ -98,7 +111,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const clipboardFromNavConsumed = useRef(false);
-  const { cardsInfo, serverConfig, user } = useAuth();
+  const { cardsInfo, serverConfig, user, quests, refreshQuests } = useAuth();
   const { hiddenFormats } = useSettings();
   const { showSnackbar } = useSnackbar();
   const isNarrow = useNarrowLayout(899);
@@ -146,13 +159,26 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
     return m;
   }, [allCards]);
 
+  // A quest may have been completed since login; refresh the lock list on entry.
+  useEffect(() => {
+    refreshQuests().catch(() => { /* keep the cached list */ });
+  }, [refreshQuests]);
+
+  /** Quest printings stay hidden until the account has earned them. */
+  const libraryCards = useMemo(() => {
+    const ownedQuestCards = new Set(
+      (quests ?? []).filter((quest) => quest.completed).map((quest) => quest.rewardCardFullName),
+    );
+    return allCards.filter((card) => !card.questId || ownedQuestCards.has(card.fullName));
+  }, [allCards, quests]);
+
   const cardsCatalogHash = cardsInfo?.hash ?? '';
 
   const {
     cards: filteredLibrary,
     done: libraryScanComplete,
     requestScrollBoost,
-  } = useIncrementalFilteredLibrary(allCards, filter);
+  } = useIncrementalFilteredLibrary(libraryCards, filter);
 
   const getScanUrl = useDeckCardScanUrl(serverConfig?.scansUrl);
 
@@ -289,7 +315,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
         try {
           await saveDeckWithFlatCards(flatNamesFromSlots(next));
         } catch (e) {
-          setError(e instanceof ApiError ? e.message : t('REACT_ERROR_SAVE_DECK'));
+          setError(deckSaveErrorMessage(e, t));
         }
       })();
     }
@@ -387,7 +413,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
     try {
       await saveDeckWithFlatCards(flatNamesFromSlots(slots));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('REACT_ERROR_SAVE_DECK'));
+      setError(deckSaveErrorMessage(e, t));
     } finally {
       setSaving(false);
     }
@@ -428,7 +454,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
       } catch (e) {
         setCoverCard(previousCard);
         setCoverCrop(previousCrop);
-        setError(e instanceof ApiError ? e.message : t('REACT_ERROR_SAVE_DECK'));
+        setError(deckSaveErrorMessage(e, t));
       }
     },
     [coverCropTarget, coverEditable, coverCard, coverCrop, deckId, isThemeDeck, showSnackbar, t],

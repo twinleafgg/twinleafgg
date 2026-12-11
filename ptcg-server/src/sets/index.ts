@@ -197,6 +197,9 @@ export * from './11-mega-evolution/set-30th-celebration';
 export * from './11-mega-evolution/set-mega-x-mega-parade';
 export * from './11-mega-evolution/set-aura-seeker';
 
+//Quest reward printings
+export * from './quest-prints';
+
 //TEST
 export * from './set-test';
 

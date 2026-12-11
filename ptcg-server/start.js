@@ -208,6 +208,9 @@ cardManager.defineSet(sets.setJourneyTogether);
 cardManager.defineSet(sets.setDestinedRivals);
 cardManager.defineSet(sets.setSV11);
 
+// Quest reward printings (locked until the quest is completed)
+cardManager.defineSet(sets.setQuestPrints);
+
 // Mega era
 cardManager.defineSet(sets.setMegaEvolutionEnergy);
 cardManager.defineSet(sets.setMegaEvolutionPromos);

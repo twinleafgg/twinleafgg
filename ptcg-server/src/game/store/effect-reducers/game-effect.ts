@@ -36,6 +36,7 @@ import { StoreLike } from '../store-like';
 import { MoveCardsEffect } from '../effects/game-effects';
 import { runDelegatedCopiedAttackGenerator } from '../prefabs/copy-attack-delegation';
 import { GameStatsTracker } from '../game-stats-tracker';
+import { markDamagedByAbility, markDamagedByOther } from '../../quests/quest-tracker';
 import { PokemonCardList } from '../state/pokemon-card-list';
 import { MOVE_CARDS, COIN_FLIP_PROMPT, IS_ABILITY_BLOCKED } from '../prefabs/prefabs';
 import { OPPONENT_WEAKNESS_AURA_POWER, STAMP_ABILITY_LOCK_ACTIVATION } from '../prefabs/ability-lock';
@@ -268,6 +269,7 @@ function* useAttack(next: Function, store: StoreLike, state: State, effect: UseA
 
     if (flip === false) {
       store.log(state, GameLog.LOG_HURTS_ITSELF);
+      markDamagedByOther(player.active, state.turn);
       player.active.damage += player.active.confusionDamage;
       state = store.reduceEffect(state, new EndTurnEffect(player));
       return state;
@@ -510,6 +512,7 @@ export function gameReducer(store: StoreLike, state: State, effect: Effect): Sta
     // Lethal damage → checkState fires KnockOutEffect + prizes (LV.X-safe via findPokemonSlot).
     const cardList = StateUtils.findPokemonSlot(state, effect.source);
     if (cardList) {
+      markDamagedByOther(cardList, state.turn);
       cardList.damage += 999;
     }
     return state;
@@ -791,6 +794,9 @@ export function gameReducer(store: StoreLike, state: State, effect: Effect): Sta
     // Then apply the damage if the effect wasn't prevented
     if (effect.effectOfAbility.target) {
       const damage = Math.max(0, effect.damage);
+      if (damage > 0) {
+        markDamagedByAbility(effect.effectOfAbility.target, effect.player, effect.card, effect.power?.name, state.turn);
+      }
       effect.effectOfAbility.target.damage += damage;
 
       if (damage > 0) {
@@ -822,6 +828,7 @@ export function gameReducer(store: StoreLike, state: State, effect: Effect): Sta
     // Ability-sourced counters: probe EffectOfAbilityEffect before applying
     // (same contract as PutDamageCountersEffect). Skip when source is absent
     // (stadium/tool/attack-adjacent paths are not effects of Abilities).
+    let appliedPowerName: string | undefined = effect.sourcePower?.name;
     if (effect.source instanceof PokemonCard) {
       const sourceSlot = StateUtils.findPokemonSlot(state, effect.source);
       if (sourceSlot && StateUtils.findOwner(state, sourceSlot) === effect.player) {
@@ -830,6 +837,7 @@ export function gameReducer(store: StoreLike, state: State, effect: Effect): Sta
           ?? effect.source.powers.find(p => p.powerType === PowerType.ABILITY)
           ?? effect.source.powers[0];
         if (power) {
+          appliedPowerName = power.name;
           const canApplyAbility = new EffectOfAbilityEffect(
             effect.player,
             power,
@@ -846,6 +854,13 @@ export function gameReducer(store: StoreLike, state: State, effect: Effect): Sta
     }
 
     const damage = Math.max(0, effect.damage);
+    if (damage > 0) {
+      if (effect.source instanceof PokemonCard) {
+        markDamagedByAbility(target, effect.player, effect.source, appliedPowerName, state.turn);
+      } else {
+        markDamagedByOther(target, state.turn);
+      }
+    }
     target.damage += damage;
 
     if (damage > 0) {

@@ -13,7 +13,7 @@ import styles from './HomeHubPage.module.css';
 function TileIcon({
   kind,
 }: {
-  kind: 'deck' | 'games' | 'rank' | 'friends' | 'spectate' | 'messages' | 'addons';
+  kind: 'deck' | 'games' | 'rank' | 'friends' | 'spectate' | 'messages' | 'addons' | 'quests';
 }) {
   const common = {
     width: 28,
@@ -74,6 +74,12 @@ function TileIcon({
           <path d="M12 5v14M5 12h14" />
         </svg>
       );
+    case 'quests':
+      return (
+        <svg {...common}>
+          <path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z" />
+        </svg>
+      );
   }
 }
 
@@ -109,6 +115,13 @@ const TILES = [
     desc: 'Watch live games',
     wash: styles.washSpectate,
     art: spectateArt,
+  },
+  {
+    to: '/quests',
+    kind: 'quests' as const,
+    nameKey: 'QUESTS_TITLE' as const,
+    desc: 'Complete objectives, unlock cards',
+    wash: styles.washRank,
   },
   {
     to: '/addons',

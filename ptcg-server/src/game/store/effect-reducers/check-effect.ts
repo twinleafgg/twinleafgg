@@ -7,6 +7,7 @@ import { PokemonCard } from '../card/pokemon-card';
 import { CheckHpEffect, CheckAttackCostEffect, CheckProvidedEnergyEffect, CheckTableStateEffect, CheckRetreatCostEffect, CheckPokemonTypeEffect } from '../effects/check-effects';
 import { Effect } from '../effects/effect';
 import { KnockOutEffect, MovedToActiveEffect } from '../effects/game-effects';
+import { recordKnockoutEvent } from '../../quests/quest-tracker';
 import { TAKE_SPECIFIC_PRIZES, MOVE_CARDS, COIN_FLIP_PROMPT } from '../prefabs/prefabs';
 import { ChoosePokemonPrompt } from '../prompts/choose-pokemon-prompt';
 import { ChoosePrizePrompt } from '../prompts/choose-prize-prompt';
@@ -422,6 +423,9 @@ export function* executeCheckState(next: Function, store: StoreLike, state: Stat
   const pokemonsToDiscard = findKoPokemons(store, state);
   for (const pokemonToDiscard of pokemonsToDiscard) {
     const owner = state.players[pokemonToDiscard.playerNum];
+    // Capture cause before resolving: the knockout empties the slot.
+    const victimCard = pokemonToDiscard.cardList.getPokemonCard();
+    const damageSource = pokemonToDiscard.cardList.lastDamage;
     const knockOutEffect = new KnockOutEffect(owner, pokemonToDiscard.cardList);
     state = store.reduceEffect(state, knockOutEffect);
 
@@ -430,6 +434,7 @@ export function* executeCheckState(next: Function, store: StoreLike, state: Stat
     }
 
     if (knockOutEffect.preventDefault === false) {
+      recordKnockoutEvent(state, owner, victimCard, damageSource);
       const opponentIndex = pokemonToDiscard.playerNum === 0 ? 1 : 0;
       const defaultDestination = state.players[opponentIndex].hand;
       const destination = knockOutEffect.prizeDestination || defaultDestination;

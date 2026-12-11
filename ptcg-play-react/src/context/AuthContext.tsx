@@ -13,6 +13,7 @@ import { loginRequest, refreshTokenRequest, registerRequest } from '../api/authA
 import { getCardsAll } from '../api/cardsApi';
 import { setAuthInvalidHandler } from '../api/client';
 import { getProfileMe } from '../api/profileApi';
+import { getQuestProgress, type QuestProgress } from '../api/questsApi';
 import { clearAuthTokens, getStoredToken, setStoredApiUrlOverride, setStoredToken } from '../api/storage';
 import { appConfig } from '../env/config';
 import { getSocketManager } from '../socket/socketManager';
@@ -22,6 +23,7 @@ interface AuthState {
   user: UserInfo | null;
   token: string | null;
   cardsInfo: CardsInfo | null;
+  quests: QuestProgress[] | null;
   serverConfig: ServerConfig | null;
   ready: boolean;
   apiUrlInput: string;
@@ -34,6 +36,7 @@ interface AuthContextValue extends AuthState {
   logout: () => void;
   setApiUrlOverride: (url: string | undefined) => void;
   refreshSession: () => Promise<void>;
+  refreshQuests: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -54,9 +57,14 @@ function isRefreshTokenUsable(token: string): boolean {
   return expire > nowSec;
 }
 
-async function loadUserAndCards(): Promise<{ user: UserInfo; cardsInfo: CardsInfo }> {
-  const [profile, cardsRes] = await Promise.all([getProfileMe(), getCardsAll()]);
-  return { user: profile.user, cardsInfo: cardsRes.cardsInfo };
+async function loadUserAndCards(): Promise<{ user: UserInfo; cardsInfo: CardsInfo; quests: QuestProgress[] | null }> {
+  const [profile, cardsRes, quests] = await Promise.all([
+    getProfileMe(),
+    getCardsAll(),
+    // Quests are optional decoration on top of the session: never fail login.
+    getQuestProgress().catch(() => null),
+  ]);
+  return { user: profile.user, cardsInfo: cardsRes.cardsInfo, quests };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -64,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: null,
     token: null,
     cardsInfo: null,
+    quests: null,
     serverConfig: null,
     ready: false,
     apiUrlInput: '',
@@ -79,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: null,
       token: null,
       cardsInfo: null,
+      quests: null,
       serverConfig: null,
     }));
     if (refreshTimer.current) {
@@ -115,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: null,
         token: null,
         cardsInfo: null,
+        quests: null,
         serverConfig: null,
         ready: true,
       }));
@@ -123,12 +134,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const refreshed = await refreshTokenRequest();
       applyToken(refreshed.token);
-      const { user, cardsInfo } = await loadUserAndCards();
+      const { user, cardsInfo, quests } = await loadUserAndCards();
       applyCardsInfoToGameEngine(cardsInfo);
       setState((s) => ({
         ...s,
         user,
         cardsInfo,
+        quests,
         serverConfig: refreshed.config ?? s.serverConfig,
         token: refreshed.token,
         ready: true,
@@ -140,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: null,
         token: null,
         cardsInfo: null,
+        quests: null,
         serverConfig: null,
         ready: true,
         apiUrlInput: '',
@@ -187,12 +200,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (name: string, password: string) => {
       const res = await loginRequest(name, password);
       applyToken(res.token);
-      const { user, cardsInfo } = await loadUserAndCards();
+      const { user, cardsInfo, quests } = await loadUserAndCards();
       applyCardsInfoToGameEngine(cardsInfo);
       setState((s) => ({
         ...s,
         user,
         cardsInfo,
+        quests,
         serverConfig: res.config ?? null,
         token: res.token,
         ready: true,
@@ -207,6 +221,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     []
   );
+
+  const refreshQuests = useCallback(async () => {
+    const quests = await getQuestProgress();
+    setState((s) => ({ ...s, quests }));
+  }, []);
 
   const setApiUrlOverride = useCallback((url: string | undefined) => {
     setStoredApiUrlOverride(url);
@@ -223,8 +242,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       setApiUrlOverride,
       refreshSession,
+      refreshQuests,
     }),
-    [state, login, register, logout, setApiUrlOverride, refreshSession]
+    [state, login, register, logout, setApiUrlOverride, refreshSession, refreshQuests]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

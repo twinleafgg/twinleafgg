@@ -12,6 +12,7 @@ import { PlayerType } from '../actions/play-card-action';
 import { StateUtils } from '../state-utils';
 import { RESOLVE_PENDING_END_OF_OPPONENTS_NEXT_TURN_EFFECTS } from '../prefabs/attack-effects';
 import { MOVE_CARDS, COIN_FLIP_PROMPT, MULTIPLE_COIN_FLIPS_PROMPT } from '../prefabs/prefabs';
+import { markDamagedByOther } from '../../quests/quest-tracker';
 
 /** Silent hold so clients (and admin phase HUD) can show automatic phase transitions. */
 const PHASE_TRANSITION_WAIT_MS = 500;
@@ -165,6 +166,12 @@ function startNextTurn(store: StoreLike, state: State): State {
 
 function handleSpecialConditions(store: StoreLike, state: State, effect: BetweenTurnsEffect) {
   const player = effect.player;
+  // Between-turns damage is nobody's card: never credit it to the last Ability
+  // that touched this slot.
+  if (player.active.specialConditions.includes(SpecialCondition.POISONED)
+    || player.active.specialConditions.includes(SpecialCondition.BURNED)) {
+    markDamagedByOther(player.active, state.turn);
+  }
   for (const sp of player.active.specialConditions) {
     switch (sp) {
       case SpecialCondition.POISONED:
