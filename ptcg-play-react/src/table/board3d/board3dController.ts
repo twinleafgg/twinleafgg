@@ -72,6 +72,7 @@ import type { CardInfoPaneOptions } from '../../card-info/CardInfoPane';
 import type { Board3dGameActions } from './board3dGameActions';
 import { BoardInteractionService, type AbilityAnimationEvent, type AbilityFocusAnchor, type BasicEntranceAnimationEvent, type CoinFlipAnimationEvent, type DeckShuffleAnimationEvent } from '../BoardInteractionService';
 import { getCameraConfig, getDrawFlightStageCenterWorld } from './board-3d-config';
+import { computeHandRowMaxWidthWorld } from './board3dHandLayout';
 import {
   board3dMeshIdForPlayTarget,
   cardIsFossilLikeTrainer,
@@ -108,6 +109,22 @@ import {
   type Board3dPerfStats,
 } from './board3dPerfStats';
 import { playSfx } from '../../sfx';
+
+/** Hold time before a touch on the hand becomes a swipe-to-select gesture. */
+const HAND_TAP_HOLD_MS = 320;
+/** Pointer travel (px) that cancels the hold and lets a normal drag start. */
+const HAND_TAP_MOVE_CANCEL_PX = 10;
+
+/** Tap-hold + horizontal swipe through an overlapping hand (mobile card picking). */
+type HandTapGesture = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  timer: number | null;
+  active: boolean;
+  selectedCard: Object3D;
+  selectedIndex: number;
+};
 import {
   projectCardFaceToScreenAnchor,
   projectCardLowerFaceToScreenAnchor,
@@ -217,6 +234,9 @@ export class Board3dController {
 
   /** When R3F mesh `onPointerDown` handles the same DOM event, skip duplicate canvas listener. */
   private r3fMeshPointerDownTs = -1;
+
+  /** Active tap-hold / swipe gesture on the near hand (touch only). */
+  private handTapGesture: HandTapGesture | null = null;
 
   // Player perspective - true when viewing from opposite side (like 2D board's isUpsideDown)
   private isUpsideDown: boolean = false;
@@ -487,6 +507,7 @@ export class Board3dController {
       const startingSetup = this.boardInteractionService.isChooseStartingPokemonsSelectionActive();
       const disableHandDrag = this.shouldDisableHandDragForSelection();
       canvas.style.cursor = disableHandDrag && !startingSetup ? 'pointer' : 'grabbing';
+      this.beginHandPointerInteraction(card, ev.nativeEvent);
       this.markDirty();
     }
   }
@@ -528,6 +549,7 @@ export class Board3dController {
     this.worldContentRoot = ctx.worldContentRoot;
     this.handSlot = ctx.handSlot;
     this.opponentHandSlot = ctx.opponentHandSlot;
+    this.updateHandRowBounds();
     this.assetLoader.setMaxAnisotropy(
       ctx.maxAnisotropy ?? ctx.gl.capabilities.getMaxAnisotropy(),
     );
@@ -561,6 +583,7 @@ export class Board3dController {
     // Initialize hand service
     this.handSlot.add(this.handService.getHandGroup());
     this.opponentHandSlot.add(this.handService.getOpponentHandGroup());
+    this.updateHandRowBounds();
 
     // Create drop zone indicators (async) with actual bench sizes
     const bottomBenchSize = this.bottomPlayer?.bench?.length ?? 5;
@@ -1420,6 +1443,8 @@ export class Board3dController {
   }
 
   destroy(): void {
+    this.cancelHandTapGesture();
+
     // Stop animation loop
     if (this.animationFrameId) {
       cancelAnimationFrame(this.animationFrameId);
@@ -1773,8 +1798,21 @@ export class Board3dController {
       cameraConfig.position.z,
     );
     this.camera.lookAt(cameraConfig.lookAt.x, cameraConfig.lookAt.y, cameraConfig.lookAt.z);
+    this.updateHandRowBounds();
 
     this.markDirty();
+  }
+
+  /** Keep the hand fan inside the visible width at its own depth (screen-size driven). */
+  private updateHandRowBounds(): void {
+    if (!this.camera || !this.handSlot) {
+      return;
+    }
+    const point = new Vector3();
+    this.handService.getHandGroup().getWorldPosition(point);
+    this.handService.setRowMaxWidthWorld(
+      computeHandRowMaxWidthWorld(this.camera, point, TWINLEAF_BOARD_MESH_W),
+    );
   }
 
   /**
@@ -3082,6 +3120,215 @@ export class Board3dController {
     }
   }
 
+  /** Drop any hover lift, then arm the touch tap-hold gesture for this pointer press. */
+  private beginHandPointerInteraction(card: Object3D, event: MouseEvent): void {
+    if (card.userData.isHandCard) {
+      this.handService.clearLiftedHandCard();
+    }
+    this.beginHandTapGesture(card, event);
+  }
+
+  /**
+   * Start the touch tap-hold timer on a hand card. Swiping after the hold moves the raised
+   * selection through the fan, so a large / overlapping hand is still pickable on a phone.
+   */
+  private beginHandTapGesture(card: Object3D, event: MouseEvent): void {
+    const pointerEvent = event as PointerEvent;
+    if (pointerEvent.pointerType !== 'touch' && pointerEvent.pointerType !== 'pen') {
+      return;
+    }
+    if (!card.userData.isHandCard) {
+      return;
+    }
+    if (this.handTapGesture) {
+      if (this.handTapGesture.pointerId === pointerEvent.pointerId) {
+        return;
+      }
+      this.cancelHandTapGesture();
+    }
+
+    const gesture: HandTapGesture = {
+      pointerId: pointerEvent.pointerId ?? 1,
+      startX: pointerEvent.clientX,
+      startY: pointerEvent.clientY,
+      timer: window.setTimeout(() => this.enterHandScrub(gesture), HAND_TAP_HOLD_MS),
+      active: false,
+      selectedCard: card,
+      selectedIndex: (card.userData.handIndex as number | undefined) ?? 0,
+    };
+    this.handTapGesture = gesture;
+    try {
+      this.canvasEl.setPointerCapture(gesture.pointerId);
+    } catch {
+      // Best-effort: synthetic events and some browsers reject capture.
+    }
+  }
+
+  /** Hold completed: cancel the pending drag and raise the nearest eligible card. */
+  private enterHandScrub(gesture: HandTapGesture): void {
+    if (this.handTapGesture !== gesture || gesture.active) {
+      return;
+    }
+    // The hand may have been rebuilt (draw / clear) while the hold timer was pending.
+    if (!gesture.selectedCard.parent || this.interactionService.getIsDragging()) {
+      this.cancelHandTapGesture();
+      return;
+    }
+    gesture.timer = null;
+    gesture.active = true;
+    this.interactionService.cancelPendingDrag();
+    // A blocked card under the finger must not rise; pick the nearest eligible slot.
+    if (!this.updateHandScrubSelection(gesture.startX)) {
+      this.cancelHandTapGesture();
+      return;
+    }
+    this.canvasEl.style.cursor = 'pointer';
+    this.markDirty();
+  }
+
+  /**
+   * Raise the hand card whose slot is closest to the finger on screen.
+   * @returns true when an eligible card was raised.
+   */
+  private updateHandScrubSelection(clientX: number): boolean {
+    const gesture = this.handTapGesture;
+    if (!gesture?.active) {
+      return false;
+    }
+    const snapshots = this.handService.getHandSlotSnapshots();
+    const total = snapshots.length;
+    if (total === 0) {
+      return false;
+    }
+    const rect = this.canvasEl.getBoundingClientRect();
+    if (!(rect.width > 0)) {
+      return false;
+    }
+    const selectionActive = this.boardInteractionService.isSelectionActive();
+
+    let bestCard: Object3D | null = null;
+    let bestIndex = gesture.selectedIndex;
+    let bestDistance = Infinity;
+    snapshots.forEach((snapshot, slotIndex) => {
+      const group = snapshot.bridgeRef?.getGroup();
+      if (!group || group.parent !== this.handService.getHandGroup()) {
+        return;
+      }
+      if (selectionActive) {
+        const target: CardTarget = {
+          player: PlayerType.BOTTOM_PLAYER,
+          slot: SlotType.HAND,
+          index: slotIndex,
+        };
+        if (!this.boardInteractionService.isTargetEligible(target)) {
+          return;
+        }
+      }
+      // Slot positions follow visual order, which also covers compacted setup rows.
+      const world = this.handService.getHandSlotWorld(slotIndex, total);
+      world.project(this.camera);
+      const screenX = rect.left + (world.x * 0.5 + 0.5) * rect.width;
+      const distance = Math.abs(screenX - clientX);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = slotIndex;
+        bestCard = group;
+      }
+    });
+    if (!bestCard) {
+      return false;
+    }
+    gesture.selectedIndex = bestIndex;
+    gesture.selectedCard = bestCard;
+    this.handService.setLiftedHandCard(bestCard, 'scrub');
+    return true;
+  }
+
+  /** @returns true when the swipe consumed the move (no hover / drag handling). */
+  private handleHandScrubPointerMove(event: PointerEvent): boolean {
+    const gesture = this.handTapGesture;
+    if (!gesture || event.pointerId !== gesture.pointerId) {
+      return false;
+    }
+    if (!gesture.active) {
+      const dx = event.clientX - gesture.startX;
+      const dy = event.clientY - gesture.startY;
+      if (Math.hypot(dx, dy) >= HAND_TAP_MOVE_CANCEL_PX) {
+        // Moved before the hold completed — this is a drag, not a swipe.
+        this.cancelHandTapGesture();
+      }
+      return false;
+    }
+    this.updateHandScrubSelection(event.clientX);
+    return true;
+  }
+
+  /** Drop the gesture without picking a card (pointer left, cancelled, or moved early). */
+  private cancelHandTapGesture(): void {
+    const gesture = this.handTapGesture;
+    if (!gesture) {
+      return;
+    }
+    this.handTapGesture = null;
+    if (gesture.timer != null) {
+      window.clearTimeout(gesture.timer);
+    }
+    this.releaseHandTapCapture(gesture);
+    if (gesture.active) {
+      this.handService.clearLiftedHandCard();
+      this.markDirty();
+    }
+  }
+
+  /** Release the pointer capture taken when the hold started. */
+  private releaseHandTapCapture(gesture: HandTapGesture): void {
+    try {
+      if (this.canvasEl.hasPointerCapture(gesture.pointerId)) {
+        this.canvasEl.releasePointerCapture(gesture.pointerId);
+      }
+    } catch {
+      // The pointer may already be released.
+    }
+  }
+
+  /**
+   * Release after tap-hold: pick the raised card (play when legal, otherwise inspect).
+   * @returns true when the gesture handled the release.
+   */
+  private endHandTapGesture(event: MouseEvent): boolean {
+    const gesture = this.handTapGesture;
+    const pointerEvent = event as PointerEvent;
+    if (!gesture || pointerEvent.pointerId !== gesture.pointerId) {
+      return false;
+    }
+    this.handTapGesture = null;
+    if (gesture.timer != null) {
+      window.clearTimeout(gesture.timer);
+    }
+    this.releaseHandTapCapture(gesture);
+    if (!gesture.active) {
+      // Released before the hold completed: use the normal click / drag path.
+      return false;
+    }
+
+    this.canvasEl.style.cursor = 'default';
+    this.handService.clearLiftedHandCard();
+    if (!gesture.selectedCard.parent) {
+      // Card was disposed by a hand rebuild while the finger was down.
+      this.markDirty();
+      return true;
+    }
+    const isHandPlayTargetSelection =
+      this.boardInteractionService.isHandPlayTargetSelectionActive();
+    const result = this.interactionService.resolveTapOnCard(
+      gesture.selectedCard,
+      this.boardInteractionService.isSelectionActive(),
+      isHandPlayTargetSelection,
+    );
+    this.applyPointerUpResult(result, isHandPlayTargetSelection);
+    return true;
+  }
+
   private onPointerDown = (event: PointerEvent): void => {
     if (this.r3fMode && event.timeStamp === this.r3fMeshPointerDownTs) {
       return;
@@ -3120,12 +3367,19 @@ export class Board3dController {
       const startingSetup = this.boardInteractionService.isChooseStartingPokemonsSelectionActive();
       const disableHandDrag = this.shouldDisableHandDragForSelection();
       canvas.style.cursor = disableHandDrag && !startingSetup ? 'pointer' : 'grabbing';
+      this.beginHandPointerInteraction(card, event);
       this.markDirty();
     }
   };
 
   private onMouseMove = (event: MouseEvent): void => {
     const canvas = this.canvasEl;
+    const pointerEvent = event as PointerEvent;
+
+    if (this.handleHandScrubPointerMove(pointerEvent)) {
+      this.markDirty();
+      return;
+    }
 
     if (this.interactionService.getIsDragging() || this.interactionService.hasPendingDrag()) {
       this.interactionService.onMouseMoveDrag(event, this.camera, this.scene, canvas);
@@ -3152,6 +3406,16 @@ export class Board3dController {
           canvas.style.cursor = 'default';
         }
         this.currentHoveredCard = hoveredCard;
+
+        // Hover lift is pointer-only; touch uses the tap-hold swipe instead.
+        const pointerType = pointerEvent.pointerType;
+        const isPointerMouse = pointerType == null || pointerType === 'mouse';
+        if (isPointerMouse) {
+          this.handService.setLiftedHandCard(
+            hoveredCard?.userData.isHandCard ? hoveredCard : null,
+            'hover',
+          );
+        }
       }
     }
 
@@ -3159,6 +3423,10 @@ export class Board3dController {
   };
 
   private onMouseUp = (event: MouseEvent): void => {
+    if (this.endHandTapGesture(event)) {
+      return;
+    }
+
     const canvas = this.canvasEl;
     const isHandPlayTargetSelection =
       this.boardInteractionService.isHandPlayTargetSelectionActive();
@@ -3170,6 +3438,18 @@ export class Board3dController {
       this.boardInteractionService.isSelectionActive(),
       isHandPlayTargetSelection,
     );
+
+    this.applyPointerUpResult(result, isHandPlayTargetSelection);
+    canvas.style.cursor = 'default';
+    this.markDirty();
+  };
+
+  /** Shared handling for a released pointer / resolved tap on a card. */
+  private applyPointerUpResult(
+    result: DropResult | null,
+    isHandPlayTargetSelection: boolean,
+  ): void {
+    const canvas = this.canvasEl;
 
     if (result?.action === 'cancelHandPlayTarget') {
       this.boardInteractionService.cancelHandPlayTargetSelection();
@@ -3224,7 +3504,7 @@ export class Board3dController {
 
     canvas.style.cursor = 'default';
     this.markDirty();
-  };
+  }
 
   private handleLegendAssemblyHandClick(handIndex: number): void {
     const card = this.bottomPlayerHand?.cards?.[handIndex];
@@ -3993,6 +4273,8 @@ export class Board3dController {
   }
 
   private onMouseLeave = (): void => {
+    this.cancelHandTapGesture();
+    this.handService.clearLiftedHandCard();
     this.interactionService.cancelDrag();
     this.currentHoveredCard = null;
     this.markDirty();

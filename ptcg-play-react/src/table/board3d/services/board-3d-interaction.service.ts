@@ -978,11 +978,14 @@ export class Board3dInteractionService {
       if (card.userData?.inspecting) {
         return null;
       }
-      // Check if card is draggable, but DON'T start drag yet - wait for threshold
-      if (card.userData.isHandCard && event.button === 0 && !disableHandDrag) {
-        // Store pending drag info - will start on move threshold
-        this.pendingDragCard = card;
-        this.pendingDragCamera = camera;
+      // Return the hand card even when drag is disabled (selection prompts / tap-hold),
+      // so the controller can still start the touch scrub gesture. Only arm the drag
+      // when hand dragging is allowed.
+      if (card.userData.isHandCard && event.button === 0) {
+        if (!disableHandDrag) {
+          this.pendingDragCard = card;
+          this.pendingDragCamera = camera;
+        }
         return card;
       }
     }
@@ -1355,6 +1358,18 @@ export class Board3dInteractionService {
     gsap.killTweensOf(card.position);
     gsap.killTweensOf(card.rotation);
     gsap.killTweensOf(card.scale);
+
+    // A hovered hand card may be mid-lift: snapshot the resting pose, not the raised one.
+    if (card.userData.isHandCard) {
+      const restY = card.userData.handRestY as number | undefined;
+      if (restY != null) {
+        card.position.y = restY;
+      }
+      const restScale = card.userData.handRestScale as number | undefined;
+      if (restScale != null) {
+        card.scale.setScalar(restScale);
+      }
+    }
 
     this.isDragging = true;
     this.draggedCard = card;
@@ -2071,7 +2086,7 @@ export class Board3dInteractionService {
    */
   private resolvePointerUpOnCard(
     card: Object3D,
-    event: MouseEvent,
+    event: Pick<MouseEvent, 'button'>,
     isSelectionActive: boolean,
     isHandPlayTargetSelection: boolean,
   ): DropResult | null {
@@ -3017,6 +3032,33 @@ export class Board3dInteractionService {
    */
   hasPendingDrag(): boolean {
     return this.pendingDragCard !== null;
+  }
+
+  /**
+   * Drop a pending drag without starting one. Used by the tap-hold hand swipe so the
+   * card does not fly to the pointer while the player is only picking a card.
+   */
+  cancelPendingDrag(): void {
+    this.pendingDragCard = null;
+    this.pendingDragCamera = null;
+    this.mouseDownCard = null;
+  }
+
+  /**
+   * Resolve a tap on a card outside the normal pointer-up flow (e.g. the selected card after
+   * a tap-hold swipe). Same rules as a released click: play when legal, otherwise inspect.
+   */
+  resolveTapOnCard(
+    card: Object3D,
+    isSelectionActive: boolean = false,
+    isHandPlayTargetSelection: boolean = false,
+  ): DropResult | null {
+    return this.resolvePointerUpOnCard(
+      card,
+      { button: 0 },
+      isSelectionActive,
+      isHandPlayTargetSelection,
+    );
   }
 
   /**

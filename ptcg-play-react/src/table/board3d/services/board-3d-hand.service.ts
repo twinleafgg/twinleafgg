@@ -7,6 +7,8 @@ import type { Board3dCardsAdapter } from '../board3dCardsAdapter';
 import { apply3dCardHolo } from '../board-3d-holo-apply';
 import type { Board3dHandSlotSnapshot } from '../board3dSceneModel';
 import { BOARD3D_HAND_SCALE, BOARD3D_OPPONENT_HAND_SCALE } from '../board3d-constants';
+import { BOARD3D_CARD_DEPTH, BOARD3D_CARD_WIDTH } from '../board3dCardShared';
+import { computeHandRowSpacing, computeHandStackStep } from '../board3dHandLayout';
 import { TWINLEAF_BOARD_LAYOUT_SCALE } from '../twinleafBoardLayout';
 import {
   holoLayerUrlsForCard,
@@ -36,6 +38,13 @@ export type DrawSequenceFlight = PrepareDrawFlightResult & { cardId: number | nu
 type UpdateHandArgs = Parameters<Board3dHandService['updateHand']>;
 
 const HAND_SETTLE_DURATION_SEC = 0.25;
+/** How far a hovered hand card rises above the top of the row. */
+const HAND_HOVER_LIFT = 0.55;
+/** Mobile scrub selection rises higher: clears the fan and brings the card into view. */
+const HAND_SCRUB_LIFT = 1.5;
+const HAND_HOVER_SCALE_MULTIPLIER = 1.06;
+const HAND_SCRUB_SCALE_MULTIPLIER = 1.1;
+const HAND_LIFT_DURATION_SEC = 0.18;
 
 export class Board3dHandService {
   private handCards: Map<number, Board3dCard> = new Map();
@@ -66,8 +75,15 @@ export class Board3dHandService {
   private pendingHandUpdate: { args: UpdateHandArgs; resolvers: (() => void)[] } | null = null;
 
   // Hand positioning — spacing tracks visual card width (layout-scaled mesh × hand scale).
+  // These values are the preferred (maximum) spacing; the fan tightens to fit the viewport.
   private cardSpacing = 3.5 * ((BOARD3D_HAND_SCALE * TWINLEAF_BOARD_LAYOUT_SCALE) / 1.1);
   private opponentCardSpacing = 3.5 * ((BOARD3D_OPPONENT_HAND_SCALE * TWINLEAF_BOARD_LAYOUT_SCALE) / 1.1);
+
+  /** Widest the fan may grow at the current viewport (world units); null until the first resize. */
+  private handRowMaxWidth: number | null = null;
+  /** Card raised by hover (desktop) or swipe selection (touch). */
+  private liftedHandCardId: number | null = null;
+  private liftMode: 'hover' | 'scrub' = 'hover';
 
   constructor(
     private assetLoader: Board3dAssetLoaderService,
@@ -86,6 +102,67 @@ export class Board3dHandService {
 
   setR3fDeclarativeHand(enabled: boolean): void {
     this.r3fDeclarativeHand = enabled;
+  }
+
+  /**
+   * Set the widest the hand fan may be, in world units. The board controller derives this
+   * from the live camera so the row adapts to the viewport instead of a fixed pixel width.
+   */
+  setRowMaxWidthWorld(maxWidth: number): void {
+    if (!Number.isFinite(maxWidth) || maxWidth <= 0) {
+      return;
+    }
+    if (this.handRowMaxWidth !== null && Math.abs(this.handRowMaxWidth - maxWidth) < 0.01) {
+      return;
+    }
+    this.handRowMaxWidth = maxWidth;
+    if (this.isUpdating || this.isUpdatingOpponent) {
+      // A rebuild is in flight; it already lays out with the new cap.
+      return;
+    }
+    this.applyHandPose(0.2);
+    this.applyOpponentPose(0.2);
+  }
+
+  /**
+   * Raise one near-hand card above the rest of the fan: hover on desktop, tap-hold swipe on
+   * mobile. Passing `null` (or {@link clearLiftedHandCard}) settles the row back down.
+   */
+  setLiftedHandCard(card: Object3D | null, mode: 'hover' | 'scrub' = 'hover'): void {
+    const cardId = card?.userData.cardData?.id as number | undefined;
+    const nextId = cardId ?? null;
+    if (this.liftedHandCardId === nextId && this.liftMode === mode) {
+      return;
+    }
+    const previousId = this.liftedHandCardId;
+    this.liftedHandCardId = nextId;
+    this.liftMode = mode;
+    if (this.isUpdating) {
+      // Mid-rebuild: the build lays cards out from scratch; no transient pose to animate.
+      return;
+    }
+    // Only the cards that changed lift state move; leave every other in-flight
+    // animation (return, inspect, draw) alone.
+    const changed = new Set<number>();
+    if (previousId != null) {
+      changed.add(previousId);
+    }
+    if (nextId != null) {
+      changed.add(nextId);
+    }
+    this.applyHandPose(HAND_LIFT_DURATION_SEC, changed);
+  }
+
+  clearLiftedHandCard(): void {
+    const previousId = this.liftedHandCardId;
+    if (previousId === null) {
+      return;
+    }
+    this.liftedHandCardId = null;
+    if (this.isUpdating) {
+      return;
+    }
+    this.applyHandPose(HAND_LIFT_DURATION_SEC, new Set([previousId]));
   }
 
   drainPendingR3fHandDisposals(): void {
@@ -246,6 +323,8 @@ export class Board3dHandService {
   ): Promise<DrawSequenceFlight[]> {
     await this.waitUntilIdle();
     this.isUpdating = true;
+    // A hover / scrub lift must not leak into the draw-settle start poses.
+    this.liftedHandCardId = null;
     try {
       if (!handSlot.children.includes(this.handGroup)) {
         handSlot.add(this.handGroup);
@@ -381,6 +460,8 @@ export class Board3dHandService {
     cardGroup.scale.setScalar(
       cardGroup.userData.isOpponentHandCard ? BOARD3D_OPPONENT_HAND_SCALE : BOARD3D_HAND_SCALE,
     );
+    cardGroup.userData.handRestY = cardGroup.position.y;
+    cardGroup.userData.handRestScale = cardGroup.scale.x;
     if (bc && front && back !== undefined && mask !== undefined) {
       if (settleFaceDown) {
         bc.updateTexture(back, back, mask);
@@ -590,27 +671,134 @@ export class Board3dHandService {
   }
 
   private repositionOpponentRow(): void {
+    this.applyOpponentPose(HAND_SETTLE_DURATION_SEC);
+  }
+
+  /**
+   * Lay out the near-hand fan from the current spacing / lift state. Change the map keys
+   * separately: a drawing sequence can temporarily key the map by server index.
+   */
+  private applyHandPose(duration: number, onlyCardIds?: ReadonlySet<number>): void {
+    const entries = [...this.handCards.entries()].sort((a, b) => a[0] - b[0]);
+    const total = entries.length;
+    entries.forEach(([, card], visualIndex) => {
+      const group = card.getGroup();
+      if (group.parent !== this.handGroup) {
+        return;
+      }
+      this.writeRestPose(group, visualIndex, total, false);
+      if (onlyCardIds) {
+        const cardId = group.userData.cardData?.id as number | undefined;
+        if (cardId == null || !onlyCardIds.has(cardId)) {
+          // Target did not change: leave any in-flight animation (return, inspect) alone.
+          return;
+        }
+      }
+      const pose = this.poseFor(group, visualIndex, total, false);
+      gsap.killTweensOf(group.position);
+      gsap.killTweensOf(group.scale);
+      gsap.to(group.position, {
+        x: pose.position.x,
+        y: pose.position.y,
+        z: pose.position.z,
+        duration,
+        ease: 'power2.out',
+      });
+      gsap.to(group.scale, {
+        x: pose.scale,
+        y: pose.scale,
+        z: pose.scale,
+        duration,
+        ease: 'power2.out',
+      });
+    });
+  }
+
+  /** Lay out the far-hand row (no hover / scrub lift). */
+  private applyOpponentPose(duration: number): void {
     const entries = [...this.opponentHandCards.entries()].sort((a, b) => a[0] - b[0]);
     const total = entries.length;
     const next = new Map<number, Board3dCard>();
     entries.forEach(([, card], i) => {
-      const group = card.getGroup();
       next.set(i, card);
+      const group = card.getGroup();
       group.userData.handIndex = i;
       if (group.parent !== this.opponentHandGroup) {
         return;
       }
+      this.writeRestPose(group, i, total, true);
       const target = this.calculateCardPosition(i, total, true);
       gsap.killTweensOf(group.position);
       gsap.to(group.position, {
         x: target.x,
         y: target.y,
         z: target.z,
-        duration: HAND_SETTLE_DURATION_SEC,
+        duration,
         ease: 'power2.out',
       });
     });
     this.opponentHandCards = next;
+  }
+
+  /** Resting pose for the drag snapshot / return animation (ignores transient lift). */
+  private writeRestPose(
+    cardGroup: Object3D,
+    index: number,
+    total: number,
+    forOpponent: boolean,
+  ): void {
+    const rest = this.calculateCardPosition(index, total, forOpponent);
+    cardGroup.userData.handRestY = rest.y;
+    cardGroup.userData.handRestScale = this.handScaleFor(forOpponent);
+  }
+
+  /** Target pose, including the lift for the hovered / scrub-selected card. */
+  private poseFor(
+    cardGroup: Object3D,
+    index: number,
+    total: number,
+    forOpponent: boolean,
+  ): { position: Vector3; scale: number } {
+    const position = this.calculateCardPosition(index, total, forOpponent);
+    let scale = this.handScaleFor(forOpponent);
+    const cardId = cardGroup.userData.cardData?.id as number | undefined;
+    if (!forOpponent && cardId != null && cardId === this.liftedHandCardId) {
+      const stackStep = this.stackStepFor(false);
+      const rowTopY = Math.max(0, total - 1) * stackStep;
+      const lift = this.liftMode === 'scrub' ? HAND_SCRUB_LIFT : HAND_HOVER_LIFT;
+      // Above every other card so the raised card is never clipped by the fan.
+      position.y = Math.max(position.y, rowTopY + lift);
+      scale *= this.liftMode === 'scrub'
+        ? HAND_SCRUB_SCALE_MULTIPLIER
+        : HAND_HOVER_SCALE_MULTIPLIER;
+    }
+    return { position, scale };
+  }
+
+  private handScaleFor(forOpponent: boolean): number {
+    return forOpponent ? BOARD3D_OPPONENT_HAND_SCALE : BOARD3D_HAND_SCALE;
+  }
+
+  /** Vertical gap between fan cards so overlapping meshes never share a plane. */
+  private stackStepFor(forOpponent: boolean): number {
+    return computeHandStackStep(BOARD3D_CARD_DEPTH, this.handScaleFor(forOpponent));
+  }
+
+  /** Center-to-center spacing that fits the live viewport cap. */
+  private spacingFor(totalCards: number, forOpponent: boolean): number {
+    const preferred = forOpponent ? this.opponentCardSpacing : this.cardSpacing;
+    if (this.handRowMaxWidth === null) {
+      return preferred;
+    }
+    const cardWidth = BOARD3D_CARD_WIDTH * this.handScaleFor(forOpponent);
+    return computeHandRowSpacing(totalCards, preferred, cardWidth, this.handRowMaxWidth);
+  }
+
+  /** Drop the lift marker when its card leaves the hand (played / discarded). */
+  private forgetLiftedCard(cardId: number | undefined): void {
+    if (cardId != null && cardId === this.liftedHandCardId) {
+      this.liftedHandCardId = null;
+    }
   }
 
   /** Remove near-hand cards that left without a flight (e.g. played to the board by an effect). */
@@ -627,6 +815,7 @@ export class Board3dHandService {
         continue;
       }
       gsap.killTweensOf(group.position);
+      this.forgetLiftedCard(id);
       group.removeFromParent();
       if (this.r3fDeclarativeHand) {
         this.pendingR3fHandDisposals.push(card);
@@ -777,6 +966,10 @@ export class Board3dHandService {
     cardGroup.rotation.y = 0;
     cardGroup.rotation.z = 0;
 
+    // Resting pose — drag start/return uses this, not a transient hover pose.
+    cardGroup.userData.handRestY = position.y;
+    cardGroup.userData.handRestScale = handScale;
+
     // Store metadata — opponent cards must not set isHandCard (drag/selection).
     if (forOpponent) {
       cardGroup.userData.isOpponentHandCard = true;
@@ -841,12 +1034,13 @@ export class Board3dHandService {
    * Calculate 3D position for card in straight line
    */
   private calculateCardPosition(index: number, totalCards: number, forOpponent = false): Vector3 {
-    const spacing = forOpponent ? this.opponentCardSpacing : this.cardSpacing;
+    const spacing = this.spacingFor(totalCards, forOpponent);
     // Center the row of cards
     const totalWidth = (totalCards - 1) * spacing;
     const startX = -totalWidth / 2;
     const x = startX + (index * spacing);
-    const y = 0;
+    // Each later card sits one stack step higher: overlaps never clip or z-fight.
+    const y = index * this.stackStepFor(forOpponent);
     const z = 0;
 
     return new Vector3(x, y, z);
@@ -856,6 +1050,7 @@ export class Board3dHandService {
    * Clear all hand cards
    */
   private clearHand(_attachRoot?: Object3D): void {
+    this.liftedHandCardId = null;
     if (this.r3fDeclarativeHand) {
       this.handCards.forEach(card => {
         const cardGroup = card.getGroup();
@@ -917,6 +1112,7 @@ export class Board3dHandService {
     const card = this.handCards.get(index);
     if (card) {
       const cardGroup = card.getGroup();
+      this.forgetLiftedCard(cardGroup.userData.cardData?.id as number | undefined);
 
       // Kill animations before removing
       gsap.killTweensOf(cardGroup.position);
@@ -968,6 +1164,7 @@ export class Board3dHandService {
     gsap.killTweensOf(cardGroup.position);
     gsap.killTweensOf(cardGroup.rotation);
     gsap.killTweensOf(cardGroup.scale);
+    this.forgetLiftedCard(cardGroup.userData.cardData?.id as number | undefined);
 
     attachRoot.attach(cardGroup);
     cardGroup.userData.isHandCard = false;
@@ -985,6 +1182,7 @@ export class Board3dHandService {
       return null;
     }
     const cardGroup = board3d.getGroup();
+    this.forgetLiftedCard(cardGroup.userData.cardData?.id as number | undefined);
 
     gsap.killTweensOf(cardGroup.position);
     gsap.killTweensOf(cardGroup.rotation);
@@ -1055,6 +1253,8 @@ export class Board3dHandService {
       }
       gsap.killTweensOf(group.position);
       const target = this.calculateCardPosition(idx, total);
+      group.userData.handRestY = target.y;
+      group.userData.handRestScale = handScale;
       const isReturning = idx === handIndex;
       const duration = isReturning ? 0.4 : 0.25;
       animations.push(
@@ -1100,6 +1300,7 @@ export class Board3dHandService {
       return null;
     }
     const cardGroup = board3d.getGroup();
+    this.forgetLiftedCard(cardGroup.userData.cardData?.id as number | undefined);
 
     gsap.killTweensOf(cardGroup.position);
     gsap.killTweensOf(cardGroup.rotation);
@@ -1149,49 +1350,18 @@ export class Board3dHandService {
    * Reposition remaining cards after one is removed
    */
   private repositionRemainingCards(): void {
-    const cards = Array.from(this.handCards.entries());
-    const totalCards = cards.length;
-
-    if (totalCards === 0) return;
-
-    // Sort by current index to maintain order
-    cards.sort((a, b) => a[0] - b[0]);
-
-    // Animate each card to its new position and update indices
-    const newMap = new Map<number, Board3dCard>();
-    cards.forEach(([oldIndex, card], newIndex) => {
-      const cardGroup = card.getGroup();
-
-      // Ensure card is still in handGroup before repositioning
-      if (cardGroup.parent !== this.handGroup) {
-        // Skip cards that are not in handGroup (e.g., being dragged)
-        newMap.set(newIndex, card);
-        return;
-      }
-
-      // Kill existing animations before starting new ones
-      gsap.killTweensOf(cardGroup.position);
-
-      const newPosition = this.calculateCardPosition(newIndex, totalCards);
-
-      // Animate to new position
-      gsap.to(cardGroup.position, {
-        x: newPosition.x,
-        y: newPosition.y,
-        z: newPosition.z,
-        duration: 0.2,
-        ease: 'power2.out'
-      });
-
-      // Update the hand index in userData
-      cardGroup.userData.handIndex = newIndex;
-
-      // Add to new map with new index
-      newMap.set(newIndex, card);
+    const entries = [...this.handCards.entries()].sort((a, b) => a[0] - b[0]);
+    if (entries.length === 0) {
+      return;
+    }
+    // Compact the keys so slot lookups (drag, scrub, click) match the visual order.
+    const next = new Map<number, Board3dCard>();
+    entries.forEach(([, card], index) => {
+      next.set(index, card);
+      card.getGroup().userData.handIndex = index;
     });
-
-    // Replace the old map with the new one
-    this.handCards = newMap;
+    this.handCards = next;
+    this.applyHandPose(0.2);
   }
 
   getHandSlotSnapshots(): Board3dHandSlotSnapshot[] {
@@ -1246,6 +1416,7 @@ export class Board3dHandService {
     this.opponentHandGroup.rotation.set(0, Math.PI, 0);
     this.isUpdating = false;
     this.isUpdatingOpponent = false;
+    this.liftedHandCardId = null;
     const pending = this.pendingHandUpdate;
     this.pendingHandUpdate = null;
     pending?.resolvers.forEach((resolve) => resolve());

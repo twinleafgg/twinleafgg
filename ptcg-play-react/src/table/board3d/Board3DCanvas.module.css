@@ -35,6 +35,8 @@
   height: 100%;
   outline: none;
   background: transparent;
+  /* The board owns touch gestures: swipe-select the hand, drag cards. */
+  touch-action: none;
 }
 
 .boardOverlay {
