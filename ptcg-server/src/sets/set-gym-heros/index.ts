@@ -6,6 +6,7 @@ import { BrocksMankey } from './brocks-mankey';
 import { BrocksTrainingMethod } from './brocks-training-method';
 import { BrocksZubat } from './brocks-zubat';
 import { BrocksZubat2 } from './brocks-zubat-2';
+import { EnergyFlow } from './energy-flow';
 import { ErikasDratini } from './erikas-dratini';
 import { ErikasMaids } from './erikas-maids';
 import { ErikasPerfume } from './erikas-perfume';
@@ -24,6 +25,7 @@ export const setGymHeros: Card[] = [
   new BrocksTrainingMethod(),
   new BrocksZubat(),
   new BrocksZubat2(),
+  new EnergyFlow(),
   new ErikasDratini(),
   new ErikasMaids(),
   new ErikasPerfume(),
