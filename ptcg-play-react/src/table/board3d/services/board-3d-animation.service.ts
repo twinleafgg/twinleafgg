@@ -18,7 +18,12 @@ import { energyIconLocalPosition, ENERGY_SPRITE_HEIGHT } from '../board-3d-energ
 import {
   BOARD_ATTACK_ANIMATION_DURATION_SEC,
   BOARD_ABILITY_ANIMATION_DURATION_SEC,
+  BOARD_EVOLUTION_ANIMATION_DURATION_SEC,
 } from '../../animationTiming';
+import {
+  createBoard3dEvolutionEffect,
+  type EvolutionFaceHold,
+} from '../board-3d-evolution-effect';
 import {
   LEGEND_3D_HALF_ROTATION,
   LEGEND_3D_HALF_SCALE,
@@ -210,6 +215,10 @@ function stageToHandTiming(
 
 export class Board3dAnimationService {
   private activeAnimations: gsap.core.Timeline[] = [];
+  /** One live evolution timeline per card; a new evolution replaces an unfinished one. */
+  private evolutionTimelines = new Map<Object3D, gsap.core.Timeline>();
+  /** Explicit finalizers because GSAP does not call onKill for a direct timeline.kill(). */
+  private evolutionFinalizers = new Map<Object3D, () => void>();
   private activeAbilityTimeline: gsap.core.Timeline | null = null;
   private activeCoinFlipTimeline: gsap.core.Timeline | null = null;
   private activeCoinFlipScene: CoinFlipSceneGraph | null = null;
@@ -259,126 +268,122 @@ export class Board3dAnimationService {
   }
 
   /**
-   * Evolution: strong vertical lift on world Y, fast spin on group Z, constant slot scale (no scale pulse).
-   * Full white overlay from frame one; opacity fades to 0 while the card lowers back into its slot.
+   * Evolution glow: a warm-white wash and soft halo flash on the evolving card while light
+   * beams rise straight up from all four edges, then the beams retract, the wash lifts, and
+   * the held old face fades into the evolved card.
    */
-  evolutionAnimation(card: Object3D): Promise<void> {
+  evolutionAnimation(card: Object3D, opts?: { faceHold?: EvolutionFaceHold | null }): Promise<void> {
     return new Promise(resolve => {
-      const easeAngularBoard = 'cubic-bezier(0.4, 0, 0.1, 1)';
-      const totalDuration = 1.5;
-      const peakAt = 0.6;
-      const settleStart = 0.63;
-      const settleDuration = 0.195;
-      const holdPad = totalDuration - (peakAt + settleDuration);
+      const totalDuration = BOARD_EVOLUTION_ANIMATION_DURATION_SEC;
+      /** Keyframes are authored against a 2s reference and scale with the shared duration. */
+      const phase = (seconds: number): number => (seconds / 2) * totalDuration;
 
-      const baseY = card.position.y;
-      const startRotZ = card.rotation.z;
-      /** Full rotations about Z during rise phase (10π rad = 5 turns). */
-      const evolutionSpinZRad = Math.PI * 10;
-      /** World Y lift at peak (large arc above the slot). */
-      const peakDeltaY = 5.5;
-      const peakY = baseY + peakDeltaY;
-      const prevRenderOrder = card.renderOrder;
-
-      const board3dCard = card.userData.board3dCard as Board3dCard | undefined;
-      const evolutionFlashMeshes: Mesh[] = [];
-      let flashMat: MeshBasicMaterial | null = null;
-      if (board3dCard) {
-        const geomFront = new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT);
-        const geomBack = new PlaneGeometry(BOARD3D_CARD_WIDTH, BOARD3D_CARD_HEIGHT);
-        flashMat = new MeshBasicMaterial({
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0,
-          depthWrite: false,
-          depthTest: true,
-        });
-        const meshFront = new Mesh(geomFront, flashMat);
-        meshFront.renderOrder = 12;
-        meshFront.position.set(0, 0, 0.025);
-
-        const meshBack = new Mesh(geomBack, flashMat);
-        meshBack.renderOrder = 12;
-        meshBack.rotation.y = Math.PI;
-        meshBack.position.set(0, 0, -0.025);
-
-        const cardMesh = board3dCard.getMesh();
-        cardMesh.add(meshFront);
-        cardMesh.add(meshBack);
-        evolutionFlashMeshes.push(meshFront, meshBack);
-        flashMat.opacity = 1;
+      // If a second evolution starts on the same card before the first ends, finish the
+      // unfinished timeline so its held face, glow, and beams cannot stack with the new one.
+      const previousTimeline = this.evolutionTimelines.get(card);
+      if (previousTimeline) {
+        this.evolutionFinalizers.get(card)?.();
+        previousTimeline.kill();
       }
 
-      const disposeFlash = (): void => {
-        for (const m of evolutionFlashMeshes) {
-          m.parent?.remove(m);
-          m.geometry.dispose();
+      const effect = createBoard3dEvolutionEffect(card, opts?.faceHold ?? null);
+      let cleanedUp = false;
+      const cleanup = (): void => {
+        if (cleanedUp) {
+          return;
         }
-        evolutionFlashMeshes.length = 0;
-        flashMat?.dispose();
-        flashMat = null;
+        cleanedUp = true;
+        effect.dispose();
       };
 
-      const timeline = gsap.timeline({
-        onComplete: () => {
-          disposeFlash();
-          card.position.y = baseY;
-          card.rotation.z = startRotZ;
-          card.renderOrder = prevRenderOrder;
-          this.removeAnimation(timeline);
-          resolve();
-        },
-        onKill: () => {
-          disposeFlash();
-          card.position.y = baseY;
-          card.rotation.z = startRotZ;
-          card.renderOrder = prevRenderOrder;
-          this.removeAnimation(timeline);
-          resolve();
-        },
-      });
+      let finished = false;
+      const timeline = gsap.timeline({ onComplete: () => finish() });
+      const finish = (): void => {
+        if (finished) {
+          return;
+        }
+        finished = true;
+        if (this.evolutionTimelines.get(card) === timeline) {
+          this.evolutionTimelines.delete(card);
+          this.evolutionFinalizers.delete(card);
+        }
+        cleanup();
+        this.removeAnimation(timeline);
+        resolve();
+      };
 
-      card.renderOrder = 1000;
+      // Continuous shader clock for halo shimmer and beam drift.
+      const clock = { t: 0 };
+      timeline.to(
+        clock,
+        {
+          t: totalDuration,
+          duration: totalDuration,
+          ease: 'none',
+          onUpdate: () => effect.updateTime(clock.t),
+        },
+        0,
+      );
 
-      timeline
-        .to(card.position, {
-          y: peakY,
-          duration: peakAt,
-          ease: easeAngularBoard,
-        }, 0)
-        .to(
-          card.rotation,
-          {
-            z: startRotZ + evolutionSpinZRad,
-            duration: peakAt,
-            ease: easeAngularBoard,
-          },
-          0,
+      // White wash flashes in quickly and stays full while the beams rise.
+      timeline.to(
+        effect.glowMaterial,
+        { opacity: 1, duration: phase(0.12), ease: 'power2.out' },
+        0,
+      );
+
+      // Halo blooms in, then dissolves after the wash lifts.
+      timeline.to(
+        effect.haloMaterial.uniforms.uOpacity,
+        { value: 1, duration: phase(0.22), ease: 'power2.out' },
+        0,
+      );
+      timeline.to(
+        effect.haloMaterial.uniforms.uOpacity,
+        { value: 0, duration: phase(0.42), ease: 'power2.inOut' },
+        phase(1.34),
+      );
+
+      // Beam walls rise straight up from all four edges, hold while the card glows, then retract.
+      timeline.to(
+        effect.beamRoot.scale,
+        { y: 1, duration: phase(0.46), ease: 'back.out(1.15)' },
+        phase(0.04),
+      );
+      timeline.to(
+        effect.beamRoot.scale,
+        { y: 0.55, duration: phase(0.34), ease: 'power2.in' },
+        phase(1.02),
+      );
+      for (const material of effect.beamMaterials) {
+        timeline.to(
+          material.uniforms.uOpacity,
+          { value: 1, duration: phase(0.22), ease: 'power1.out' },
+          phase(0.04),
         );
-
-      if (flashMat) {
-        timeline.to(flashMat, {
-          opacity: 0,
-          duration: settleDuration,
-          ease: easeAngularBoard,
-        }, settleStart);
+        timeline.to(
+          material.uniforms.uOpacity,
+          { value: 0, duration: phase(0.32), ease: 'power2.in' },
+          phase(1.04),
+        );
       }
 
-      timeline
-        .to(
-          card.position,
-          {
-            y: baseY,
-            duration: settleDuration,
-            ease: easeAngularBoard,
-          },
-          settleStart,
+      // White wash lifts first, then the held old face dissolves into the evolved card.
+      timeline.to(
+        effect.glowMaterial,
+        { opacity: 0, duration: phase(0.42), ease: 'power2.inOut' },
+        phase(1.1),
+      );
+      if (effect.faceHold) {
+        timeline.to(
+          effect.faceHold.material,
+          { opacity: 0, duration: phase(0.48), ease: 'power2.inOut' },
+          phase(1.28),
         );
-
-      if (holdPad > 0) {
-        timeline.to({}, { duration: holdPad }, settleStart + settleDuration);
       }
 
+      this.evolutionTimelines.set(card, timeline);
+      this.evolutionFinalizers.set(card, finish);
       this.activeAnimations.push(timeline);
       this.updateAnimationState();
     });
@@ -2159,10 +2164,14 @@ export class Board3dAnimationService {
     }
     this.cancelCoinFlipAnimation();
     this.deckShuffleKillHook?.();
+    const evolutionFinalizers = Array.from(this.evolutionFinalizers.values());
+    this.evolutionFinalizers.clear();
+    evolutionFinalizers.forEach(finalize => finalize());
     this.activeAnimations.forEach(animation => {
       animation.kill();
     });
     this.activeAnimations = [];
+    this.evolutionTimelines.clear();
     this.hasActiveAnimationsCache = false;
   }
 

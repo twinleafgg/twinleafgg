@@ -1090,6 +1090,8 @@
   "MESSAGES_SEND_FAILED": "Send failed",
   "MESSAGES_DELETE_FAILED": "Delete failed",
   "DECK_EDIT_TAB_DECK": "Deck",
+  "DECK_STATS_ARIA": "Deck contains {{count}} cards",
+  "DECK_STATS_CARDS_LABEL": "Cards",
   "REACT_ERROR_LOAD_SINGLE_DECK": "Failed to load deck",
   "REACT_ERROR_SAVE_DECK": "Save failed",
   "DECK_IMPORT_SKIP_UNKNOWN": "Import skipped {{count}} unknown line(s).",

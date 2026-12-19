@@ -30,6 +30,7 @@ function deckSaveErrorMessage(error: unknown, t: (key: string) => string): strin
 import { deleteDeck, getDeck, saveDeck, setDeckCover } from '../api/deckApi';
 import { useDeckCardScanUrl } from '../context/CardImagesContext';
 import { DeckBuildPane } from './DeckBuildPane';
+import { DeckCompositionBar } from './DeckCompositionBar';
 import { DeckCoverCropDialog } from './DeckCoverCropDialog';
 import { DEFAULT_COVER_CROP, parseCoverCrop, type DeckCoverCrop } from './deckCoverCrop';
 import { DeckEditToolbar } from './DeckEditToolbar';
@@ -670,6 +671,7 @@ export function DeckEditView({ deckId }: DeckEditViewProps) {
               className={`${styles.deckCol} ${isNarrow && mobileTab !== 'deck' ? styles.paneMobileInactive : ''
                 }`}
             >
+              <DeckCompositionBar slots={slots} />
               {deckPane}
             </div>
           </div>

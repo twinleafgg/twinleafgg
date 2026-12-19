@@ -145,14 +145,7 @@ export function playPokemonReducer(store: StoreLike, state: State, effect: Effec
         effect.target.removeBoardEffect(BoardEffect.ABILITY_USED);
       }
 
-      // Emit evolution animation event
-      emitAnimationEvent(store, 'evolution', {
-        playerId: effect.player.id,
-        cardId: effect.pokemonCard.id,
-        slot: effect.slot ? String(effect.slot) : undefined,
-        index: effect.index
-      });
-
+      // Evolution animation is emitted centrally from the EvolveEffect reducer.
       return state;
     }
 

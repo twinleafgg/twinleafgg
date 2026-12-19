@@ -79,6 +79,43 @@ function emitAbilityAnimationEvent(
   }
 }
 
+/**
+ * Emit the board evolution animation for every EvolveEffect (hand evolutions,
+ * Rare Candy, Pokémon Breeder, abilities, etc.), once per effect.
+ */
+function emitEvolutionAnimationEvent(store: StoreLike, effect: EvolveEffect): void {
+  const storeAny = store as any;
+  if (storeAny.calculatingPlayability) {
+    return;
+  }
+  const player = effect.player;
+  let slot: string;
+  let index: number | undefined;
+  if (player.active === effect.target) {
+    slot = String(SlotType.ACTIVE);
+  } else {
+    const benchIndex = player.bench.indexOf(effect.target);
+    if (benchIndex < 0) {
+      return;
+    }
+    slot = String(SlotType.BENCH);
+    index = benchIndex;
+  }
+  const game = storeAny.handler;
+  if (game && game.core && typeof game.core.emit === 'function') {
+    game.core.emit((c: any) => {
+      if (typeof c.socket !== 'undefined') {
+        c.socket.emit(`game[${game.id}]:evolution`, {
+          playerId: player.id,
+          cardId: effect.pokemonCard.id,
+          slot,
+          index,
+        });
+      }
+    });
+  }
+}
+
 
 function applyWeaknessAndResistance(
   damage: number,
@@ -923,6 +960,7 @@ export function gameReducer(store: StoreLike, state: State, effect: Effect): Sta
     }
     effect.target.pokemonPlayedTurn = state.turn;
     effect.target.marker.markers = [];
+    emitEvolutionAnimationEvent(store, effect);
 
     // Evolving the Active Pokemon can bring a new ability lock online (e.g. Lazy).
     if (effect.player.active === effect.target) {

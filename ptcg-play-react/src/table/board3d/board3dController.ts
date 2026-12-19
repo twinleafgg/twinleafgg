@@ -99,6 +99,10 @@ import {
 import { r3fPointerEventAsMouse } from './board3dR3fPointer';
 import { subscribeBoard3dInteractionStreams } from './board3dControllerSubscriptions';
 import { Board3dCard } from './board-3d-card';
+import {
+  captureEvolutionFaceHold,
+  type EvolutionFaceHold,
+} from './board-3d-evolution-effect';
 import { Board3dEnergySprite } from './board-3d-energy-sprite';
 import { Board3dMarker } from './board-3d-marker';
 import { apply3dCardHolo } from './board-3d-holo-apply';
@@ -260,6 +264,8 @@ export class Board3dController {
   private pendingEntranceMeshIds = new Set<string>();
   /** Keep state sync from overwriting a card while it animates out of the deck. */
   private deckFlightProtectedMeshIds = new Set<string>();
+  /** Old-card face overlays captured on evolve events, waiting for the evolved state to commit. */
+  private pendingEvolutionFaceHolds = new Map<string, EvolutionFaceHold>();
   /** Deck→bench plays cascade. The next card leaves {@link DECK_TO_BENCH_LAUNCH_STAGGER_MS} after the previous one starts. */
   private deckToBenchChain: Promise<void> = Promise.resolve();
   /** Bumped on destroy so a queued deck flight does not start after the board is gone. */
@@ -1470,6 +1476,10 @@ export class Board3dController {
 
     // Kill any active animations
     this.animationService.killAllAnimations();
+    for (const hold of this.pendingEvolutionFaceHolds.values()) {
+      hold.dispose();
+    }
+    this.pendingEvolutionFaceHolds.clear();
     this.animationService.disposeCoinFlipScene();
     this.animationService.setDeckShuffleKillHook(null);
     this.stopAbilityFocusTracking();
@@ -3046,32 +3056,81 @@ export class Board3dController {
   }
 
   private playBoardEvolutionAnimation(ev: BasicEntranceAnimationEvent): void {
-    this.transitionQueue.runAfterNextCommit(() => this.playBoardEvolutionAnimationNow(ev));
+    // The socket event arrives before the state that swaps the card face. Capture the old
+    // face now so the pre-evolution stays visible under the glow and fades into the card.
+    const meshId = this.boardMeshIdFromAnimationEvent(ev);
+    let faceHold: EvolutionFaceHold | null = null;
+    if (meshId) {
+      this.pendingEvolutionFaceHolds.get(meshId)?.dispose();
+      this.pendingEvolutionFaceHolds.delete(meshId);
+      const boardCard = this.stateSync.getCardById(meshId);
+      if (boardCard) {
+        faceHold = captureEvolutionFaceHold(boardCard.getGroup());
+        if (faceHold) {
+          this.pendingEvolutionFaceHolds.set(meshId, faceHold);
+        }
+      }
+    }
+    this.transitionQueue.runAfterNextCommit(() =>
+      this.playBoardEvolutionAnimationNow(ev, meshId, faceHold),
+    );
   }
 
-  private playBoardEvolutionAnimationNow(ev: BasicEntranceAnimationEvent): void {
+  private playBoardEvolutionAnimationNow(
+    ev: BasicEntranceAnimationEvent,
+    capturedMeshId: string | null,
+    faceHold: EvolutionFaceHold | null,
+  ): void {
+    let hold = faceHold;
+    let holdMeshId = hold ? capturedMeshId : null;
+    const releaseHold = (): void => {
+      if (!hold) {
+        return;
+      }
+      if (holdMeshId && this.pendingEvolutionFaceHolds.get(holdMeshId) === hold) {
+        this.pendingEvolutionFaceHolds.delete(holdMeshId);
+      }
+      hold.dispose();
+      hold = null;
+      holdMeshId = null;
+    };
+
     const maxAttempts = 12;
     const tryPlay = (attempt: number): void => {
-      const meshId = this.boardMeshIdFromAnimationEvent(ev);
+      const meshId = this.boardMeshIdFromAnimationEvent(ev) ?? capturedMeshId;
       if (!meshId) {
+        releaseHold();
         return;
+      }
+      if (hold && holdMeshId && holdMeshId !== meshId) {
+        releaseHold();
       }
       const boardCard = this.stateSync.getCardById(meshId);
       if (!boardCard) {
         if (attempt < maxAttempts) {
           requestAnimationFrame(() => tryPlay(attempt + 1));
+          return;
         }
+        releaseHold();
         return;
       }
       const group = boardCard.getGroup();
       const data = group.userData?.cardData as Card | undefined;
-      if (data && data.id !== ev.cardId) {
+      if (data && String(data.id) !== String(ev.cardId)) {
         if (attempt < maxAttempts) {
           requestAnimationFrame(() => tryPlay(attempt + 1));
+          return;
         }
+        releaseHold();
         return;
       }
-      void this.animationService.evolutionAnimation(group);
+      if (hold && holdMeshId && this.pendingEvolutionFaceHolds.get(holdMeshId) === hold) {
+        this.pendingEvolutionFaceHolds.delete(holdMeshId);
+      }
+      const ownedHold = hold;
+      hold = null;
+      holdMeshId = null;
+      void this.animationService.evolutionAnimation(group, { faceHold: ownedHold });
     };
     tryPlay(0);
   }

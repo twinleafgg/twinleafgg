@@ -6,8 +6,8 @@ export const BOARD_ATTACK_ANIMATION_DURATION_SEC = 1.35;
 /** Ability activation spotlight / pulse. */
 export const BOARD_ABILITY_ANIMATION_DURATION_SEC = 0.9;
 
-/** Evolution Y-spin + flash. */
-export const BOARD_EVOLUTION_ANIMATION_DURATION_SEC = 1.5;
+/** Evolution white glow with rising beams and old-to-new face fade. */
+export const BOARD_EVOLUTION_ANIMATION_DURATION_SEC = 2.0;
 
 /** Basic Pokémon drop-in. */
 export const BOARD_BASIC_ANIMATION_DURATION_SEC = 0.5;

@@ -161,6 +161,21 @@ export class Board3dCard {
     this.holoMesh.renderOrder = 8;
     this.holoMesh.position.set(0, 0, 0.02);
     this.cardMesh.add(this.holoMesh);
+    // The board renders with sortObjects = false, so transparent children draw in
+    // scene-graph order. Keep the holo layer ahead of evolution overlays that can
+    // be added while its async mask is still loading.
+    const children = this.cardMesh.children;
+    const holoIndex = children.indexOf(this.holoMesh);
+    const overlayIndex = children.findIndex(
+      (child) =>
+        child !== this.holoMesh &&
+        (child.userData?.isEvolutionFaceHold === true ||
+          child.userData?.isEvolutionGlow === true),
+    );
+    if (overlayIndex >= 0 && overlayIndex < holoIndex) {
+      children.splice(holoIndex, 1);
+      children.splice(overlayIndex, 0, this.holoMesh);
+    }
   }
 
   public setPosition(position: Vector3): void {
